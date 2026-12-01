@@ -60,7 +60,7 @@ internal fun WrapUpTimePage(
         data.latestDiary?.let { diary ->
             WrapUpDiaryCard(
                 diary = diary,
-                title = "Up Late Writing... at ${data.averageTime.format(
+                title = "Up Late Writing... at ${data.latestTime.format(
                     DateTimeFormatter.ofPattern("h:mm a", Locale.US),
                 )}",
                 onClick = { onDiaryClick(diary) },
