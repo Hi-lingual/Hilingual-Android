@@ -16,7 +16,11 @@
 package com.hilingual.data.config.datasource
 
 import com.hilingual.data.config.model.AppVersionInfo
+import com.hilingual.data.config.model.WrapUpConfigModel
+import kotlinx.coroutines.flow.Flow
 
 interface ConfigRemoteDataSource {
     suspend fun getAppVersionInfo(): AppVersionInfo
+
+    fun observeWrapUpConfig(): Flow<WrapUpConfigModel>
 }

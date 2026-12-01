@@ -16,7 +16,11 @@
 package com.hilingual.data.config.repository
 
 import com.hilingual.data.config.model.AppVersionInfo
+import com.hilingual.data.config.model.WrapUpConfigModel
+import kotlinx.coroutines.flow.Flow
 
 interface ConfigRepository {
     suspend fun getAppVersionInfo(): Result<AppVersionInfo>
+
+    fun observeWrapUpConfig(): Flow<WrapUpConfigModel>
 }

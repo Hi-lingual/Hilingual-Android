@@ -15,22 +15,40 @@
  */
 package com.hilingual.data.config.datasourceimpl
 
+import com.google.firebase.remoteconfig.ConfigUpdate
+import com.google.firebase.remoteconfig.ConfigUpdateListener
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
 import com.hilingual.core.common.constant.STABLE_VERSION
+import com.hilingual.core.common.extension.onLogFailure
+import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.data.config.constant.KEY_LATEST_VERSION
 import com.hilingual.data.config.constant.KEY_MIN_FORCE_VERSION
+import com.hilingual.data.config.constant.KEY_WRAPUP_ENABLED
+import com.hilingual.data.config.constant.KEY_WRAPUP_ICON_ENABLED
+import com.hilingual.data.config.constant.KEY_WRAPUP_SURVEY_URL
 import com.hilingual.data.config.datasource.ConfigRemoteDataSource
 import com.hilingual.data.config.model.AppVersion
 import com.hilingual.data.config.model.AppVersionInfo
+import com.hilingual.data.config.model.WrapUpConfigModel
 import javax.inject.Inject
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import timber.log.Timber
 
 internal class RemoteConfigDataSourceImpl @Inject constructor(
     private val remoteConfig: FirebaseRemoteConfig,
 ) : ConfigRemoteDataSource {
 
+    private val fetchMutex = Mutex()
+
     override suspend fun getAppVersionInfo(): AppVersionInfo {
-        remoteConfig.fetchAndActivate().await()
+        refresh()
 
         val minForceVersionStr = remoteConfig.getString(KEY_MIN_FORCE_VERSION)
             .takeIf { it.isNotBlank() } ?: STABLE_VERSION
@@ -42,4 +60,43 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
             latestVersion = AppVersion(latestVersionStr),
         )
     }
+
+    override fun observeWrapUpConfig(): Flow<WrapUpConfigModel> = callbackFlow {
+        trySend(readWrapUpConfig())
+        val registration = remoteConfig.addOnConfigUpdateListener(object : ConfigUpdateListener {
+            override fun onUpdate(configUpdate: ConfigUpdate) {
+                if (configUpdate.updatedKeys.none {
+                        it in setOf(KEY_WRAPUP_ENABLED, KEY_WRAPUP_ICON_ENABLED, KEY_WRAPUP_SURVEY_URL)
+                    }
+                ) {
+                    return
+                }
+                launch {
+                    suspendRunCatching {
+                        remoteConfig.activate().await()
+                        readWrapUpConfig()
+                    }.onSuccess { trySend(it) }.onLogFailure { }
+                }
+            }
+
+            override fun onError(error: FirebaseRemoteConfigException) {
+                Timber.e(error)
+            }
+        })
+        launch {
+            suspendRunCatching {
+                refresh()
+                readWrapUpConfig()
+            }.onSuccess { trySend(it) }.onLogFailure { }
+        }
+        awaitClose { registration.remove() }
+    }
+
+    private fun readWrapUpConfig() = WrapUpConfigModel(
+        isEnabled = remoteConfig.getBoolean(KEY_WRAPUP_ENABLED),
+        isIconEnabled = remoteConfig.getBoolean(KEY_WRAPUP_ICON_ENABLED),
+        surveyUrl = remoteConfig.getString(KEY_WRAPUP_SURVEY_URL),
+    )
+
+    private suspend fun refresh() = fetchMutex.withLock { remoteConfig.fetchAndActivate().await() }
 }

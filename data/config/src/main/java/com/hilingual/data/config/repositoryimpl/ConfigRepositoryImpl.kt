@@ -18,8 +18,11 @@ package com.hilingual.data.config.repositoryimpl
 import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.data.config.datasource.ConfigRemoteDataSource
 import com.hilingual.data.config.model.AppVersionInfo
+import com.hilingual.data.config.model.WrapUpConfigModel
 import com.hilingual.data.config.repository.ConfigRepository
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 internal class ConfigRepositoryImpl @Inject constructor(
     private val configRemoteDataSource: ConfigRemoteDataSource,
@@ -28,4 +31,7 @@ internal class ConfigRepositoryImpl @Inject constructor(
         suspendRunCatching {
             configRemoteDataSource.getAppVersionInfo()
         }
+
+    override fun observeWrapUpConfig(): Flow<WrapUpConfigModel> =
+        configRemoteDataSource.observeWrapUpConfig().distinctUntilChanged()
 }

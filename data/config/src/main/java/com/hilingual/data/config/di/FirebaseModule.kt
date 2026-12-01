@@ -22,7 +22,11 @@ import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.hilingual.core.common.constant.STABLE_VERSION
 import com.hilingual.data.config.constant.KEY_LATEST_VERSION
 import com.hilingual.data.config.constant.KEY_MIN_FORCE_VERSION
+import com.hilingual.data.config.constant.KEY_WRAPUP_ENABLED
+import com.hilingual.data.config.constant.KEY_WRAPUP_ICON_ENABLED
+import com.hilingual.data.config.constant.KEY_WRAPUP_SURVEY_URL
 import com.hilingual.data.config.constant.MIN_FETCH_INTERVAL_SECONDS
+import com.hilingual.data.config.model.WrapUpConfigModel
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -42,10 +46,14 @@ object FirebaseModule {
         }
         remoteConfig.setConfigSettingsAsync(configSettings)
 
+        val wrapUpDefaults = WrapUpConfigModel()
         remoteConfig.setDefaultsAsync(
             mapOf(
                 KEY_MIN_FORCE_VERSION to STABLE_VERSION,
                 KEY_LATEST_VERSION to STABLE_VERSION,
+                KEY_WRAPUP_ENABLED to wrapUpDefaults.isEnabled,
+                KEY_WRAPUP_ICON_ENABLED to wrapUpDefaults.isIconEnabled,
+                KEY_WRAPUP_SURVEY_URL to wrapUpDefaults.surveyUrl,
             ),
         )
 
