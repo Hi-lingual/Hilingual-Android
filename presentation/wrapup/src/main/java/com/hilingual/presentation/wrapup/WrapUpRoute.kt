@@ -1,0 +1,86 @@
+package com.hilingual.presentation.wrapup
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hilingual.core.common.extension.collectSideEffect
+import com.hilingual.core.common.model.HilingualMessage
+import com.hilingual.core.common.trigger.LocalMessageController
+import com.hilingual.core.common.util.UiState
+import com.hilingual.core.designsystem.component.view.HilingualLoadErrorView
+import com.hilingual.core.designsystem.component.view.LoadErrorViewAction
+import com.hilingual.core.ui.util.rememberImageExporter
+
+@Composable
+internal fun WrapUpRoute(
+    onClose: () -> Unit,
+    onWriteDiary: () -> Unit,
+    onOpenSurvey: () -> Unit,
+    viewModel: WrapUpViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val capsule by viewModel.capsuleState.collectAsStateWithLifecycle()
+    val state = rememberWrapUpState()
+    val imageExporter = rememberImageExporter()
+    val messageController = LocalMessageController.current
+    val haptic = LocalHapticFeedback.current
+    viewModel.sideEffect.collectSideEffect { effect ->
+        when (effect) {
+            WrapUpSideEffect.CapsuleSealed -> state.isWritingCapsule = false
+
+            WrapUpSideEffect.ShowSealFailure -> messageController(
+                HilingualMessage.Toast("봉인하지 못했어요. 다시 시도해주세요."),
+            )
+        }
+    }
+    when (val result = uiState) {
+        is UiState.Success -> {
+            val fileName = "hilingual_wrapup_${result.data.year}_${state.page.name.lowercase()}"
+            WrapUpScreen(
+                data = result.data,
+                capsule = capsule,
+                state = state,
+                onClose = onClose,
+                onTextChanged = {
+                    if (!viewModel.updateCapsuleText(it)) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                },
+                onDiscardCapsule = viewModel::discardCapsule,
+                onSealCapsule = viewModel::sealTimeCapsule,
+                onSaveImage = {
+                    imageExporter.saveToGallery(
+                        fileName = fileName,
+                        onSuccess = { messageController(HilingualMessage.Toast("연말결산이 이미지로 저장되었어요.")) },
+                        onFailure = { messageController(HilingualMessage.Toast("이미지를 저장하지 못했어요. 다시 시도해주세요.")) },
+                    )
+                },
+                onShareImage = {
+                    imageExporter.share(
+                        fileName = fileName,
+                        onFailure = { messageController(HilingualMessage.Toast("이미지를 공유하지 못했어요. 다시 시도해주세요.")) },
+                    )
+                },
+                onWriteDiary = onWriteDiary,
+                onOpenSurvey = onOpenSurvey,
+                exportContent = {
+                    WrapUpExportLayout(data = result.data, page = state.page, modifier = imageExporter.recordModifier)
+                },
+            )
+        }
+
+        is UiState.Failure -> HilingualLoadErrorView(
+            action = LoadErrorViewAction.Retry(onRetryClick = viewModel::retryLoad, onBackClick = onClose),
+        )
+
+        else -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+    }
+}
