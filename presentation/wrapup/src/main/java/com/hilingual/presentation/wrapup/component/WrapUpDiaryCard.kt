@@ -1,0 +1,75 @@
+package com.hilingual.presentation.wrapup.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.hilingual.core.designsystem.theme.HilingualTheme
+import com.hilingual.core.designsystem.theme.wrapUpLabel13
+import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+@Composable
+internal fun WrapUpDiaryCard(
+    diary: WrapUpDiaryUiModel,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    titleColor: Color = HilingualTheme.colors.hilingualBlue,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+            .background(HilingualTheme.colors.white).clickable(onClick = onClick),
+    ) {
+        Text(
+            text = title,
+            color = HilingualTheme.colors.white,
+            style = HilingualTheme.typography.wrapUpLabel13,
+            modifier = Modifier.fillMaxWidth().background(titleColor).padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        Row(
+            modifier = Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = diary.date.format(DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)),
+                    style = HilingualTheme.typography.bodySB14,
+                    color = HilingualTheme.colors.black,
+                )
+                Text(
+                    text = diary.originalText,
+                    style = HilingualTheme.typography.bodyR15,
+                    color = HilingualTheme.colors.black,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            diary.imageUrl?.takeIf { it.isNotBlank() }?.let { imageUrl ->
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = "일기 사진",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+                )
+            }
+        }
+    }
+}

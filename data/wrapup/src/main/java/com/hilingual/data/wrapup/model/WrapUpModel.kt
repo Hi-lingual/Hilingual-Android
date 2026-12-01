@@ -12,6 +12,7 @@ data class WrapUpModel(
     val topPercent: Int?,
     val hourlyCounts: List<Int>,
     val averageTime: LocalTime,
+    val latestTime: LocalTime,
     val latestDiary: WrapUpDiaryModel?,
     val firstDiary: WrapUpDiaryModel?,
     val longestDiary: WrapUpDiaryModel?,

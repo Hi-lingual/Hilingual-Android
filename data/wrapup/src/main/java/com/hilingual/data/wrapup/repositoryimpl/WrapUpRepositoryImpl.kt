@@ -42,6 +42,7 @@ internal class WrapUpRepositoryImpl @Inject constructor() : WrapUpRepository {
             topPercent = 20,
             hourlyCounts = listOf(4, 2, 1, 0, 0, 1, 2, 5, 8, 4, 1, 0, 2, 1, 0, 2, 3, 1, 2, 5, 9, 7, 6, 4),
             averageTime = LocalTime.of(8, 24),
+            latestTime = LocalTime.of(2, 17),
             latestDiary = longestDiary,
             firstDiary = firstDiary,
             longestDiary = longestDiary,
