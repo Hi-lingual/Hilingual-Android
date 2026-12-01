@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpStars
 
 @Composable
 internal fun WrapUpExportLayout(data: WrapUpUiModel, page: WrapUpPage, modifier: Modifier = Modifier) {
@@ -21,10 +22,14 @@ internal fun WrapUpExportLayout(data: WrapUpUiModel, page: WrapUpPage, modifier:
         LocalWrapUpMotionEnabled provides false,
     ) {
         Box(
-            modifier = modifier.requiredSize(360.dp, 640.dp).background(wrapUpBackground(data, page))
-                .padding(horizontal = 16.dp, vertical = 48.dp),
+            modifier = modifier.requiredSize(360.dp, 640.dp).background(wrapUpBackground(data, page)),
         ) {
-            WrapUpPageContent(data = data, state = WrapUpState(page = page), modifier = Modifier.fillMaxSize())
+            WrapUpStars(modifier = Modifier.fillMaxSize())
+            WrapUpPageContent(
+                data = data,
+                state = WrapUpState(page = page),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 48.dp),
+            )
         }
     }
 }

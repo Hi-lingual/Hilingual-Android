@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,7 +116,8 @@ internal fun WrapUpCoverScene(
         Image(
             painter = painterResource(R.drawable.img_wrapup_scenery),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomCenter).size((499 * scale).dp, (392 * scale).dp),
+            modifier = Modifier.align(Alignment.BottomCenter).wrapContentSize(Alignment.BottomCenter, unbounded = true)
+                .requiredSize((499 * scale).dp, (392 * scale).dp),
         )
         Box(
             modifier = Modifier.align(Alignment.BottomCenter).width((292 * scale).dp).height((342 * scale).dp),

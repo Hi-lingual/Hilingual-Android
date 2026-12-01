@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,7 +43,11 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
             Image(
                 painter = painterResource(R.drawable.img_wrapup_pencil_trail),
                 contentDescription = null,
-                modifier = Modifier.align(Alignment.BottomStart).offset(y = 80.dp).size(120.dp, 340.dp)
+                modifier = Modifier.align(
+                    Alignment.BottomStart,
+                ).offset(
+                    y = 80.dp,
+                ).wrapContentSize(Alignment.BottomStart, unbounded = true).requiredSize(120.dp, 340.dp)
                     .graphicsLayer { alpha = trail.value },
             )
             Image(

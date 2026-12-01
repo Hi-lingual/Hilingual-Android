@@ -15,11 +15,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
 import com.hilingual.core.designsystem.R as DesignR
 
 @Composable
 internal fun WrapUpTimeCapsuleArtwork(modifier: Modifier = Modifier) {
+    val motionEnabled = LocalWrapUpMotionEnabled.current
     val first = rememberWrapUpOscillation(900)
     val second = rememberWrapUpOscillation(900, 900)
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -45,8 +47,8 @@ internal fun WrapUpTimeCapsuleArtwork(modifier: Modifier = Modifier) {
                 painter = painterResource(R.drawable.img_wrapup_sparkle_large),
                 contentDescription = null,
                 modifier = Modifier.offset(x = 281.dp, y = 74.dp).requiredSize(23.dp, 23.dp).graphicsLayer {
-                    alpha = 0.15f + first.value * 0.85f
-                    scaleX = 0.5f + first.value * 0.62f
+                    alpha = if (motionEnabled) 0.15f + first.value * 0.85f else 1f
+                    scaleX = if (motionEnabled) 0.5f + first.value * 0.62f else 1f
                     scaleY = scaleX
                 },
             )
@@ -54,8 +56,8 @@ internal fun WrapUpTimeCapsuleArtwork(modifier: Modifier = Modifier) {
                 painter = painterResource(R.drawable.img_wrapup_sparkle_small),
                 contentDescription = null,
                 modifier = Modifier.offset(x = 26.dp, y = 149.dp).requiredSize(15.dp, 15.dp).graphicsLayer {
-                    alpha = 0.15f + second.value * 0.85f
-                    scaleX = 0.5f + second.value * 0.62f
+                    alpha = if (motionEnabled) 0.15f + second.value * 0.85f else 1f
+                    scaleX = if (motionEnabled) 0.5f + second.value * 0.62f else 1f
                     scaleY = scaleX
                 },
             )
