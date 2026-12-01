@@ -57,7 +57,7 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
                     alpha = (fly.value / 0.2f).coerceIn(0f, 1f)
                     translationX = (-250f * (1f - fly.value) + 6f * float.value) * density
                     translationY = (380f * (1f - fly.value) - 12f * float.value) * density
-                    rotationZ = -14f * (1f - fly.value) - 3f + 5f * float.value
+                    rotationZ = -14f * (1f - fly.value) + if (fly.value == 1f) -3f + 5f * float.value else 0f
                 },
             )
         }

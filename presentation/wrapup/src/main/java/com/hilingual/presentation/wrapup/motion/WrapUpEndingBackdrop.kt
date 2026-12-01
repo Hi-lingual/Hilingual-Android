@@ -1,6 +1,8 @@
 package com.hilingual.presentation.wrapup.motion
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -14,8 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
@@ -36,18 +42,28 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
         1f to 0.09887f,
     )
     val cameraFraction = (1f - scale) / (1f - 0.09887f)
-    val world = ((time - 2600f) / 2400f).coerceIn(0f, 1f)
+    val world = CubicBezierEasing(0.45f, 0f, 0.2f, 1f).transform(((time - 2600f) / 2400f).coerceIn(0f, 1f))
+    val mailboxGlow = ((time - 2400f) / 700f).coerceIn(0f, 1f)
+    val breathe = rememberWrapUpOscillation(2000)
+    val bottomInset = with(LocalDensity.current) { WindowInsets.systemBars.getBottom(this).toFloat() }
     val navy = 1f - ((time - 700f) / 600f).coerceIn(0f, 1f)
     Box(modifier = modifier) {
         Box(
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(bottom = 86.dp)
-                .graphicsLayer { translationY = 788.dp.toPx() * world },
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                val zoom = scale / 0.09887f
+                transformOrigin = TransformOrigin(0f, 0f)
+                scaleX = zoom
+                scaleY = zoom
+                translationX = -(zoom - 1f) * (size.width - 26.dp.toPx())
+                translationY = -(zoom - 1f) * (size.height - bottomInset - 123.dp.toPx()) + 788.dp.toPx() * world
+            }.windowInsetsPadding(WindowInsets.systemBars).padding(bottom = 86.dp),
         ) {
             CompositionLocalProvider(LocalWrapUpMotionEnabled provides false) {
                 WrapUpCoverScene(
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp),
                     playIntro = false,
                     interactive = false,
+                    mailboxGlow = mailboxGlow,
                 )
             }
         }
@@ -56,6 +72,20 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                 alpha = navy
             }.background(HilingualTheme.colors.wrapUpNightBase),
         )
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val radius = 100.dp.toPx() * (1f + 0.08f * breathe.value)
+            val center = Offset(295.dp.toPx(), 531.dp.toPx())
+            drawCircle(
+                brush = Brush.radialGradient(
+                    0f to Color(0xFFFFF2C4).copy(alpha = 0.18f * (1f - 0.2f * breathe.value)),
+                    0.65f to Color.Transparent,
+                    center = center,
+                    radius = radius,
+                ),
+                radius = radius,
+                center = center,
+            )
+        }
         if (time < 2400f) {
             Box(
                 modifier = Modifier.fillMaxSize().graphicsLayer {

@@ -353,9 +353,10 @@ private fun WrapUpFooter(
     }
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).graphicsLayer {
-            if (endingCta != null) {
-                alpha = endingCta.value
-                translationY = 10.dp.toPx() * (1f - endingCta.value)
+            val entrance = endingCta ?: coverCta
+            if (entrance != null) {
+                alpha = entrance.value
+                translationY = 10.dp.toPx() * (1f - entrance.value)
             }
         },
     ) {

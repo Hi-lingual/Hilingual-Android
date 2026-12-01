@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -64,38 +65,40 @@ internal fun WrapUpWindow(
         }
     }
     Box(modifier = modifier.clickable(enabled = interactive, onClickLabel = "${number}번 창문 열기", onClick = onClick)) {
-        Image(
-            painter = painterResource(inside),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize().graphicsLayer {
-                if (number == 6) {
-                    val t = if (isOpen) character.value else 0f
-                    translationY =
-                        wrapUpKeyframe(
-                            t,
-                            0f to 18f,
-                            0.2f to 18f,
-                            0.32f to -3f,
-                            0.4f to 0f,
-                            0.76f to 0f,
-                            0.9f to 18f,
-                            1f to 18f,
-                        ).dp.toPx()
-                    scaleX =
-                        wrapUpKeyframe(
-                            t,
-                            0f to 0.8f,
-                            0.2f to 0.8f,
-                            0.32f to 1.04f,
-                            0.4f to 1f,
-                            0.76f to 1f,
-                            0.9f to 0.8f,
-                            1f to 0.8f,
-                        )
-                    scaleY = scaleX
-                }
-            },
-        )
+        Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+            Image(
+                painter = painterResource(inside),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    if (number == 6) {
+                        val t = if (isOpen) character.value else 0f
+                        translationY =
+                            wrapUpKeyframe(
+                                t,
+                                0f to 18f,
+                                0.2f to 18f,
+                                0.32f to -3f,
+                                0.4f to 0f,
+                                0.76f to 0f,
+                                0.9f to 18f,
+                                1f to 18f,
+                            ).dp.toPx()
+                        scaleX =
+                            wrapUpKeyframe(
+                                t,
+                                0f to 0.8f,
+                                0.2f to 0.8f,
+                                0.32f to 1.04f,
+                                0.4f to 1f,
+                                0.76f to 1f,
+                                0.9f to 0.8f,
+                                1f to 0.8f,
+                            )
+                        scaleY = scaleX
+                    }
+                },
+            )
+        }
         if (number == 6) {
             Image(
                 painter = painterResource(R.drawable.img_wrapup_shutter_6_left),

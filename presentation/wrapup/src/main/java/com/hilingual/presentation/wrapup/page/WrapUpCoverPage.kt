@@ -29,6 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -58,7 +61,10 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
             text = "2026 HILINGUAL REPORT",
             style = HilingualTheme.typography.wrapUpLabel13,
             color = HilingualTheme.colors.wrapUpMist,
-            modifier = Modifier.graphicsLayer { alpha = subtitle.value },
+            modifier = Modifier.graphicsLayer {
+                alpha = subtitle.value
+                translationY = 10.dp.toPx() * (1f - subtitle.value)
+            },
         )
         Column(modifier = Modifier.padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -96,6 +102,7 @@ internal fun WrapUpCoverScene(
     modifier: Modifier = Modifier,
     playIntro: Boolean = true,
     interactive: Boolean = true,
+    mailboxGlow: Float = 0f,
 ) {
     val enabled = LocalWrapUpMotionEnabled.current
     val world = remember { Animatable(if (enabled && playIntro) 1200f else 0f) }
@@ -210,7 +217,19 @@ internal fun WrapUpCoverScene(
         Image(
             painter = painterResource(R.drawable.img_wrapup_mailbox),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomEnd).size((52 * scale).dp, (74 * scale).dp),
+            modifier = Modifier.align(Alignment.BottomEnd).size((52 * scale).dp, (74 * scale).dp)
+                .drawBehind {
+                    if (mailboxGlow > 0f) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                listOf(Color.White.copy(alpha = 0.69f * mailboxGlow), Color.Transparent),
+                                center,
+                                size.maxDimension * 0.8f,
+                            ),
+                            radius = size.maxDimension * 0.8f,
+                        )
+                    }
+                },
         )
     }
 }
