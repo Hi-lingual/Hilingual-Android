@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -34,6 +35,7 @@ import com.hilingual.core.designsystem.theme.wrapUpDusk
 import com.hilingual.core.designsystem.theme.wrapUpEarlyBird
 import com.hilingual.core.designsystem.theme.wrapUpGoldenHour
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
+import com.hilingual.core.designsystem.theme.wrapUpNightCard
 import com.hilingual.core.designsystem.theme.wrapUpSky
 import com.hilingual.presentation.wrapup.component.WrapUpButton
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryDetail
@@ -41,7 +43,13 @@ import com.hilingual.presentation.wrapup.component.WrapUpDownloadButton
 import com.hilingual.presentation.wrapup.component.WrapUpHeader
 import com.hilingual.presentation.wrapup.model.WrapUpTimeType
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpSnowLayer
+import com.hilingual.presentation.wrapup.motion.WrapUpStars
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 import com.hilingual.presentation.wrapup.page.WrapUpCoverPage
+import com.hilingual.presentation.wrapup.page.WrapUpCoverScene
 import com.hilingual.presentation.wrapup.page.WrapUpDiaryPage
 import com.hilingual.presentation.wrapup.page.WrapUpEndingPage
 import com.hilingual.presentation.wrapup.page.WrapUpLevelPage
@@ -93,10 +101,25 @@ internal fun WrapUpScreen(
     LaunchedEffect(data.isTimeCapsuleSealed) {
         if (data.isTimeCapsuleSealed) state.isWritingCapsule = false
     }
-    CompositionLocalProvider(LocalContentColor provides HilingualTheme.colors.white) {
+    val motionEnabled = LocalWrapUpMotionEnabled.current && rememberWrapUpMotionEnabled()
+    CompositionLocalProvider(
+        LocalContentColor provides HilingualTheme.colors.white,
+        LocalWrapUpMotionEnabled provides motionEnabled,
+    ) {
         Box(modifier = modifier.fillMaxSize()) {
             exportContent()
             Box(modifier = Modifier.fillMaxSize().background(wrapUpBackground(data, state.page)))
+            if (state.page == WrapUpPage.COVER) {
+                Box(
+                    modifier = Modifier.fillMaxSize().windowInsetsPadding(
+                        WindowInsets.systemBars,
+                    ).padding(bottom = 86.dp),
+                ) {
+                    WrapUpCoverScene(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp))
+                }
+            }
+            WrapUpStars(modifier = Modifier.fillMaxSize())
+            WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
             Column(
                 modifier = Modifier.fillMaxSize().statusBarColor(HilingualTheme.colors.wrapUpNightBase)
                     .windowInsetsPadding(WindowInsets.systemBars)
@@ -221,6 +244,7 @@ private fun WrapUpFooter(
     onOpenSurvey: () -> Unit,
     onClose: () -> Unit,
 ) {
+    val coverCta = rememberWrapUpProgress(450, 4650)
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
         when {
             state.isWritingCapsule -> WrapUpButton(
@@ -232,6 +256,9 @@ private fun WrapUpFooter(
             state.page == WrapUpPage.COVER -> WrapUpButton(
                 text = "시작하기",
                 onClick = { state.page = WrapUpPage.LEVEL },
+                enabled = coverCta.value >= 1f,
+                containerColor = HilingualTheme.colors.wrapUpNightCard,
+                contentColor = HilingualTheme.colors.white,
             )
 
             state.page == WrapUpPage.ENDING -> {

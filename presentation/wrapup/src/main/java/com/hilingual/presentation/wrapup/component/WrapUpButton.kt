@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 
@@ -21,13 +22,15 @@ internal fun WrapUpButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     outlined: Boolean = false,
+    containerColor: Color = HilingualTheme.colors.white,
+    contentColor: Color = HilingualTheme.colors.black,
 ) {
     Surface(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 58.dp),
         shape = RoundedCornerShape(8.dp),
-        color = HilingualTheme.colors.white.copy(
+        color = containerColor.copy(
             alpha = if (outlined) {
                 0.15f
             } else if (enabled) {
@@ -42,7 +45,7 @@ internal fun WrapUpButton(
             Text(
                 text = text,
                 style = HilingualTheme.typography.bodyM16,
-                color = if (outlined) HilingualTheme.colors.white else HilingualTheme.colors.black,
+                color = if (outlined) HilingualTheme.colors.white else contentColor,
             )
         }
     }

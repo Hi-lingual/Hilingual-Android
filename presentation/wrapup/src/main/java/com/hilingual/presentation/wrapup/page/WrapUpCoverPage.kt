@@ -1,12 +1,17 @@
 package com.hilingual.presentation.wrapup.page
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -15,11 +20,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
@@ -28,23 +39,38 @@ import com.hilingual.core.designsystem.theme.wrapUpLabel13
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.component.WrapUpWindow
+import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 
 @Composable
 internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
+    val subtitle = rememberWrapUpProgress(400, 3200)
+    val bubble = rememberWrapUpProgress(500, 4400)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = "2026 HILINGUAL REPORT",
             style = HilingualTheme.typography.wrapUpLabel13,
             color = HilingualTheme.colors.wrapUpMist,
+            modifier = Modifier.graphicsLayer { alpha = subtitle.value },
         )
-        Text(
-            text = "ENGLISH DIARY\nWRAP UP",
-            style = HilingualTheme.typography.wrapUpDisplayEn50,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 12.dp),
-        )
+        Column(modifier = Modifier.padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CoverWord("ENGLISH", 3400)
+                CoverWord("DIARY", 3550)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CoverWord("WRAP", 3700)
+                CoverWord("UP", 3850)
+            }
+        }
         Box(
-            modifier = Modifier.padding(top = 24.dp, bottom = 12.dp)
+            modifier = Modifier.graphicsLayer {
+                alpha = bubble.value
+                scaleX = bubble.value
+                scaleY = bubble.value
+            }
+                .padding(top = 24.dp, bottom = 12.dp)
                 .background(HilingualTheme.colors.white, RoundedCornerShape(24.dp))
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
@@ -54,13 +80,32 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
                 color = HilingualTheme.colors.wrapUpNightBase,
             )
         }
-        WrapUpCoverScene(modifier = Modifier.fillMaxWidth().weight(1f))
+        Spacer(modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
 internal fun WrapUpCoverScene(modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier = modifier.clipToBounds()) {
+    val enabled = LocalWrapUpMotionEnabled.current
+    val world = remember { Animatable(if (enabled) 1200f else 0f) }
+    var openedWindow by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(enabled) {
+        if (enabled) {
+            world.animateTo(
+                0f,
+                keyframes {
+                    durationMillis = 3400
+                    1200f at 0
+                    1200f at 408 using CubicBezierEasing(0.55f, 0f, 0.25f, 1f)
+                    -8f at 3060
+                    0f at 3400
+                },
+            )
+        } else {
+            world.snapTo(0f)
+        }
+    }
+    BoxWithConstraints(modifier = modifier.graphicsLayer { translationY = world.value * density }) {
         val scale = maxWidth.value / 360f
         Image(
             painter = painterResource(R.drawable.img_wrapup_scenery),
@@ -76,20 +121,41 @@ internal fun WrapUpCoverScene(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxSize(),
             )
             val shutters = listOf(
-                Triple(R.drawable.img_wrapup_shutter_1, 34.9f to 175.04f, 47.73f to 66.82f),
-                Triple(R.drawable.img_wrapup_shutter_2, 197.61f to 175.81f, 49.32f to 68.41f),
-                Triple(R.drawable.img_wrapup_shutter_3, 202.08f to 262.16f, 49.32f to 49.32f),
-                Triple(R.drawable.img_wrapup_shutter_4, 110.03f to 167.14f, 66.82f to 79.55f),
-                Triple(R.drawable.img_wrapup_shutter_5, 40.7f to 261.46f, 46.14f to 46.14f),
-                Triple(R.drawable.img_wrapup_shutter_6_left, 104.2f to 93.67f, 40.43f to 49.32f),
-                Triple(R.drawable.img_wrapup_shutter_6_right, 146.5f to 93.67f, 40.43f to 49.32f),
+                listOf(1f, 34.9f, 175.04f, 47.73f, 66.82f, -3f),
+                listOf(2f, 197.61f, 175.81f, 49.32f, 68.41f, 5f),
+                listOf(3f, 202.08f, 262.16f, 49.32f, 49.32f, 0f),
+                listOf(4f, 110.03f, 167.14f, 66.82f, 79.55f, -2f),
+                listOf(5f, 40.7f, 261.46f, 46.14f, 46.14f, 6f),
+                listOf(6f, 104.2f, 93.67f, 82.73f, 49.32f, 2f),
             )
-            shutters.forEach { (image, position, size) ->
-                Image(
-                    painter = painterResource(image),
-                    contentDescription = null,
-                    modifier = Modifier.offset((position.first * scale).dp, (position.second * scale).dp)
-                        .size((size.first * scale).dp, (size.second * scale).dp),
+            val fronts = listOf(
+                R.drawable.img_wrapup_shutter_1,
+                R.drawable.img_wrapup_shutter_2,
+                R.drawable.img_wrapup_shutter_3,
+                R.drawable.img_wrapup_shutter_4,
+                R.drawable.img_wrapup_shutter_5,
+                R.drawable.img_wrapup_shutter_6_left,
+            )
+            val interiors = listOf(
+                R.drawable.img_wrapup_window_card,
+                R.drawable.img_wrapup_window_diary,
+                R.drawable.img_wrapup_window_clock,
+                R.drawable.img_wrapup_window_scroll,
+                R.drawable.img_wrapup_window_letter,
+                R.drawable.img_wrapup_window_characters,
+            )
+            shutters.forEachIndexed { index, spec ->
+                val number = index + 1
+                WrapUpWindow(
+                    number = number,
+                    front = fronts[index],
+                    inside = interiors[index],
+                    isOpen = openedWindow == number,
+                    onClick = { openedWindow = number },
+                    onFinished = { if (openedWindow == number) openedWindow = null },
+                    modifier = Modifier.offset((spec[1] * scale).dp, (spec[2] * scale).dp)
+                        .size((spec[3] * scale).dp, (spec[4] * scale).dp)
+                        .graphicsLayer { rotationZ = spec[5] },
                 )
             }
         }
@@ -122,4 +188,26 @@ internal fun WrapUpCoverScene(modifier: Modifier = Modifier) {
             modifier = Modifier.align(Alignment.BottomEnd).size((52 * scale).dp, (74 * scale).dp),
         )
     }
+}
+
+@Composable
+private fun CoverWord(text: String, delay: Int) {
+    val progress = rememberWrapUpProgress(450, delay)
+    Text(
+        text = text,
+        style = HilingualTheme.typography.wrapUpDisplayEn50.copy(
+            platformStyle = PlatformTextStyle(includeFontPadding = false),
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+        ),
+        modifier = Modifier.graphicsLayer {
+            alpha = progress.value
+            val scale = if (progress.value < 0.65f) {
+                0.3f + progress.value / 0.65f * 0.86f
+            } else {
+                1.16f - (progress.value - 0.65f) / 0.35f * 0.16f
+            }
+            scaleX = scale
+            scaleY = scale
+        },
+    )
 }
