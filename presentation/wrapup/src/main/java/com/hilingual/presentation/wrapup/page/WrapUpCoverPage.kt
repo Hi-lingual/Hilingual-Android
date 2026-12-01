@@ -127,6 +127,18 @@ internal fun WrapUpCoverScene(
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
             )
+            Image(
+                painter = painterResource(R.drawable.img_wrapup_house_star),
+                contentDescription = null,
+                modifier = Modifier.offset((133.47f * scale).dp, (33.11f * scale).dp)
+                    .size((23.87f * scale).dp, (22.78f * scale).dp),
+            )
+            Image(
+                painter = painterResource(R.drawable.img_wrapup_house_door),
+                contentDescription = null,
+                modifier = Modifier.offset((116.96f * scale).dp, (282.73f * scale).dp)
+                    .size((57.28f * scale).dp, (58.87f * scale).dp),
+            )
             val shutters = listOf(
                 listOf(1f, 34.9f, 175.04f, 47.73f, 66.82f, -3f),
                 listOf(2f, 197.61f, 175.81f, 49.32f, 68.41f, 5f),
