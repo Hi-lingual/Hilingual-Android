@@ -1,6 +1,13 @@
 package com.hilingual.presentation.wrapup
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -28,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import com.hilingual.core.common.extension.noRippleClickable
 import com.hilingual.core.common.extension.statusBarColor
 import com.hilingual.core.designsystem.component.dialog.TwoButtonDialog
 import com.hilingual.core.designsystem.theme.HilingualTheme
@@ -157,23 +165,63 @@ internal fun WrapUpScreen(
                     currentPage = pages.indexOf(state.page).takeIf { it >= 0 },
                     pageCount = pages.size,
                 )
-                Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    when {
-                        selectedDiary != null -> WrapUpDiaryDetail(
-                            diary = selectedDiary,
-                            onClose = { state.selectedDiaryId = null },
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                        .then(
+                            if (selectedDiary !=
+                                null
+                            ) {
+                                Modifier.noRippleClickable { state.selectedDiaryId = null }
+                            } else {
+                                Modifier
+                            },
                         )
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    AnimatedContent(
+                        targetState = state.selectedDiaryId,
+                        transitionSpec = {
+                            val duration = if (motionEnabled) 400 else 0
+                            (
+                                fadeIn(tween(duration, if (motionEnabled) 150 else 0)) +
+                                    scaleIn(tween(duration), initialScale = 0.94f)
+                                ) togetherWith
+                                (fadeOut(tween(duration / 2)) + scaleOut(tween(duration), targetScale = 0.96f))
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        label = "wrapup_diary_expansion",
+                    ) { diaryId ->
+                        val detail = listOfNotNull(data.firstDiary, data.longestDiary, data.latestDiary)
+                            .firstOrNull { it.id == diaryId }
+                        when {
+                            detail != null -> WrapUpDiaryDetail(
+                                diary = detail,
+                                onClose = { state.selectedDiaryId = null },
+                                title = when {
+                                    state.page == WrapUpPage.TIME -> "Up Late Writing..."
+                                    detail.id == data.firstDiary?.id -> "Your First Diary was..."
+                                    else -> "Your Longest Diary was..."
+                                },
+                                titleColor = if (detail.id == data.longestDiary?.id &&
+                                    detail.id != data.firstDiary?.id
+                                ) {
+                                    HilingualTheme.colors.hilingualOrange
+                                } else {
+                                    HilingualTheme.colors.hilingualBlue
+                                },
+                            )
 
-                        state.isWritingCapsule -> WrapUpTimeCapsuleWritePage(
-                            year = data.year,
-                            nickname = data.nickname,
-                            text = capsule.text,
-                            count = capsule.text.length,
-                            onTextChanged = onTextChanged,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                            state.isWritingCapsule -> WrapUpTimeCapsuleWritePage(
+                                year = data.year,
+                                nickname = data.nickname,
+                                text = capsule.text,
+                                count = capsule.text.length,
+                                onTextChanged = onTextChanged,
+                                modifier = Modifier.fillMaxSize(),
+                            )
 
-                        else -> WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
+                            else -> WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
+                        }
                     }
                 }
                 if (selectedDiary == null) {
