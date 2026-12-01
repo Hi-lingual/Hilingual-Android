@@ -1,0 +1,75 @@
+package com.hilingual.presentation.wrapup.page
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import com.hilingual.core.designsystem.component.textfield.HilingualBasicTextField
+import com.hilingual.core.designsystem.theme.HilingualTheme
+
+@Composable
+internal fun WrapUpTimeCapsuleWritePage(
+    year: Int,
+    nickname: String,
+    text: String,
+    count: Int,
+    onTextChanged: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        Text(text = "${year}년의 나를 기록해 주세요.", style = HilingualTheme.typography.headSB20)
+        Column(
+            modifier = Modifier.fillMaxWidth().weight(1f)
+                .background(HilingualTheme.colors.white, RoundedCornerShape(16.dp)).padding(16.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().weight(1f)
+                    .background(HilingualTheme.colors.gray100, RoundedCornerShape(8.dp)).padding(16.dp),
+            ) {
+                Text(
+                    text = "To. ${year + 1} $nickname",
+                    style = HilingualTheme.typography.bodySB14,
+                    color = HilingualTheme.colors.black,
+                )
+                HilingualBasicTextField(
+                    value = text,
+                    onValueChanged = onTextChanged,
+                    placeholder = "Write about your $year...",
+                    inputTextStyle = HilingualTheme.typography.bodyR15,
+                    placeholderTextStyle = HilingualTheme.typography.bodyR15,
+                    singleLine = false,
+                    keyboardImeAction = ImeAction.Done,
+                    paddingValues = PaddingValues(top = 8.dp),
+                    onDoneAction = {
+                        focusManager.clearFocus()
+                        keyboard?.hide()
+                    },
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+                Text(
+                    text = "$count/300",
+                    style = HilingualTheme.typography.captionR12,
+                    color = HilingualTheme.colors.gray400,
+                    modifier = Modifier.align(Alignment.End),
+                )
+            }
+        }
+    }
+}
