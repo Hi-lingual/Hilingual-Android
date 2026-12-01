@@ -12,10 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 
 @Composable
 internal fun WrapUpExportLayout(data: WrapUpUiModel, page: WrapUpPage, modifier: Modifier = Modifier) {
-    CompositionLocalProvider(LocalContentColor provides HilingualTheme.colors.white) {
+    CompositionLocalProvider(
+        LocalContentColor provides HilingualTheme.colors.white,
+        LocalWrapUpMotionEnabled provides false,
+    ) {
         Box(
             modifier = modifier.requiredSize(360.dp, 640.dp).background(wrapUpBackground(data, page))
                 .padding(horizontal = 16.dp, vertical = 48.dp),
