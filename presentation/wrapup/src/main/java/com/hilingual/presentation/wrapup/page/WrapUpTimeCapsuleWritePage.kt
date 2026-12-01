@@ -11,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
@@ -35,9 +37,29 @@ internal fun WrapUpTimeCapsuleWritePage(
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Text(text = "${year}년의 나를 기록해 주세요.", style = HilingualTheme.typography.headSB20)
+        val white = HilingualTheme.colors.white
+        val blue = HilingualTheme.colors.hilingualBlue
         Column(
-            modifier = Modifier.fillMaxWidth().weight(1f)
-                .background(HilingualTheme.colors.white, RoundedCornerShape(16.dp)).padding(16.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f).drawBehind {
+                val envelope = Path().apply {
+                    moveTo(size.width / 2, 0f)
+                    lineTo(size.width, 54.dp.toPx())
+                    lineTo(size.width, size.height)
+                    lineTo(0f, size.height)
+                    lineTo(0f, 54.dp.toPx())
+                    close()
+                }
+                drawPath(envelope, white)
+                val front = Path().apply {
+                    moveTo(0f, size.height * 0.73f)
+                    lineTo(size.width / 2, size.height * 0.88f)
+                    lineTo(size.width, size.height * 0.73f)
+                    lineTo(size.width, size.height)
+                    lineTo(0f, size.height)
+                    close()
+                }
+                drawPath(front, blue)
+            }.padding(horizontal = 16.dp).padding(top = 82.dp, bottom = 84.dp),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().weight(1f)
