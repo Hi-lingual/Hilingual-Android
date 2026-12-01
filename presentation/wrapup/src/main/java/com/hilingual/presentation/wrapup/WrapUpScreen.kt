@@ -63,6 +63,7 @@ import com.hilingual.presentation.wrapup.page.WrapUpDiaryPage
 import com.hilingual.presentation.wrapup.page.WrapUpEndingPage
 import com.hilingual.presentation.wrapup.page.WrapUpLevelPage
 import com.hilingual.presentation.wrapup.page.WrapUpNumbersPage
+import com.hilingual.presentation.wrapup.page.WrapUpSealingScene
 import com.hilingual.presentation.wrapup.page.WrapUpTimeCapsulePage
 import com.hilingual.presentation.wrapup.page.WrapUpTimeCapsuleWritePage
 import com.hilingual.presentation.wrapup.page.WrapUpTimePage
@@ -88,7 +89,11 @@ internal fun WrapUpScreen(
     val pages = WrapUpPage.storyPages(data.entries)
     val selectedDiary = listOfNotNull(data.firstDiary, data.longestDiary, data.latestDiary)
         .firstOrNull { it.id == state.selectedDiaryId }
-    val isStoryInteractive = state.page != WrapUpPage.COVER && !state.isWritingCapsule && selectedDiary == null
+    val isStoryInteractive =
+        state.page != WrapUpPage.COVER &&
+            !state.isWritingCapsule &&
+            !state.isSealingAnimationPlaying &&
+            selectedDiary == null
     val onPrevious = { state.movePrevious(data.entries) }
     val onNext = { state.moveNext(data.entries, onClose) }
     val onBack: () -> Unit = {
@@ -289,7 +294,13 @@ internal fun WrapUpPageContent(data: WrapUpUiModel, state: WrapUpState, modifier
 
         WrapUpPage.DIARY -> WrapUpDiaryPage(data, { state.selectedDiaryId = it.id }, modifier)
 
-        WrapUpPage.TIME_CAPSULE -> WrapUpTimeCapsulePage(data.year, data.isTimeCapsuleSealed, modifier)
+        WrapUpPage.TIME_CAPSULE -> {
+            if (state.isSealingAnimationPlaying) {
+                WrapUpSealingScene(data.year, { state.isSealingAnimationPlaying = false }, modifier)
+            } else {
+                WrapUpTimeCapsulePage(data.year, data.isTimeCapsuleSealed, modifier)
+            }
+        }
 
         WrapUpPage.ENDING -> WrapUpEndingPage(data.year, data.nickname, data.entries > 0, modifier)
     }

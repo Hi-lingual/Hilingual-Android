@@ -10,7 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,6 +34,8 @@ internal fun WrapUpRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val config by viewModel.config.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     val surveyUri = config?.surveyUrl?.toUri()?.takeIf { it.scheme == "https" && !it.host.isNullOrBlank() }
     LaunchedEffect(config?.isEnabled) {
         if (config?.isEnabled == false) onClose()
@@ -43,7 +47,10 @@ internal fun WrapUpRoute(
     val haptic = LocalHapticFeedback.current
     viewModel.sideEffect.collectSideEffect { effect ->
         when (effect) {
-            WrapUpSideEffect.CapsuleSealed -> state.isWritingCapsule = false
+            WrapUpSideEffect.CapsuleSealed -> {
+                state.isWritingCapsule = false
+                state.isSealingAnimationPlaying = true
+            }
 
             WrapUpSideEffect.ShowSealFailure -> messageController(
                 HilingualMessage.Toast("봉인하지 못했어요. 다시 시도해주세요."),
@@ -61,8 +68,16 @@ internal fun WrapUpRoute(
                 onTextChanged = {
                     if (!viewModel.updateCapsuleText(it)) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 },
-                onDiscardCapsule = viewModel::discardCapsule,
-                onSealCapsule = viewModel::sealTimeCapsule,
+                onDiscardCapsule = {
+                    focusManager.clearFocus()
+                    keyboard?.hide()
+                    viewModel.discardCapsule()
+                },
+                onSealCapsule = {
+                    focusManager.clearFocus()
+                    keyboard?.hide()
+                    viewModel.sealTimeCapsule()
+                },
                 onSaveImage = {
                     imageExporter.saveToGallery(
                         fileName = fileName,

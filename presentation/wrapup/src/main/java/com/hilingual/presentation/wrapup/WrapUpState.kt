@@ -17,6 +17,7 @@ internal class WrapUpState(
     var page by mutableStateOf(page)
     var isWritingCapsule by mutableStateOf(isWritingCapsule)
     var selectedDiaryId by mutableStateOf(selectedDiaryId)
+    var isSealingAnimationPlaying by mutableStateOf(false)
     var isExitDialogVisible by mutableStateOf(false)
     var isSealDialogVisible by mutableStateOf(false)
 
