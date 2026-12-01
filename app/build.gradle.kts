@@ -92,6 +92,7 @@ dependencies {
     implementation(projects.presentation.widget)
 
     // data
+    implementation(projects.data.config)
     implementation(projects.data.auth)
     implementation(projects.data.calendar)
     implementation(projects.data.diary)

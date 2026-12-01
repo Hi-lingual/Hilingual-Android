@@ -28,13 +28,16 @@ import com.hilingual.core.common.util.HilingualReleaseTree
 import com.hilingual.core.common.widget.WidgetUpdater
 import com.hilingual.core.notification.HilingualNotificationManager
 import com.hilingual.core.work.scheduler.HilingualWorkManagerConfigurator
+import com.hilingual.data.config.repository.ConfigRepository
 import com.hilingual.data.notification.repository.ReminderRepository
+import com.hilingual.launcher.LauncherIconManager
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -63,6 +66,12 @@ class App : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var reminderRepository: ReminderRepository
 
+    @Inject
+    lateinit var configRepository: ConfigRepository
+
+    @Inject
+    internal lateinit var launcherIconManager: LauncherIconManager
+
     override fun onCreate() {
         super.onCreate()
         SingletonImageLoader.setSafe { imageLoader.get() }
@@ -76,6 +85,7 @@ class App : Application(), SingletonImageLoader.Factory {
         updateWidgets()
         Wisp.initialize()
         restoreReminderAlarm()
+        observeWrapUpIcon()
     }
 
     override fun newImageLoader(context: Context): ImageLoader = imageLoader.get()
@@ -124,6 +134,14 @@ class App : Application(), SingletonImageLoader.Factory {
     private fun restoreReminderAlarm() {
         applicationScope.launch {
             reminderRepository.rescheduleIfEnabled().onFailure(Timber::e)
+        }
+    }
+
+    private fun observeWrapUpIcon() {
+        applicationScope.launch {
+            configRepository.observeWrapUpConfig()
+                .catch { Timber.e(it) }
+                .collect { config -> launcherIconManager.updateIcon(config.isIconEnabled).onFailure(Timber::e) }
         }
     }
 }
