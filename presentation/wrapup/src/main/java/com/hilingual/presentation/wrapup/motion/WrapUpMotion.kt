@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,12 +43,16 @@ internal fun rememberWrapUpMotionEnabled(): Boolean {
 }
 
 @Composable
-internal fun rememberWrapUpProgress(durationMillis: Int, delayMillis: Int = 0): Animatable<Float, AnimationVector1D> {
+internal fun rememberWrapUpProgress(
+    durationMillis: Int,
+    delayMillis: Int = 0,
+    easing: Easing = CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f),
+): Animatable<Float, AnimationVector1D> {
     val enabled = LocalWrapUpMotionEnabled.current
     val value = remember { Animatable(if (enabled) 0f else 1f) }
     LaunchedEffect(enabled) {
         if (enabled) {
-            value.animateTo(1f, tween(durationMillis, delayMillis, CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)))
+            value.animateTo(1f, tween(durationMillis, delayMillis, easing))
         } else {
             value.snapTo(1f)
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -125,28 +126,31 @@ internal fun WrapUpScreen(
                 modifier = Modifier.fillMaxSize().statusBarColor(HilingualTheme.colors.wrapUpNightBase)
                     .windowInsetsPadding(WindowInsets.systemBars)
                     .then(if (state.isWritingCapsule) Modifier.imePadding() else Modifier)
-                    .pointerInput(isStoryInteractive, state.page) {
-                        if (!isStoryInteractive) return@pointerInput
-                        detectTapGestures { position ->
-                            if (position.x < size.width / 2f) onPrevious() else onNext()
-                        }
-                    }
-                    .pointerInput(isStoryInteractive, state.page) {
-                        if (!isStoryInteractive) return@pointerInput
-                        var distance = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { distance = 0f },
-                            onHorizontalDrag = { change, amount ->
-                                change.consume()
-                                distance += amount
-                            },
-                            onDragEnd = {
-                                if (abs(distance) > 48.dp.toPx()) {
-                                    if (distance < 0) onNext() else onPrevious()
+                    .then(
+                        if (isStoryInteractive) {
+                            Modifier.pointerInput(state.page) {
+                                detectTapGestures { position ->
+                                    if (position.x < size.width / 2f) onPrevious() else onNext()
                                 }
-                            },
-                        )
-                    },
+                            }.pointerInput(state.page) {
+                                var distance = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { distance = 0f },
+                                    onHorizontalDrag = { change, amount ->
+                                        change.consume()
+                                        distance += amount
+                                    },
+                                    onDragEnd = {
+                                        if (abs(distance) > 48.dp.toPx()) {
+                                            if (distance < 0) onNext() else onPrevious()
+                                        }
+                                    },
+                                )
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
             ) {
                 WrapUpHeader(
                     onClose = onBack,
@@ -226,11 +230,19 @@ internal fun WrapUpScreen(
 internal fun WrapUpPageContent(data: WrapUpUiModel, state: WrapUpState, modifier: Modifier = Modifier) {
     when (state.page) {
         WrapUpPage.COVER -> WrapUpCoverPage(modifier)
-        WrapUpPage.LEVEL -> WrapUpLevelPage(data, modifier)
+
+        WrapUpPage.LEVEL -> Box(modifier = modifier, contentAlignment = Alignment.TopCenter) {
+            WrapUpLevelPage(data, Modifier.fillMaxWidth().aspectRatio(328f / 526f))
+        }
+
         WrapUpPage.NUMBERS -> WrapUpNumbersPage(data, modifier)
+
         WrapUpPage.TIME -> WrapUpTimePage(data, { state.selectedDiaryId = it.id }, modifier)
+
         WrapUpPage.DIARY -> WrapUpDiaryPage(data, { state.selectedDiaryId = it.id }, modifier)
+
         WrapUpPage.TIME_CAPSULE -> WrapUpTimeCapsulePage(data.year, data.isTimeCapsuleSealed, modifier)
+
         WrapUpPage.ENDING -> WrapUpEndingPage(data.year, data.nickname, data.entries > 0, modifier)
     }
 }

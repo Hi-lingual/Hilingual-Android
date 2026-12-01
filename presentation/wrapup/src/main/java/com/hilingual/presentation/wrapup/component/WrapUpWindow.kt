@@ -8,7 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -50,7 +50,7 @@ internal fun WrapUpWindow(
             Image(
                 painter = painterResource(R.drawable.img_wrapup_shutter_6_left),
                 contentDescription = "6번 창문",
-                modifier = Modifier.fillMaxHeight().width(40.43.dp).graphicsLayer {
+                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.49f).graphicsLayer {
                     rotationY = -angle.value
                     transformOrigin = TransformOrigin(0f, 0.5f)
                     cameraDistance = 320.dp.toPx()
@@ -59,7 +59,7 @@ internal fun WrapUpWindow(
             Image(
                 painter = painterResource(R.drawable.img_wrapup_shutter_6_right),
                 contentDescription = null,
-                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(40.43.dp).graphicsLayer {
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.49f).graphicsLayer {
                     rotationY = angle.value
                     transformOrigin = TransformOrigin(1f, 0.5f)
                     cameraDistance = 320.dp.toPx()
