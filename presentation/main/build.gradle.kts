@@ -47,6 +47,7 @@ dependencies {
     implementation(projects.presentation.feedprofile)
     implementation(projects.presentation.notification)
     implementation(projects.presentation.onboarding)
+    implementation(projects.presentation.wrapup)
 
     implementation(libs.wisp.runtime)
 }

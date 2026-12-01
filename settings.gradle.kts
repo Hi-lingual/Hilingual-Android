@@ -48,6 +48,7 @@ include(":data:config")
 include(":data:onboarding")
 include(":data:notification")
 include(":data:widget")
+include(":data:wrapup")
 
 //presentation
 include(":presentation:auth")
@@ -65,6 +66,7 @@ include(":presentation:feeddiary")
 include(":presentation:signup")
 include(":presentation:onboarding")
 include(":presentation:widget")
+include(":presentation:wrapup")
 
 // Benchmarks
 include(":baselineprofile")
