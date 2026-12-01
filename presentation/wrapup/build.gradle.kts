@@ -10,4 +10,9 @@ android {
 
 dependencies {
     implementation(projects.data.wrapup)
+
+    implementation(platform(libs.coil.bom))
+    implementation(libs.bundles.coil)
+
+    testImplementation(libs.junit)
 }
