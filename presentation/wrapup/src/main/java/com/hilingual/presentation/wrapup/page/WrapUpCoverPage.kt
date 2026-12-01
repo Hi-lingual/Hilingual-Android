@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.PlatformTextStyle
@@ -43,12 +44,15 @@ import com.hilingual.core.designsystem.theme.wrapUpNightBase
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.component.WrapUpWindow
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
+import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 
 @Composable
 internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
     val subtitle = rememberWrapUpProgress(400, 3200)
     val bubble = rememberWrapUpProgress(500, 4400)
+    val bob = rememberWrapUpOscillation(800, 5000)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = "2026 HILINGUAL REPORT",
@@ -69,8 +73,9 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier.graphicsLayer {
                 alpha = bubble.value
-                scaleX = bubble.value
-                scaleY = bubble.value
+                scaleX = wrapUpKeyframe(bubble.value, 0f to 0.3f, 0.6f to 1.16f, 1f to 1f)
+                scaleY = scaleX
+                translationY = 12.dp.toPx() * (1f - bubble.value) - 5.dp.toPx() * bob.value
             }
                 .padding(top = 24.dp, bottom = 12.dp)
                 .background(HilingualTheme.colors.white, RoundedCornerShape(24.dp))
@@ -221,6 +226,8 @@ private fun CoverWord(text: String, delay: Int) {
         ),
         modifier = Modifier.graphicsLayer {
             alpha = progress.value
+            transformOrigin = TransformOrigin(0.5f, 1f)
+            translationY = 12.dp.toPx() * (1f - progress.value)
             val scale = if (progress.value < 0.65f) {
                 0.3f + progress.value / 0.65f * 0.86f
             } else {

@@ -25,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.isActive
 
 internal val LocalWrapUpMotionEnabled = staticCompositionLocalOf { true }
 
@@ -75,10 +77,30 @@ internal fun rememberWrapUpOscillation(durationMillis: Int, delayMillis: Int = 0
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis),
+            animation = tween(durationMillis, easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)),
             repeatMode = RepeatMode.Reverse,
             initialStartOffset = StartOffset(delayMillis),
         ),
         label = "wrapup_oscillation_value",
     )
+}
+
+@Composable
+internal fun rememberWrapUpElapsedSeconds(): State<Float> {
+    val elapsed = remember { mutableFloatStateOf(0f) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val enabled = LocalWrapUpMotionEnabled.current
+    LaunchedEffect(owner, enabled) {
+        if (!enabled) return@LaunchedEffect
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            var previous = 0L
+            while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+                androidx.compose.runtime.withFrameNanos { frame ->
+                    if (previous != 0L) elapsed.floatValue += (frame - previous) / 1_000_000_000f
+                    previous = frame
+                }
+            }
+        }
+    }
+    return elapsed
 }

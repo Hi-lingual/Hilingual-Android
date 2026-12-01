@@ -1,5 +1,6 @@
 package com.hilingual.presentation.wrapup.component
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -26,8 +27,8 @@ import java.util.Locale
 
 @Composable
 internal fun WrapUpFlipClockNumber(number: Int, delayMillis: Int, modifier: Modifier = Modifier) {
-    val upper = rememberWrapUpProgress(170, delayMillis)
-    val lower = rememberWrapUpProgress(190, delayMillis + 170)
+    val upper = rememberWrapUpProgress(170, delayMillis, CubicBezierEasing(0.42f, 0f, 1f, 1f))
+    val lower = rememberWrapUpProgress(190, delayMillis + 170, CubicBezierEasing(0f, 0f, 0.58f, 1f))
     val value = String.format(Locale.US, "%02d", number)
     val white = HilingualTheme.colors.white
     Box(modifier = modifier.size(56.dp, 66.dp).clip(RoundedCornerShape(8.dp)).background(white)) {
@@ -42,7 +43,7 @@ internal fun WrapUpFlipClockNumber(number: Int, delayMillis: Int, modifier: Modi
         ) {
             ClockNumberFace("00")
         }
-        if (lower.value == 0f) {
+        if (lower.value < 1f) {
             Box(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(33.dp).clipToBounds()
                     .background(white),

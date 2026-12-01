@@ -1,5 +1,6 @@
 package com.hilingual.presentation.wrapup.component
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +28,8 @@ internal fun WrapUpRollingNumber(value: String, color: Color, modifier: Modifier
         value.forEachIndexed { index, character ->
             if (character.isDigit()) {
                 val target = 20 + character.digitToInt()
-                val progress = rememberWrapUpProgress(1200 + index * 120, delayMillis + index * 100)
+                val progress =
+                    rememberWrapUpProgress(950 + index * 170, delayMillis, CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f))
                 Box(modifier = Modifier.height(lineHeight).width(digitWidth).clipToBounds()) {
                     Column(
                         modifier = Modifier.graphicsLayer {

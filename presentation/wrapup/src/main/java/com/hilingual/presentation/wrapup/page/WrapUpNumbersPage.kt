@@ -1,5 +1,6 @@
 package com.hilingual.presentation.wrapup.page
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
@@ -25,6 +27,7 @@ import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
 import com.hilingual.presentation.wrapup.component.WrapUpRollingNumber
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
+import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 import java.util.Locale
 
 @Composable
@@ -67,12 +70,13 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
 @Composable
 private fun NumberCard(label: String, value: String, unit: String, color: Color, modifier: Modifier = Modifier) {
     val delay = when (unit) {
-        "Entries" -> 700
-        "Letters" -> 950
-        "Days" -> 1200
-        else -> 1450
+        "Entries" -> 1150
+        "Letters" -> 1270
+        "Days" -> 1390
+        else -> 1510
     }
     val progress = rememberWrapUpProgress(550, delay)
+    val bump = rememberWrapUpProgress(350, delay + 200 + 950 + (value.length - 1) * 170 - 50, LinearEasing)
     Column(
         modifier = modifier.graphicsLayer {
             alpha = progress.value
@@ -87,8 +91,12 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
         WrapUpRollingNumber(
             value = value,
             color = color,
-            delayMillis = delay + 400,
-            modifier = Modifier.align(Alignment.End),
+            delayMillis = delay + 200,
+            modifier = Modifier.align(Alignment.End).graphicsLayer {
+                transformOrigin = TransformOrigin(1f, 0.6f)
+                scaleX = wrapUpKeyframe(bump.value, 0f to 1f, 0.4f to 1.12f, 1f to 1f)
+                scaleY = scaleX
+            },
         )
         Text(text = unit, style = HilingualTheme.typography.wrapUpCaption12, modifier = Modifier.align(Alignment.End))
     }

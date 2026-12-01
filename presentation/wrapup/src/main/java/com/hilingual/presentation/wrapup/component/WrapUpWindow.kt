@@ -2,6 +2,8 @@ package com.hilingual.presentation.wrapup.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -20,7 +22,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun WrapUpWindow(
@@ -35,18 +39,63 @@ internal fun WrapUpWindow(
 ) {
     val enabled = LocalWrapUpMotionEnabled.current
     val angle = remember { Animatable(0f) }
+    val character = remember { Animatable(0f) }
     LaunchedEffect(isOpen, enabled) {
         if (isOpen) {
-            if (enabled) angle.animateTo(105f, tween(180)) else angle.snapTo(105f)
-            delay(if (number == 6) 2640 else 1440)
-            if (enabled) angle.animateTo(0f, tween(180)) else angle.snapTo(0f)
+            kotlinx.coroutines.coroutineScope {
+                launch {
+                    val opening = if (number == 6) 600 else 630
+                    val hold = if (number == 6) 1800 else 540
+                    val ease = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+                    if (enabled) angle.animateTo(105f, tween(opening, easing = ease)) else angle.snapTo(105f)
+                    delay(hold.toLong())
+                    if (enabled) angle.animateTo(0f, tween(opening, easing = ease)) else angle.snapTo(0f)
+                }
+                if (number == 6) {
+                    launch {
+                        character.snapTo(0f)
+                        character.animateTo(1f, tween(if (enabled) 3000 else 0, easing = LinearEasing))
+                    }
+                }
+            }
             onFinished()
         } else {
             angle.animateTo(0f, tween(if (enabled) 180 else 0))
         }
     }
     Box(modifier = modifier.clickable(enabled = interactive, onClickLabel = "${number}번 창문 열기", onClick = onClick)) {
-        Image(painter = painterResource(inside), contentDescription = null, modifier = Modifier.fillMaxSize())
+        Image(
+            painter = painterResource(inside),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                if (number == 6) {
+                    val t = if (isOpen) character.value else 0f
+                    translationY =
+                        wrapUpKeyframe(
+                            t,
+                            0f to 18f,
+                            0.2f to 18f,
+                            0.32f to -3f,
+                            0.4f to 0f,
+                            0.76f to 0f,
+                            0.9f to 18f,
+                            1f to 18f,
+                        ).dp.toPx()
+                    scaleX =
+                        wrapUpKeyframe(
+                            t,
+                            0f to 0.8f,
+                            0.2f to 0.8f,
+                            0.32f to 1.04f,
+                            0.4f to 1f,
+                            0.76f to 1f,
+                            0.9f to 0.8f,
+                            1f to 0.8f,
+                        )
+                    scaleY = scaleX
+                }
+            },
+        )
         if (number == 6) {
             Image(
                 painter = painterResource(R.drawable.img_wrapup_shutter_6_left),

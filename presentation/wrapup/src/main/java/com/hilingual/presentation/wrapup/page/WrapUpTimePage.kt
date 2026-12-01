@@ -25,8 +25,10 @@ import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpTimeType
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
-import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
+import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpElapsedSeconds
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
+import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -37,7 +39,8 @@ internal fun WrapUpTimePage(
     modifier: Modifier = Modifier,
 ) {
     val card = rememberWrapUpProgress(600, 2650)
-    val colon = rememberWrapUpOscillation(500, 2200)
+    val elapsed = rememberWrapUpElapsedSeconds()
+    val enabled = LocalWrapUpMotionEnabled.current
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         WrapUpPageTitle(
             label = if (data.timeType == WrapUpTimeType.EARLY_BIRD) "You are an" else "You are a",
@@ -66,7 +69,20 @@ internal fun WrapUpTimePage(
                     Text(
                         text = ":",
                         style = HilingualTheme.typography.wrapUpDisplayEn40,
-                        modifier = Modifier.graphicsLayer { alpha = 1f - colon.value * 0.8f },
+                        modifier = Modifier.graphicsLayer {
+                            alpha = if (enabled && elapsed.value >= 2.2f) {
+                                wrapUpKeyframe(
+                                    (elapsed.value - 2.2f) % 1f,
+                                    0f to 1f,
+                                    0.45f to 1f,
+                                    0.55f to 0.2f,
+                                    0.95f to 0.2f,
+                                    1f to 1f,
+                                )
+                            } else {
+                                1f
+                            }
+                        },
                     )
                     WrapUpFlipClockNumber(number = data.averageTime.minute, delayMillis = 1580)
                 }
