@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.toImmutableList
 internal data class WrapUpUiModel(
     val year: Int,
     val nickname: String,
+    val flow: String,
     val entries: Int,
     val letters: Int,
     val longestStreak: Int,
@@ -26,6 +27,7 @@ internal data class WrapUpUiModel(
         val Fake = WrapUpUiModel(
             year = 2026,
             nickname = "하링이",
+            flow = "A",
             entries = 36,
             letters = 3600,
             longestStreak = 12,
@@ -65,6 +67,7 @@ internal data class WrapUpUiModel(
 internal fun WrapUpModel.toUiModel() = WrapUpUiModel(
     year = year,
     nickname = nickname,
+    flow = flow,
     entries = entries,
     letters = letters,
     longestStreak = longestStreak,

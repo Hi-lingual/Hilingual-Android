@@ -104,6 +104,7 @@ import com.hilingual.presentation.splash.navigation.Splash
 import com.hilingual.presentation.splash.navigation.splashNavGraph
 import com.hilingual.presentation.voca.navigation.Voca
 import com.hilingual.presentation.voca.navigation.vocaNavGraph
+import com.hilingual.presentation.wrapup.navigation.WrapUp
 import com.hilingual.presentation.wrapup.navigation.wrapUpNavGraph
 import java.time.LocalDate
 import kotlinx.collections.immutable.toPersistentList
@@ -449,6 +450,8 @@ private fun NavController.currentPage(backStackEntry: NavBackStackEntry): Page? 
 
     return when {
         destination.hasRoute(Home::class) -> Page.HOME
+
+        destination.hasRoute(WrapUp::class) -> Page.WRAPUP
 
         destination.hasRoute(Voca::class) -> Page.VOCABULARY
 

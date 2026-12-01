@@ -35,6 +35,7 @@ internal class WrapUpRepositoryImpl @Inject constructor() : WrapUpRepository {
         WrapUpModel(
             year = year,
             nickname = "하링이",
+            flow = "A",
             entries = 36,
             letters = 3600,
             longestStreak = 12,
@@ -52,7 +53,7 @@ internal class WrapUpRepositoryImpl @Inject constructor() : WrapUpRepository {
 
     // TODO: 봉인 API로 교체하고 서버의 1회 저장 보장과 봉인 여부를 사용한다. 현재 상태는 프로세스 내에서만 유지된다.
     override suspend fun sealTimeCapsule(year: Int, content: String): Result<Unit> = suspendRunCatching {
-        require(content.isNotBlank() && content.codePointCount(0, content.length) <= 300)
+        require(content.isNotBlank() && content.length <= 300)
         mutex.withLock {
             check(year !in sealedYears) { "Time capsule is already sealed" }
             sealedYears.add(year)

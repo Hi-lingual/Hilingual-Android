@@ -5,6 +5,7 @@ import java.time.LocalTime
 data class WrapUpModel(
     val year: Int,
     val nickname: String,
+    val flow: String,
     val entries: Int,
     val letters: Int,
     val longestStreak: Int,

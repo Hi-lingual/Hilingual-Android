@@ -281,7 +281,10 @@ internal fun HomeRoute(
                 paddingValues = paddingValues,
                 uiState = state.data,
                 isWrapUpVisible = wrapUpConfig.isEnabled,
-                onWrapUpClick = navigateToWrapUp,
+                onWrapUpClick = {
+                    tracker.logPageAction(trigger = TriggerType.CLICK, page = HOME, action = "yearend")
+                    navigateToWrapUp()
+                },
                 homeState = homeState,
                 onAlarmClick = navigateToNotification,
                 onImageClick = {
