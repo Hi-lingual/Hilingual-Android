@@ -1,0 +1,67 @@
+package com.hilingual.presentation.wrapup.page
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.hilingual.core.designsystem.theme.HilingualTheme
+import com.hilingual.core.designsystem.theme.wrapUpBody15
+import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
+import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
+import com.hilingual.core.designsystem.theme.wrapUpMist
+import com.hilingual.presentation.wrapup.R
+
+@Composable
+internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(modifier = Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
+            Image(
+                painter = painterResource(R.drawable.img_wrapup_pencil_trail),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.BottomStart).offset(y = 80.dp).size(120.dp, 340.dp),
+            )
+            Image(
+                painter = painterResource(R.drawable.img_wrapup_linggu_penpen),
+                contentDescription = null,
+                modifier = Modifier.size(196.dp, 126.dp),
+            )
+        }
+        Text(
+            text = if (hasDiary) "See You in ${year + 1}" else "아직 ${nickname}의\n이야기가 비어있어요!",
+            style = if (hasDiary) {
+                HilingualTheme.typography.wrapUpDisplayEn40
+            } else {
+                HilingualTheme.typography.wrapUpDisplayKo28
+            },
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+        Text(
+            text = if (hasDiary) {
+                "연말결산은 어떠셨나요?\n더 나은 하이링구얼을 위해 의견을 들려주세요"
+            } else {
+                "첫 일기를 쓰면 내년 결산에\n${nickname}님의 기록이 담겨요!"
+            },
+            style = HilingualTheme.typography.wrapUpBody15,
+            color = HilingualTheme.colors.wrapUpMist,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp),
+        )
+    }
+}
