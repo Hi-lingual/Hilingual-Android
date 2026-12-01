@@ -20,5 +20,6 @@ dependencies {
     implementation(libs.bundles.coil)
 
     testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
 }

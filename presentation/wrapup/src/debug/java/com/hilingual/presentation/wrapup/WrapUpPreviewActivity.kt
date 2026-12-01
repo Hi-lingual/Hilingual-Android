@@ -35,7 +35,10 @@ class WrapUpPreviewActivity : ComponentActivity() {
                         onClose = ::finish,
                         onTextChanged = { if (it.length <= 300) capsule = capsule.copy(text = it) },
                         onDiscardCapsule = { capsule = TimeCapsuleUiState() },
-                        onSealCapsule = { data = data.copy(isTimeCapsuleSealed = true) },
+                        onSealCapsule = {
+                            state.isSealingAnimationPlaying = true
+                            data = data.copy(isTimeCapsuleSealed = true)
+                        },
                         onSaveImage = { exporter.saveToGallery("wrapup_preview", onSuccess = {}) },
                         onShareImage = { exporter.share("wrapup_preview") },
                         onWriteDiary = ::finish,
