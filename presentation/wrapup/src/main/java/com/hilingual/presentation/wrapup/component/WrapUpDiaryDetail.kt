@@ -2,10 +2,12 @@ package com.hilingual.presentation.wrapup.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -56,23 +63,49 @@ internal fun WrapUpDiaryDetail(
                 )
             }
         }
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        Text(
+            text = diary.date.format(DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)),
+            color = HilingualTheme.colors.black,
+            style = HilingualTheme.typography.bodySB14,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+        )
+        val scroll = rememberScrollState()
+        val scrollColor = HilingualTheme.colors.gray400
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, end = 6.dp, bottom = 16.dp)
+                .drawWithContent {
+                    drawContent()
+                    if (scroll.maxValue > 0) {
+                        val total = size.height + scroll.maxValue
+                        val thumb = (size.height * size.height / total).coerceAtLeast(24.dp.toPx())
+                        val top = (size.height - thumb) * scroll.value / scroll.maxValue
+                        drawRoundRect(
+                            scrollColor,
+                            Offset(size.width - 4.dp.toPx(), top),
+                            Size(4.dp.toPx(), thumb),
+                            CornerRadius(2.dp.toPx()),
+                        )
+                    }
+                },
         ) {
-            Text(
-                text = diary.date.format(DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)),
-                color = HilingualTheme.colors.black,
-                style = HilingualTheme.typography.bodySB14,
-            )
-            diary.imageUrl?.takeIf { it.isNotBlank() }?.let {
-                AsyncImage(model = it, contentDescription = "일기 사진", modifier = Modifier.fillMaxWidth())
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(end = 10.dp).verticalScroll(scroll),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                diary.imageUrl?.takeIf { it.isNotBlank() }?.let {
+                    AsyncImage(
+                        model = it,
+                        contentDescription = "일기 사진",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(172.dp).clip(RoundedCornerShape(8.dp)),
+                    )
+                }
+                Text(
+                    text = diary.originalText,
+                    style = HilingualTheme.typography.bodyR15,
+                    color = HilingualTheme.colors.black,
+                )
             }
-            Text(
-                text = diary.originalText,
-                style = HilingualTheme.typography.bodyR15,
-                color = HilingualTheme.colors.black,
-            )
         }
     }
 }

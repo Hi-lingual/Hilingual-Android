@@ -189,51 +189,64 @@ internal fun WrapUpScreen(
                         )
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
-                    AnimatedContent(
-                        targetState = state.selectedDiaryId,
-                        transitionSpec = {
-                            val duration = if (motionEnabled) 400 else 0
-                            (
-                                fadeIn(tween(duration, if (motionEnabled) 150 else 0)) +
-                                    scaleIn(tween(duration), initialScale = 0.94f)
-                                ) togetherWith
-                                (fadeOut(tween(duration / 2)) + scaleOut(tween(duration), targetScale = 0.96f))
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                        label = "wrapup_diary_expansion",
-                    ) { diaryId ->
-                        val detail = listOfNotNull(data.firstDiary, data.longestDiary, data.latestDiary)
-                            .firstOrNull { it.id == diaryId }
-                        when {
-                            detail != null -> WrapUpDiaryDetail(
-                                diary = detail,
-                                onClose = { state.selectedDiaryId = null },
-                                title = when {
-                                    state.page == WrapUpPage.TIME -> "Up Late Writing..."
-                                    detail.id == data.firstDiary?.id -> "Your First Diary was..."
-                                    else -> "Your Longest Diary was..."
-                                },
-                                titleColor = if (detail.id == data.longestDiary?.id &&
-                                    detail.id != data.firstDiary?.id
-                                ) {
-                                    HilingualTheme.colors.hilingualOrange
-                                } else {
-                                    HilingualTheme.colors.hilingualBlue
-                                },
-                            )
+                    if (state.page == WrapUpPage.DIARY) {
+                        WrapUpDiaryPage(
+                            data = data,
+                            onDiaryClick = { state.selectedDiaryId = it.id },
+                            selectedDiaryId = state.selectedDiaryId,
+                            onCloseDiary = { state.selectedDiaryId = null },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        AnimatedContent(
+                            targetState = state.selectedDiaryId,
+                            transitionSpec = {
+                                val duration = if (motionEnabled) 400 else 0
+                                (
+                                    fadeIn(tween(duration, if (motionEnabled) 150 else 0)) +
+                                        scaleIn(tween(duration), initialScale = 0.94f)
+                                    ) togetherWith
+                                    (fadeOut(tween(duration / 2)) + scaleOut(tween(duration), targetScale = 0.96f))
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                            label = "wrapup_diary_expansion",
+                        ) { diaryId ->
+                            val detail = listOfNotNull(data.firstDiary, data.longestDiary, data.latestDiary)
+                                .firstOrNull { it.id == diaryId }
+                            when {
+                                detail != null -> WrapUpDiaryDetail(
+                                    diary = detail,
+                                    onClose = { state.selectedDiaryId = null },
+                                    title = when {
+                                        state.page == WrapUpPage.TIME -> "Up Late Writing..."
+                                        detail.id == data.firstDiary?.id -> "Your First Diary was..."
+                                        else -> "Your Longest Diary was..."
+                                    },
+                                    titleColor = if (detail.id == data.longestDiary?.id &&
+                                        detail.id != data.firstDiary?.id
+                                    ) {
+                                        HilingualTheme.colors.hilingualOrange
+                                    } else {
+                                        HilingualTheme.colors.hilingualBlue
+                                    },
+                                )
 
-                            state.isWritingCapsule -> WrapUpTimeCapsuleWritePage(
-                                year = data.year,
-                                nickname = data.nickname,
-                                text = capsule.text,
-                                count = capsule.text.length,
-                                onTextChanged = onTextChanged,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                                state.isWritingCapsule -> WrapUpTimeCapsuleWritePage(
+                                    year = data.year,
+                                    nickname = data.nickname,
+                                    text = capsule.text,
+                                    count = capsule.text.length,
+                                    onTextChanged = onTextChanged,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
 
-                            else -> WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
+                                else -> WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
+                            }
                         }
                     }
+                }
+                if (selectedDiary != null && state.page == WrapUpPage.DIARY) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.height(86.dp))
                 }
                 if (selectedDiary == null) {
                     WrapUpFooter(
