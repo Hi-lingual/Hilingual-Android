@@ -8,11 +8,18 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,4 +65,20 @@ internal fun rememberWrapUpProgress(
         }
     }
     return value
+}
+
+@Composable
+internal fun rememberWrapUpOscillation(durationMillis: Int, delayMillis: Int = 0): State<Float> {
+    if (!LocalWrapUpMotionEnabled.current) return remember { mutableFloatStateOf(0f) }
+    val transition = rememberInfiniteTransition(label = "wrapup_oscillation")
+    return transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis),
+            repeatMode = RepeatMode.Reverse,
+            initialStartOffset = StartOffset(delayMillis),
+        ),
+        label = "wrapup_oscillation_value",
+    )
 }
