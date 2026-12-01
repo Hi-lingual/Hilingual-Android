@@ -85,12 +85,16 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun WrapUpCoverScene(modifier: Modifier = Modifier) {
+internal fun WrapUpCoverScene(
+    modifier: Modifier = Modifier,
+    playIntro: Boolean = true,
+    interactive: Boolean = true,
+) {
     val enabled = LocalWrapUpMotionEnabled.current
-    val world = remember { Animatable(if (enabled) 1200f else 0f) }
+    val world = remember { Animatable(if (enabled && playIntro) 1200f else 0f) }
     var openedWindow by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(enabled) {
-        if (enabled) {
+    LaunchedEffect(enabled, playIntro) {
+        if (enabled && playIntro) {
             world.animateTo(
                 0f,
                 keyframes {
@@ -148,6 +152,7 @@ internal fun WrapUpCoverScene(modifier: Modifier = Modifier) {
                 val number = index + 1
                 WrapUpWindow(
                     number = number,
+                    interactive = interactive,
                     front = fronts[index],
                     inside = interiors[index],
                     isOpen = openedWindow == number,

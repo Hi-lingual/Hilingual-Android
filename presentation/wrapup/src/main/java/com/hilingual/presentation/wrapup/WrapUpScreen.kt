@@ -30,9 +30,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.common.extension.noRippleClickable
@@ -53,6 +55,7 @@ import com.hilingual.presentation.wrapup.component.WrapUpHeader
 import com.hilingual.presentation.wrapup.model.WrapUpTimeType
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpEndingBackdrop
 import com.hilingual.presentation.wrapup.motion.WrapUpSnowLayer
 import com.hilingual.presentation.wrapup.motion.WrapUpStars
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpMotionEnabled
@@ -132,6 +135,9 @@ internal fun WrapUpScreen(
                 ) {
                     WrapUpCoverScene(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp))
                 }
+            }
+            if (state.page == WrapUpPage.ENDING) {
+                WrapUpEndingBackdrop(data.year, data.isTimeCapsuleSealed, modifier = Modifier.fillMaxSize())
             }
             WrapUpStars(modifier = Modifier.fillMaxSize())
             WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
@@ -318,8 +324,28 @@ private fun WrapUpFooter(
     onClose: () -> Unit,
     isSurveyAvailable: Boolean,
 ) {
-    val coverCta = rememberWrapUpProgress(450, 4650)
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+    val coverCta = if (state.page == WrapUpPage.COVER) {
+        key(WrapUpPage.COVER) {
+            rememberWrapUpProgress(450, 4650)
+        }
+    } else {
+        null
+    }
+    val endingCta = if (state.page == WrapUpPage.ENDING) {
+        key(WrapUpPage.ENDING) {
+            rememberWrapUpProgress(500, 5500)
+        }
+    } else {
+        null
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).graphicsLayer {
+            if (endingCta != null) {
+                alpha = endingCta.value
+                translationY = 10.dp.toPx() * (1f - endingCta.value)
+            }
+        },
+    ) {
         when {
             state.isWritingCapsule -> WrapUpButton(
                 text = if (capsule.isSaving) "보관 중..." else "타임캡슐 보관하기",
@@ -330,7 +356,7 @@ private fun WrapUpFooter(
             state.page == WrapUpPage.COVER -> WrapUpButton(
                 text = "시작하기",
                 onClick = { state.page = WrapUpPage.LEVEL },
-                enabled = coverCta.value >= 1f,
+                enabled = coverCta?.value == 1f,
                 containerColor = HilingualTheme.colors.wrapUpNightCard,
                 contentColor = HilingualTheme.colors.white,
             )
@@ -340,9 +366,13 @@ private fun WrapUpFooter(
                     text = if (data.entries > 0) "설문 참여하기" else "첫 일기 쓰러가기",
                     onClick = if (data.entries > 0) onOpenSurvey else onWriteDiary,
                     outlined = true,
-                    enabled = data.entries == 0 || isSurveyAvailable,
+                    enabled = (data.entries == 0 || isSurveyAvailable) && endingCta?.value == 1f,
                 )
-                TextButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                TextButton(
+                    onClick = onClose,
+                    enabled = endingCta?.value == 1f,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
                     Text(text = "닫기", color = HilingualTheme.colors.wrapUpDusk)
                 }
             }

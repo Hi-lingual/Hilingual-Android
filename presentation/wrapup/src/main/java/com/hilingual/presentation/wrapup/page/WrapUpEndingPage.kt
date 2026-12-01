@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -22,9 +23,15 @@ import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 
 @Composable
 internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, modifier: Modifier = Modifier) {
+    val fly = rememberWrapUpProgress(1800, 3600)
+    val copy = rememberWrapUpProgress(500, 5100)
+    val trail = rememberWrapUpProgress(800, 5000)
+    val float = rememberWrapUpOscillation(2100, 5400)
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -34,12 +41,18 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
             Image(
                 painter = painterResource(R.drawable.img_wrapup_pencil_trail),
                 contentDescription = null,
-                modifier = Modifier.align(Alignment.BottomStart).offset(y = 80.dp).size(120.dp, 340.dp),
+                modifier = Modifier.align(Alignment.BottomStart).offset(y = 80.dp).size(120.dp, 340.dp)
+                    .graphicsLayer { alpha = trail.value },
             )
             Image(
                 painter = painterResource(R.drawable.img_wrapup_linggu_penpen),
                 contentDescription = null,
-                modifier = Modifier.size(196.dp, 126.dp),
+                modifier = Modifier.size(196.dp, 126.dp).graphicsLayer {
+                    alpha = (fly.value / 0.2f).coerceIn(0f, 1f)
+                    translationX = (-250f * (1f - fly.value) + 6f * float.value) * density
+                    translationY = (380f * (1f - fly.value) - 12f * float.value) * density
+                    rotationZ = -14f * (1f - fly.value) - 3f + 5f * float.value
+                },
             )
         }
         Text(
@@ -50,7 +63,11 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
                 HilingualTheme.typography.wrapUpDisplayKo28
             },
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = 16.dp).graphicsLayer {
+                alpha = copy.value
+                translationY =
+                    10.dp.toPx() * (1f - copy.value)
+            },
         )
         Text(
             text = if (hasDiary) {
@@ -61,7 +78,11 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
             style = HilingualTheme.typography.wrapUpBody15,
             color = HilingualTheme.colors.wrapUpMist,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = 16.dp).graphicsLayer {
+                alpha = copy.value
+                translationY =
+                    10.dp.toPx() * (1f - copy.value)
+            },
         )
     }
 }

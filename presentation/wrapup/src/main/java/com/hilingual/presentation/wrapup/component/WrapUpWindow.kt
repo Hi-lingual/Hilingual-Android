@@ -31,6 +31,7 @@ internal fun WrapUpWindow(
     onClick: () -> Unit,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
+    interactive: Boolean = true,
 ) {
     val enabled = LocalWrapUpMotionEnabled.current
     val angle = remember { Animatable(0f) }
@@ -44,7 +45,7 @@ internal fun WrapUpWindow(
             angle.animateTo(0f, tween(if (enabled) 180 else 0))
         }
     }
-    Box(modifier = modifier.clickable(onClickLabel = "${number}번 창문 열기", onClick = onClick)) {
+    Box(modifier = modifier.clickable(enabled = interactive, onClickLabel = "${number}번 창문 열기", onClick = onClick)) {
         Image(painter = painterResource(inside), contentDescription = null, modifier = Modifier.fillMaxSize())
         if (number == 6) {
             Image(

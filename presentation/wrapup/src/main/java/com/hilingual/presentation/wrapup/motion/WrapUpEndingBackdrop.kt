@@ -1,0 +1,77 @@
+package com.hilingual.presentation.wrapup.motion
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import com.hilingual.core.designsystem.theme.HilingualTheme
+import com.hilingual.core.designsystem.theme.wrapUpNightBase
+import com.hilingual.presentation.wrapup.page.WrapUpCoverScene
+import com.hilingual.presentation.wrapup.page.WrapUpSealedCapsuleScene
+
+@Composable
+internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifier = Modifier) {
+    val progress = rememberWrapUpProgress(6000, easing = LinearEasing)
+    val time = progress.value * 6000f
+    val camera = ((time - 600f) / 1800f).coerceIn(0f, 1f)
+    val scale = wrapUpKeyframe(
+        camera,
+        0f to 1f, 0.0625f to 0.99774f, 0.125f to 0.98208f, 0.1875f to 0.94081f,
+        0.25f to 0.86535f, 0.3125f to 0.75393f, 0.375f to 0.61380f, 0.4375f to 0.46067f,
+        0.5f to 0.31444f, 0.5625f to 0.21463f, 0.625f to 0.16108f, 0.6875f to 0.13114f,
+        0.75f to 0.11426f, 0.8125f to 0.10509f, 0.875f to 0.10068f, 0.9375f to 0.09910f,
+        1f to 0.09887f,
+    )
+    val cameraFraction = (1f - scale) / (1f - 0.09887f)
+    val world = ((time - 2600f) / 2400f).coerceIn(0f, 1f)
+    val navy = 1f - ((time - 700f) / 600f).coerceIn(0f, 1f)
+    Box(modifier = modifier) {
+        Box(
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(bottom = 86.dp)
+                .graphicsLayer { translationY = 788.dp.toPx() * world },
+        ) {
+            CompositionLocalProvider(LocalWrapUpMotionEnabled provides false) {
+                WrapUpCoverScene(
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp),
+                    playIntro = false,
+                    interactive = false,
+                )
+            }
+        }
+        Box(
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                alpha = navy
+            }.background(HilingualTheme.colors.wrapUpNightBase),
+        )
+        if (time < 2400f) {
+            Box(
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    transformOrigin = TransformOrigin(0f, 0f)
+                    scaleX = scale
+                    scaleY = scale
+                    translationX = 307.38.dp.toPx() * cameraFraction
+                    translationY = 561.86.dp.toPx() * cameraFraction
+                }.windowInsetsPadding(WindowInsets.systemBars).padding(top = 84.dp),
+            ) {
+                WrapUpSealedCapsuleScene(
+                    year = year,
+                    modifier = Modifier.fillMaxSize(),
+                    messageAlpha = if (isSealed) 1f - ((time - 200f) / 400f).coerceIn(0f, 1f) else 0f,
+                )
+            }
+        }
+    }
+}
