@@ -21,3 +21,10 @@ val HilingualColors.wrapUpCardGradient: Brush
         0.0798f to Color(0xFF3D72FF),
         1f to Color(0xFF0E1E67),
     )
+
+val HilingualColors.wrapUpEarlyBird: Brush
+    get() = Brush.verticalGradient(listOf(Color(0xFF3661B2), Color(0xFFFFF3BC)))
+val HilingualColors.wrapUpDaydreamer: Brush
+    get() = Brush.verticalGradient(listOf(Color(0xFF014E97), Color(0xFFAEDFF7)))
+val HilingualColors.wrapUpGoldenHour: Brush
+    get() = Brush.verticalGradient(listOf(Color(0xFFFF7E33), Color(0xFF4E4CD8)))
