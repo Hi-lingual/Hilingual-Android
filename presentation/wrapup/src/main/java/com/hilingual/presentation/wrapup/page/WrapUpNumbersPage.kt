@@ -13,16 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpCaption12
-import com.hilingual.core.designsystem.theme.wrapUpDisplayEn50
 import com.hilingual.core.designsystem.theme.wrapUpDusk
 import com.hilingual.core.designsystem.theme.wrapUpLamp
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpNightCard
 import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
+import com.hilingual.presentation.wrapup.component.WrapUpRollingNumber
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 import java.util.Locale
 
 @Composable
@@ -64,16 +66,28 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
 
 @Composable
 private fun NumberCard(label: String, value: String, unit: String, color: Color, modifier: Modifier = Modifier) {
+    val delay = when (unit) {
+        "Entries" -> 700
+        "Letters" -> 950
+        "Days" -> 1200
+        else -> 1450
+    }
+    val progress = rememberWrapUpProgress(550, delay)
     Column(
-        modifier = modifier.background(HilingualTheme.colors.wrapUpNightCard, RoundedCornerShape(16.dp))
+        modifier = modifier.graphicsLayer {
+            alpha = progress.value
+            translationY = 26.dp.toPx() * (1f - progress.value)
+            scaleX = 0.96f + progress.value * 0.04f
+            scaleY = scaleX
+        }.background(HilingualTheme.colors.wrapUpNightCard, RoundedCornerShape(16.dp))
             .padding(horizontal = 8.dp, vertical = 12.dp),
     ) {
         Text(text = label, color = HilingualTheme.colors.wrapUpDusk, style = HilingualTheme.typography.wrapUpCaption12)
         Spacer(Modifier.weight(1f))
-        Text(
-            text = value,
+        WrapUpRollingNumber(
+            value = value,
             color = color,
-            style = HilingualTheme.typography.wrapUpDisplayEn50,
+            delayMillis = delay + 400,
             modifier = Modifier.align(Alignment.End),
         )
         Text(text = unit, style = HilingualTheme.typography.wrapUpCaption12, modifier = Modifier.align(Alignment.End))
