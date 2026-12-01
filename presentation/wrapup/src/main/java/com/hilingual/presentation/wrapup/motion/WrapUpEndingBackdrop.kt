@@ -46,6 +46,7 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
     val mailboxGlow = ((time - 2400f) / 700f).coerceIn(0f, 1f)
     val breathe = rememberWrapUpOscillation(2000)
     val bottomInset = with(LocalDensity.current) { WindowInsets.systemBars.getBottom(this).toFloat() }
+    val topInset = with(LocalDensity.current) { WindowInsets.systemBars.getTop(this).toFloat() }
     val navy = 1f - ((time - 700f) / 600f).coerceIn(0f, 1f)
     Box(modifier = modifier) {
         Box(
@@ -64,6 +65,7 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                     playIntro = false,
                     interactive = false,
                     mailboxGlow = mailboxGlow,
+                    showMailbox = time >= 2400f,
                 )
             }
         }
@@ -92,8 +94,11 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                     transformOrigin = TransformOrigin(0f, 0f)
                     scaleX = scale
                     scaleY = scale
-                    translationX = 307.38.dp.toPx() * cameraFraction
-                    translationY = 561.86.dp.toPx() * cameraFraction
+                    val finalScale = 0.09887f
+                    val sourceLeft = size.width / 2 - 249.dp.toPx()
+                    val sourceTop = topInset + 162.dp.toPx()
+                    translationX = (size.width - 52.dp.toPx() - sourceLeft * finalScale) * cameraFraction
+                    translationY = (size.height - bottomInset - 160.dp.toPx() - sourceTop * finalScale) * cameraFraction
                 }.windowInsetsPadding(WindowInsets.systemBars).padding(top = 84.dp),
             ) {
                 WrapUpSealedCapsuleScene(

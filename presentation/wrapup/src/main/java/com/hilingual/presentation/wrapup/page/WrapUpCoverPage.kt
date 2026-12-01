@@ -103,6 +103,7 @@ internal fun WrapUpCoverScene(
     playIntro: Boolean = true,
     interactive: Boolean = true,
     mailboxGlow: Float = 0f,
+    showMailbox: Boolean = true,
 ) {
     val enabled = LocalWrapUpMotionEnabled.current
     val world = remember { Animatable(if (enabled && playIntro) 1200f else 0f) }
@@ -214,23 +215,25 @@ internal fun WrapUpCoverScene(
             modifier = Modifier.align(Alignment.BottomEnd).offset(x = (-39 * scale).dp)
                 .size((27 * scale).dp, (45 * scale).dp),
         )
-        Image(
-            painter = painterResource(R.drawable.img_wrapup_mailbox),
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomEnd).size((52 * scale).dp, (74 * scale).dp)
-                .drawBehind {
-                    if (mailboxGlow > 0f) {
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                listOf(Color.White.copy(alpha = 0.69f * mailboxGlow), Color.Transparent),
-                                center,
-                                size.maxDimension * 0.8f,
-                            ),
-                            radius = size.maxDimension * 0.8f,
-                        )
-                    }
-                },
-        )
+        if (showMailbox) {
+            Image(
+                painter = painterResource(R.drawable.img_wrapup_mailbox),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.BottomEnd).size((52 * scale).dp, (74 * scale).dp)
+                    .drawBehind {
+                        if (mailboxGlow > 0f) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    listOf(Color.White.copy(alpha = 0.69f * mailboxGlow), Color.Transparent),
+                                    center,
+                                    size.maxDimension * 0.8f,
+                                ),
+                                radius = size.maxDimension * 0.8f,
+                            )
+                        }
+                    },
+            )
+        }
     }
 }
 
@@ -247,10 +250,10 @@ private fun CoverWord(text: String, delay: Int) {
             alpha = progress.value
             transformOrigin = TransformOrigin(0.5f, 1f)
             translationY = 12.dp.toPx() * (1f - progress.value)
-            val scale = if (progress.value < 0.65f) {
-                0.3f + progress.value / 0.65f * 0.86f
+            val scale = if (progress.value < 0.6f) {
+                0.3f + progress.value / 0.6f * 0.86f
             } else {
-                1.16f - (progress.value - 0.65f) / 0.35f * 0.16f
+                1.16f - (progress.value - 0.6f) / 0.4f * 0.16f
             }
             scaleX = scale
             scaleY = scale
