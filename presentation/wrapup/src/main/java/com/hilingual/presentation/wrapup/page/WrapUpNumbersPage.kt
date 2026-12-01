@@ -76,7 +76,8 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
         else -> 1510
     }
     val progress = rememberWrapUpProgress(550, delay)
-    val bump = rememberWrapUpProgress(350, delay + 200 + 950 + (value.length - 1) * 170 - 50, LinearEasing)
+    val lastDigitIndex = value.indexOfLast { it.isDigit() }.coerceAtLeast(0)
+    val bump = rememberWrapUpProgress(350, delay + 200 + 950 + lastDigitIndex * 170 - 50, LinearEasing)
     Column(
         modifier = modifier.graphicsLayer {
             alpha = progress.value

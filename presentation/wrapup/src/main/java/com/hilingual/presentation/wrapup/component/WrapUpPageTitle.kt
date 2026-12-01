@@ -1,5 +1,6 @@
 package com.hilingual.presentation.wrapup.component
 
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,7 @@ internal fun WrapUpPageTitle(
     label: String? = null,
     subtitle: String? = null,
 ) {
-    val labelProgress = rememberWrapUpProgress(550)
+    val labelProgress = rememberWrapUpProgress(550, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f))
     val subtitleProgress = rememberWrapUpProgress(340, 780, LinearEasing)
     Column(
         modifier = modifier.fillMaxWidth(),

@@ -61,7 +61,7 @@ import kotlin.math.sin
 internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier) {
     val colors = HilingualTheme.colors
     val imageProgress = rememberWrapUpProgress(1900, 100, LinearEasing)
-    val reveal = rememberWrapUpProgress(650, 1100)
+    val reveal = rememberWrapUpProgress(650, 1100, CubicBezierEasing(0.6f, 0f, 0.2f, 1f))
     val you = rememberWrapUpProgress(400, 1600)
     val title = rememberWrapUpProgress(500, 1750, LinearEasing)
     val line = rememberWrapUpProgress(500, 2150)
@@ -255,7 +255,13 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
             color = colors.wrapUpMist,
             style = HilingualTheme.typography.wrapUpCaption12,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clip(
+            modifier = Modifier.fillMaxWidth().drawWithContent {
+                val unit = size.width / 328f
+                val circle = Path().apply {
+                    addOval(Rect(Offset(size.width / 2, -211f * unit), 640f * unit * reveal.value))
+                }
+                clipPath(circle) { this@drawWithContent.drawContent() }
+            }.clip(
                 RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
             ).background(colors.wrapUpTagCard).padding(vertical = 12.dp)
                 .graphicsLayer {

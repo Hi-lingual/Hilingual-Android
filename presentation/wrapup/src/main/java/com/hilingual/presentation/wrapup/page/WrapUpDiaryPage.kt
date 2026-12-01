@@ -63,7 +63,20 @@ internal fun WrapUpDiaryPage(
             } else {
                 0f
             },
-            tween(if (enabled) 150 else 0, if (enabled && selectedDiaryId == null) 350 else 0),
+            tween(
+                if (enabled) {
+                    if (selectedDiaryId ==
+                        null
+                    ) {
+                        250
+                    } else {
+                        150
+                    }
+                } else {
+                    0
+                },
+                if (enabled && selectedDiaryId == null) 350 else 0,
+            ),
         )
     }
     BoxWithConstraints(modifier = modifier) {
