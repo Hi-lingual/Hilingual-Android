@@ -1,0 +1,84 @@
+package com.hilingual.presentation.wrapup.page
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.hilingual.core.designsystem.theme.HilingualTheme
+import com.hilingual.core.designsystem.theme.wrapUpCaption12
+import com.hilingual.core.designsystem.theme.wrapUpDisplayEn50
+import com.hilingual.core.designsystem.theme.wrapUpDusk
+import com.hilingual.core.designsystem.theme.wrapUpLamp
+import com.hilingual.core.designsystem.theme.wrapUpMist
+import com.hilingual.core.designsystem.theme.wrapUpNightCard
+import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
+import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import java.util.Locale
+
+@Composable
+internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifier) {
+    val colors = HilingualTheme.colors
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        WrapUpPageTitle(
+            label = "Your",
+            title = if (data.entries < 10) "Small Steps Counts" else "${data.year} in Numbers",
+            subtitle = if (data.entries < 10) "${data.nickname}의 시작을 축하합니다!" else "한 해 동안 하이링구얼에 이만큼 쌓았어요!",
+        )
+        Spacer(Modifier.height(40.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NumberCard("You wrote", data.entries.toString(), "Entries", colors.wrapUpLamp, Modifier.weight(1f))
+                NumberCard("You wrote", formatLetters(data.letters), "Letters", colors.wrapUpMist, Modifier.weight(1f))
+            }
+            Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NumberCard(
+                    "Your longest streaks",
+                    data.longestStreak.toString(),
+                    "Days",
+                    colors.hilingualOrange,
+                    Modifier.weight(1f),
+                )
+                NumberCard("You've learned", data.vocab.toString(), "Vocab", colors.white, Modifier.weight(1f))
+            }
+        }
+        data.topPercent?.takeIf { data.entries >= 10 && it <= 40 }?.let {
+            Text(
+                text = "${data.nickname}님은 하이링구얼 유저 중 Top ${it.coerceAtLeast(1)}%예요",
+                style = HilingualTheme.typography.wrapUpCaption12,
+                color = colors.wrapUpMist,
+                modifier = Modifier.padding(top = 16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun NumberCard(label: String, value: String, unit: String, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.background(HilingualTheme.colors.wrapUpNightCard, RoundedCornerShape(16.dp))
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+    ) {
+        Text(text = label, color = HilingualTheme.colors.wrapUpDusk, style = HilingualTheme.typography.wrapUpCaption12)
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = value,
+            color = color,
+            style = HilingualTheme.typography.wrapUpDisplayEn50,
+            modifier = Modifier.align(Alignment.End),
+        )
+        Text(text = unit, style = HilingualTheme.typography.wrapUpCaption12, modifier = Modifier.align(Alignment.End))
+    }
+}
+
+private fun formatLetters(letters: Int): String =
+    if (letters >= 1000) String.format(Locale.US, "%.1fK", letters / 1000f) else letters.toString()
