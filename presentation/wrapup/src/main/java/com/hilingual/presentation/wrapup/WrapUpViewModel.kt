@@ -1,0 +1,81 @@
+package com.hilingual.presentation.wrapup
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.hilingual.core.common.extension.onLogFailure
+import com.hilingual.core.common.extension.updateSuccess
+import com.hilingual.core.common.model.LoadErrorHandleAction
+import com.hilingual.core.common.util.UiState
+import com.hilingual.data.wrapup.repository.WrapUpRepository
+import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import com.hilingual.presentation.wrapup.model.toUiModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+internal class WrapUpViewModel @Inject constructor(
+    private val repository: WrapUpRepository,
+    private val savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow<UiState<WrapUpUiModel>>(UiState.Loading)
+    val uiState = _uiState.asStateFlow()
+
+    private val _capsuleState = MutableStateFlow(TimeCapsuleUiState(text = savedStateHandle["capsule_text"] ?: ""))
+    val capsuleState = _capsuleState.asStateFlow()
+
+    private val _sideEffect = MutableSharedFlow<WrapUpSideEffect>()
+    val sideEffect = _sideEffect.asSharedFlow()
+
+    init {
+        retryLoad()
+    }
+
+    fun retryLoad() {
+        viewModelScope.launch {
+            _uiState.value = UiState.Loading
+            repository.getWrapUp(2026)
+                .onSuccess { _uiState.value = UiState.Success(it.toUiModel()) }
+                .onLogFailure { _uiState.value = UiState.Failure(LoadErrorHandleAction.Retry) }
+        }
+    }
+
+    fun updateCapsuleText(text: String): Boolean {
+        if (_capsuleState.value.isSaving || text.length > 300) return false
+        savedStateHandle["capsule_text"] = text
+        _capsuleState.update { it.copy(text = text) }
+        return true
+    }
+
+    fun discardCapsule() {
+        if (_capsuleState.value.isSaving) return
+        savedStateHandle["capsule_text"] = ""
+        _capsuleState.value = TimeCapsuleUiState()
+    }
+
+    fun sealTimeCapsule() {
+        val data = (_uiState.value as? UiState.Success)?.data ?: return
+        val capsule = _capsuleState.value
+        if (!capsule.canSeal || data.isTimeCapsuleSealed) return
+        _capsuleState.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            repository.sealTimeCapsule(data.year, capsule.text)
+                .onSuccess {
+                    _uiState.updateSuccess { it.copy(isTimeCapsuleSealed = true) }
+                    savedStateHandle["capsule_text"] = ""
+                    _capsuleState.value = TimeCapsuleUiState()
+                    _sideEffect.emit(WrapUpSideEffect.CapsuleSealed)
+                }
+                .onLogFailure {
+                    _capsuleState.update { it.copy(isSaving = false) }
+                    _sideEffect.emit(WrapUpSideEffect.ShowSealFailure)
+                }
+        }
+    }
+}
