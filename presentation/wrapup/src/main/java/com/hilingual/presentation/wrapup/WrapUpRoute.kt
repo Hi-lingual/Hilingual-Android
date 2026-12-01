@@ -4,14 +4,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hilingual.core.common.extension.collectSideEffect
+import com.hilingual.core.common.extension.launchCustomTabs
 import com.hilingual.core.common.model.HilingualMessage
 import com.hilingual.core.common.trigger.LocalMessageController
 import com.hilingual.core.common.util.UiState
@@ -23,10 +27,15 @@ import com.hilingual.core.ui.util.rememberImageExporter
 internal fun WrapUpRoute(
     onClose: () -> Unit,
     onWriteDiary: () -> Unit,
-    onOpenSurvey: () -> Unit,
     viewModel: WrapUpViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val config by viewModel.config.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val surveyUri = config?.surveyUrl?.toUri()?.takeIf { it.scheme == "https" && !it.host.isNullOrBlank() }
+    LaunchedEffect(config?.isEnabled) {
+        if (config?.isEnabled == false) onClose()
+    }
     val capsule by viewModel.capsuleState.collectAsStateWithLifecycle()
     val state = rememberWrapUpState()
     val imageExporter = rememberImageExporter()
@@ -68,7 +77,8 @@ internal fun WrapUpRoute(
                     )
                 },
                 onWriteDiary = onWriteDiary,
-                onOpenSurvey = onOpenSurvey,
+                onOpenSurvey = { surveyUri?.let { context.launchCustomTabs(it.toString()) } },
+                isSurveyAvailable = surveyUri != null,
                 exportContent = {
                     WrapUpExportLayout(data = result.data, page = state.page, modifier = imageExporter.recordModifier)
                 },

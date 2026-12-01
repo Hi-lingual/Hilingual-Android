@@ -13,6 +13,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.data.config)
     implementation(projects.data.wrapup)
 
     implementation(platform(libs.coil.bom))

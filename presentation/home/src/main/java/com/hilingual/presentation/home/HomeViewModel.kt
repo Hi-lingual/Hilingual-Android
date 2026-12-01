@@ -18,12 +18,15 @@ package com.hilingual.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hilingual.core.common.extension.onLogFailure
+import com.hilingual.core.common.extension.stateInWhileSubscribed
 import com.hilingual.core.common.extension.updateSuccess
 import com.hilingual.core.common.model.LoadErrorHandleAction
 import com.hilingual.core.common.model.Milestone
 import com.hilingual.core.common.util.UiState
 import com.hilingual.data.calendar.model.CalendarStatus
 import com.hilingual.data.calendar.repository.CalendarRepository
+import com.hilingual.data.config.model.WrapUpConfigModel
+import com.hilingual.data.config.repository.ConfigRepository
 import com.hilingual.data.diary.repository.DiaryLocalRepository
 import com.hilingual.data.diary.repository.DiaryRepository
 import com.hilingual.data.diary.repository.MilestoneRepository
@@ -56,6 +59,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val userRepository: UserRepository,
+    configRepository: ConfigRepository,
     private val calendarRepository: CalendarRepository,
     private val diaryRepository: DiaryRepository,
     private val diaryLocalRepository: DiaryLocalRepository,
@@ -63,6 +67,9 @@ class HomeViewModel @Inject constructor(
     private val onboardingRepository: OnboardingRepository,
     private val notificationRepository: NotificationRepository,
 ) : ViewModel() {
+
+    val wrapUpConfig = configRepository.observeWrapUpConfig()
+        .stateInWhileSubscribed(scope = viewModelScope, initialValue = WrapUpConfigModel())
 
     private val _uiState = MutableStateFlow<UiState<HomeUiState>>(UiState.Loading)
     val uiState: StateFlow<UiState<HomeUiState>> = _uiState.asStateFlow()

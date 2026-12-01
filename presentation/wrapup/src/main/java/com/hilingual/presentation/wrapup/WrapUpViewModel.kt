@@ -4,9 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hilingual.core.common.extension.onLogFailure
+import com.hilingual.core.common.extension.stateInWhileSubscribed
 import com.hilingual.core.common.extension.updateSuccess
 import com.hilingual.core.common.model.LoadErrorHandleAction
 import com.hilingual.core.common.util.UiState
+import com.hilingual.data.config.model.WrapUpConfigModel
+import com.hilingual.data.config.repository.ConfigRepository
 import com.hilingual.data.wrapup.repository.WrapUpRepository
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.model.toUiModel
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,7 +27,12 @@ import kotlinx.coroutines.launch
 internal class WrapUpViewModel @Inject constructor(
     private val repository: WrapUpRepository,
     private val savedStateHandle: SavedStateHandle,
+    configRepository: ConfigRepository,
 ) : ViewModel() {
+    val config = configRepository.observeWrapUpConfig()
+        .map<WrapUpConfigModel, WrapUpConfigModel?> { it }
+        .stateInWhileSubscribed(scope = viewModelScope, initialValue = null)
+
     private val _uiState = MutableStateFlow<UiState<WrapUpUiModel>>(UiState.Loading)
     val uiState = _uiState.asStateFlow()
 

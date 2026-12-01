@@ -79,6 +79,7 @@ import com.hilingual.core.navigation.DiaryWriteMode
 import com.hilingual.core.ui.component.dialog.milestone.MilestoneCardDialog
 import com.hilingual.data.calendar.model.CalendarStatus
 import com.hilingual.presentation.home.component.HomeHeader
+import com.hilingual.presentation.home.component.WrapUpBanner
 import com.hilingual.presentation.home.component.calendar.HilingualCalendar
 import com.hilingual.presentation.home.component.dialog.DiaryContinueDialog
 import com.hilingual.presentation.home.component.dialog.NotificationDialog
@@ -108,10 +109,12 @@ internal fun HomeRoute(
     navigateToNotification: () -> Unit,
     navigateToFeedProfile: (userId: Long) -> Unit,
     navigateToFeed: () -> Unit,
+    navigateToWrapUp: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
     homeState: HomeState = rememberHomeState(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val wrapUpConfig by viewModel.wrapUpConfig.collectAsStateWithLifecycle()
     val milestone by viewModel.milestone.collectAsStateWithLifecycle()
     val dialogTrigger = LocalDialogTrigger.current
     val messageController = LocalMessageController.current
@@ -277,6 +280,8 @@ internal fun HomeRoute(
             HomeScreen(
                 paddingValues = paddingValues,
                 uiState = state.data,
+                isWrapUpVisible = wrapUpConfig.isEnabled,
+                onWrapUpClick = navigateToWrapUp,
                 homeState = homeState,
                 onAlarmClick = navigateToNotification,
                 onImageClick = {
@@ -376,6 +381,8 @@ private fun HomeScreen(
     onPublishClick: (diaryId: Long) -> Unit,
     onUnpublishClick: (diaryId: Long) -> Unit,
     tracker: Tracker,
+    isWrapUpVisible: Boolean = false,
+    onWrapUpClick: () -> Unit = {},
 ) {
     val date = uiState.calendar.selectedDate
 
@@ -417,6 +424,18 @@ private fun HomeScreen(
             )
         }
 
+        if (isWrapUpVisible) {
+            WrapUpBanner(
+                onClick = onWrapUpClick,
+                modifier = Modifier
+                    .background(hilingualBlack)
+                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .background(white)
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 16.dp),
+            )
+        }
+
         with(uiState.calendar) {
             val writtenDates = remember(dates) {
                 dates
@@ -433,7 +452,12 @@ private fun HomeScreen(
                 onMonthChanged = onMonthChanged,
                 modifier = Modifier
                     .background(HilingualTheme.colors.hilingualBlack)
-                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = if (isWrapUpVisible) 0.dp else 12.dp,
+                            topEnd = if (isWrapUpVisible) 0.dp else 12.dp,
+                        ),
+                    )
                     .background(white)
                     .padding(16.dp)
                     .animateContentSize(),

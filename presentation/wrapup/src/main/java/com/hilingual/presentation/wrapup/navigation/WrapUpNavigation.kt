@@ -18,9 +18,8 @@ fun NavController.navigateToWrapUp(navOptions: NavOptions? = null) {
 fun NavGraphBuilder.wrapUpNavGraph(
     onClose: () -> Unit,
     onWriteDiary: () -> Unit,
-    onOpenSurvey: () -> Unit,
 ) {
     composable<WrapUp> {
-        WrapUpRoute(onClose = onClose, onWriteDiary = onWriteDiary, onOpenSurvey = onOpenSurvey)
+        WrapUpRoute(onClose = onClose, onWriteDiary = onWriteDiary)
     }
 }

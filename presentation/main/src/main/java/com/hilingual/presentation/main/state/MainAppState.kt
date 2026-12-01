@@ -45,6 +45,7 @@ import com.hilingual.presentation.splash.navigation.Splash
 import com.hilingual.presentation.voca.navigation.VOCA_REVIEW_SAVED_KEY
 import com.hilingual.presentation.voca.navigation.navigateToVoca
 import com.hilingual.presentation.voca.navigation.navigateToVocaReview
+import com.hilingual.presentation.wrapup.navigation.navigateToWrapUp
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
@@ -164,6 +165,12 @@ internal class MainAppState(
             mode = mode,
             navOptions = navOptions,
         )
+    }
+
+    fun navigateToWrapUp(
+        navOptions: NavOptions = navOptions { launchSingleTop = true },
+    ) {
+        navController.navigateToWrapUp(navOptions)
     }
 
     fun navigateToNotification(

@@ -47,6 +47,7 @@ fun NavGraphBuilder.homeNavGraph(
     navigateToNotification: () -> Unit,
     navigateToFeedProfile: (userId: Long) -> Unit,
     navigateToFeed: () -> Unit,
+    navigateToWrapUp: () -> Unit,
 ) {
     composable<Home> {
         HomeRoute(
@@ -56,6 +57,7 @@ fun NavGraphBuilder.homeNavGraph(
             navigateToNotification = navigateToNotification,
             navigateToFeedProfile = navigateToFeedProfile,
             navigateToFeed = navigateToFeed,
+            navigateToWrapUp = navigateToWrapUp,
         )
     }
 }

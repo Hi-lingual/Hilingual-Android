@@ -74,6 +74,7 @@ internal fun WrapUpScreen(
     onOpenSurvey: () -> Unit,
     modifier: Modifier = Modifier,
     exportContent: @Composable () -> Unit = {},
+    isSurveyAvailable: Boolean = true,
 ) {
     val pages = WrapUpPage.storyPages(data.entries)
     val selectedDiary = listOfNotNull(data.firstDiary, data.longestDiary, data.latestDiary)
@@ -180,6 +181,7 @@ internal fun WrapUpScreen(
                         onShareImage = onShareImage,
                         onWriteDiary = onWriteDiary,
                         onOpenSurvey = onOpenSurvey,
+                        isSurveyAvailable = isSurveyAvailable,
                         onClose = onClose,
                     )
                 }
@@ -243,6 +245,7 @@ private fun WrapUpFooter(
     onWriteDiary: () -> Unit,
     onOpenSurvey: () -> Unit,
     onClose: () -> Unit,
+    isSurveyAvailable: Boolean,
 ) {
     val coverCta = rememberWrapUpProgress(450, 4650)
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
@@ -266,6 +269,7 @@ private fun WrapUpFooter(
                     text = if (data.entries > 0) "설문 참여하기" else "첫 일기 쓰러가기",
                     onClick = if (data.entries > 0) onOpenSurvey else onWriteDiary,
                     outlined = true,
+                    enabled = data.entries == 0 || isSurveyAvailable,
                 )
                 TextButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(text = "닫기", color = HilingualTheme.colors.wrapUpDusk)
