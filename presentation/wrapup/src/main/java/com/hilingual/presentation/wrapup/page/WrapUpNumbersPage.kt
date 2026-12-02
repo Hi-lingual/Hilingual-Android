@@ -99,7 +99,12 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
                 scaleY = scaleX
             },
         )
-        Text(text = unit, style = HilingualTheme.typography.wrapUpCaption12, modifier = Modifier.align(Alignment.End))
+        Text(
+            text = unit,
+            color = HilingualTheme.colors.wrapUpDusk,
+            style = HilingualTheme.typography.wrapUpCaption12,
+            modifier = Modifier.align(Alignment.End),
+        )
     }
 }
 

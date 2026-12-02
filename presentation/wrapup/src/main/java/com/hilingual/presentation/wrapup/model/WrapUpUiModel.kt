@@ -24,40 +24,9 @@ internal data class WrapUpUiModel(
     val isTimeCapsuleSealed: Boolean,
 ) {
     companion object {
-        val Fake = WrapUpUiModel(
-            year = 2026,
-            nickname = "하링이",
-            flow = "A",
-            entries = 36,
-            letters = 3600,
-            longestStreak = 12,
-            vocab = 36,
-            topPercent = 20,
-            hourlyCounts = kotlinx.collections.immutable.persistentListOf(
-                4, 2, 1, 0, 0, 1, 2, 5, 8, 4, 1, 0, 2, 1, 0, 2, 3, 1, 2, 5, 9, 7, 6, 4,
-            ),
-            averageTime = java.time.LocalTime.of(8, 24),
-            latestTime = java.time.LocalTime.of(2, 17),
-            latestDiary = WrapUpDiaryUiModel(
-                2L,
-                java.time.LocalDate.of(2026, 11, 21),
-                "Today I remembered the small moments.",
-                null,
-            ),
-            firstDiary = WrapUpDiaryUiModel(
-                1L,
-                java.time.LocalDate.of(2026, 8, 21),
-                "Today I started writing my diary in English.",
-                null,
-            ),
-            longestDiary = WrapUpDiaryUiModel(
-                2L,
-                java.time.LocalDate.of(2026, 11, 21),
-                "Today I looked back on the moments that made this year special. ".repeat(12),
-                null,
-            ),
-            isTimeCapsuleSealed = false,
-        )
+        val Fake: WrapUpUiModel = WrapUpModel.Fake.toUiModel()
+        val FakeEmpty: WrapUpUiModel = WrapUpModel.FakeEmpty.toUiModel()
+        val FakeSealed: WrapUpUiModel = WrapUpModel.FakeSealed.toUiModel()
     }
 
     val level: WrapUpLevel get() = WrapUpLevel.fromEntries(entries)

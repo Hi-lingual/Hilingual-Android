@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
@@ -32,7 +34,8 @@ internal fun WrapUpRollingNumber(value: String, color: Color, modifier: Modifier
                     rememberWrapUpProgress(950 + index * 170, delayMillis, CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f))
                 Box(modifier = Modifier.height(lineHeight).width(digitWidth).clipToBounds()) {
                     Column(
-                        modifier = Modifier.graphicsLayer {
+                        // The reel must keep its full height inside the clipped single-line viewport.
+                        modifier = Modifier.wrapContentHeight(Alignment.Top, unbounded = true).graphicsLayer {
                             translationY =
                                 -target * lineHeight.toPx() * progress.value
                         },

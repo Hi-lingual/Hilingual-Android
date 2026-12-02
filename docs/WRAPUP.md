@@ -22,7 +22,7 @@
 
 ## API 연결 전 상태
 
-조회 응답과 봉인은 목 데이터다. 봉인 여부는 프로세스 내 메모리에서만 유지되므로 앱 프로세스 종료 후 초기화된다. 실제 출시 전 조회·봉인 API와 서버의 1회 저장 보장을 연결해야 한다. 서버 응답에 사용자 데이터, 일기 이미지 URL, 봉인 여부, 분석용 flow를 연결한다. 목 flow는 A이며 클라이언트에서 임의의 기준으로 flow를 계산하지 않는다.
+조회 응답과 봉인은 목 데이터다. `WrapUpModel`의 companion object에 `Fake`, `FakeEmpty`, `FakeSealed`를 정의하며 실제 Repository와 UI Preview가 같은 데이터를 사용한다. `fake(year)`로 조회 연도의 일기 날짜도 맞춘다. 봉인 여부는 프로세스 내 메모리에서만 유지되므로 앱 프로세스 종료 후 초기화된다. 실제 출시 전 조회·봉인 API와 서버의 1회 저장 보장을 연결해야 한다. 서버 응답에 사용자 데이터, 일기 이미지 URL, 봉인 여부, 분석용 flow를 연결한다. 목 flow는 A이며 클라이언트에서 임의의 기준으로 flow를 계산하지 않는다.
 
 입력 초안은 SavedStateHandle로 유지한다. 300자 초과 입력, 공백 봉인, 저장 중 중복 요청과 편집을 막는다. 실패 시 입력을 유지하고 다시 봉인할 수 있다.
 
@@ -36,7 +36,7 @@
 - 기존 Espresso가 Android 17의 InputManager API와 호환되지 않아 자동 UI 테스트는 SDK 36 이하에서 실행하도록 제한했다. 현재 에뮬레이터에서 자동 UI 테스트 통과를 의미하지 않는다.
 - Firebase 콘솔의 실제 원격 토글 전달과 API 통합은 별도 환경 검증이 필요하다.
 
-디버그 전용 `WrapUpPreviewActivity`에서 인증·API 없이 화면을 확인할 수 있다. release에는 포함되지 않는다. `page`는 COVER, LEVEL, NUMBERS, TIME, DIARY, TIME_CAPSULE, ENDING이며 `entries=0`으로 무기록 분기, `motion=true`로 모션을 확인한다.
+디버그 전용 `WrapUpPreviewActivity`에서 인증·API 없이 화면을 확인할 수 있다. release에는 포함되지 않는다. `page`는 COVER, LEVEL, NUMBERS, TIME, DIARY, TIME_CAPSULE, ENDING이며 `entries=0`으로 무기록 분기, `motion=true`로 모션을 확인한다. `sealed=true`로 봉인 완료 상태를 확인한다. Compose Preview에는 P1~P7, 무기록 유형·엔딩, 봉인 완료 화면을 각각 제공하며 모션을 완성 상태로 고정한다.
 
 ## HTML 모션 대조 보완
 

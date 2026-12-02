@@ -20,13 +20,19 @@ class WrapUpPreviewActivity : ComponentActivity() {
         enableEdgeToEdge()
         val page = WrapUpPage.entries.firstOrNull { it.name == intent.getStringExtra("page") } ?: WrapUpPage.COVER
         val entries = intent.getIntExtra("entries", 36)
+        val sealed = intent.getBooleanExtra("sealed", false)
         val motionEnabled = intent.getBooleanExtra("motion", false)
         setContent {
             HilingualTheme {
                 CompositionLocalProvider(LocalWrapUpMotionEnabled provides motionEnabled) {
                     val state = remember { WrapUpState(page = page) }
                     var capsule by remember { mutableStateOf(TimeCapsuleUiState()) }
-                    var data by remember { mutableStateOf(WrapUpUiModel.Fake.copy(entries = entries)) }
+                    var data by remember {
+                        mutableStateOf(
+                            (if (entries == 0) WrapUpUiModel.FakeEmpty else WrapUpUiModel.Fake.copy(entries = entries))
+                                .copy(isTimeCapsuleSealed = sealed),
+                        )
+                    }
                     val exporter = rememberImageExporter()
                     WrapUpScreen(
                         data = data,
