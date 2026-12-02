@@ -130,28 +130,34 @@ data class HomeDiaryUiState(
             )
         }
 
-        if (selectedDateModel.isWritable(today)) {
-            val topicState = if (fetchedTopic?.remainingTime == -1) {
-                DiaryCardState.REWRITE_DISABLED
-            } else {
-                DiaryCardState.WRITABLE
-            }
-
-            return copy(
-                cardState = topicState,
-                diaryThumbnail = null,
-                todayTopic = fetchedTopic,
-                isDiaryTempExist = isTempExist,
-            )
+        val recoveryState = if (recoveryTickets > 0) {
+            DiaryCardState.RECOVERABLE
+        } else {
+            DiaryCardState.RECOVERY_EXHAUSTED
         }
 
-        val pastState = when {
-            recoveryTickets > 0 -> DiaryCardState.RECOVERABLE
-            else -> DiaryCardState.RECOVERY_EXHAUSTED
+        if (selectedDateModel.isWritable(today)) {
+            val isDeletedDate = fetchedTopic?.remainingTime == -1
+
+            return if (isDeletedDate) {
+                copy(
+                    cardState = recoveryState,
+                    diaryThumbnail = null,
+                    todayTopic = null,
+                    isDiaryTempExist = isTempExist,
+                )
+            } else {
+                copy(
+                    cardState = DiaryCardState.WRITABLE,
+                    diaryThumbnail = null,
+                    todayTopic = fetchedTopic,
+                    isDiaryTempExist = isTempExist,
+                )
+            }
         }
 
         return copy(
-            cardState = pastState,
+            cardState = recoveryState,
             diaryThumbnail = null,
             todayTopic = null,
             isDiaryTempExist = isTempExist,
