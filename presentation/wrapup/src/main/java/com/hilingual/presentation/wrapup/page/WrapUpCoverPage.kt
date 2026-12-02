@@ -102,7 +102,7 @@ internal fun WrapUpCoverScene(
     modifier: Modifier = Modifier,
     playIntro: Boolean = true,
     interactive: Boolean = true,
-    mailboxGlow: Float = 0f,
+    mailboxGlow: () -> Float = { 0f },
     showMailbox: Boolean = true,
 ) {
     val enabled = LocalWrapUpMotionEnabled.current
@@ -221,10 +221,11 @@ internal fun WrapUpCoverScene(
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.BottomEnd).size((52 * scale).dp, (74 * scale).dp)
                     .drawBehind {
-                        if (mailboxGlow > 0f) {
+                        val glow = mailboxGlow()
+                        if (glow > 0f) {
                             drawCircle(
                                 brush = Brush.radialGradient(
-                                    listOf(Color.White.copy(alpha = 0.69f * mailboxGlow), Color.Transparent),
+                                    listOf(Color.White.copy(alpha = 0.69f * glow), Color.Transparent),
                                     center,
                                     size.maxDimension * 0.8f,
                                 ),
