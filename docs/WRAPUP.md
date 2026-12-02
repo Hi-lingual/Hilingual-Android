@@ -12,8 +12,7 @@
 
 | 키 | 타입 | 기본값 | 역할 |
 | --- | --- | --- | --- |
-| `wrapup_enabled` | Boolean | `false` | 홈 배너와 연말결산 화면 접근. 열린 화면도 false가 수신되면 닫힌다. |
-| `wrapup_icon_enabled` | Boolean | `false` | 계절 앱 런처 아이콘 사용. false는 기존 아이콘으로 복귀한다. |
+| `wrapup_enabled` | Boolean | `false` | 홈 배너·연말결산 화면 접근·계절 런처 아이콘을 함께 제어한다. false이면 열린 화면을 닫고 기존 아이콘으로 복귀한다. |
 | `wrapup_survey_url` | String | 빈 문자열 | P7 설문 URL. 유효한 HTTPS 주소가 없으면 설문 버튼을 비활성화한다. |
 
 캐시 값을 먼저 사용하고 fetch/activate 및 실시간 업데이트를 관찰한다. 네트워크 실패 시 캐시를 유지한다. 기존 버전 확인과 fetch가 겹치지 않도록 같은 Mutex로 직렬화한다.

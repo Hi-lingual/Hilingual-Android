@@ -141,7 +141,7 @@ class App : Application(), SingletonImageLoader.Factory {
         applicationScope.launch {
             configRepository.observeWrapUpConfig()
                 .catch { Timber.e(it) }
-                .collect { config -> launcherIconManager.updateIcon(config.isIconEnabled).onFailure(Timber::e) }
+                .collect { config -> launcherIconManager.updateIcon(config.isEnabled).onFailure(Timber::e) }
         }
     }
 }
