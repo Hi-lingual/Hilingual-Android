@@ -3,9 +3,11 @@ package com.hilingual.presentation.wrapup.page
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -88,17 +90,21 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
             .padding(horizontal = 8.dp, vertical = 12.dp),
     ) {
         Text(text = label, color = HilingualTheme.colors.wrapUpDusk, style = HilingualTheme.typography.wrapUpCaption12)
-        Spacer(Modifier.weight(1f))
-        WrapUpRollingNumber(
-            value = value,
-            color = color,
-            delayMillis = delay + 200,
-            modifier = Modifier.align(Alignment.End).graphicsLayer {
-                transformOrigin = TransformOrigin(1f, 0.6f)
-                scaleX = wrapUpKeyframe(bump.value, 0f to 1f, 0.4f to 1.12f, 1f to 1f)
-                scaleY = scaleX
-            },
-        )
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp),
+            contentAlignment = Alignment.BottomEnd,
+        ) {
+            WrapUpRollingNumber(
+                value = value,
+                color = color,
+                delayMillis = delay + 200,
+                modifier = Modifier.graphicsLayer {
+                    transformOrigin = TransformOrigin(1f, 0.6f)
+                    scaleX = wrapUpKeyframe(bump.value, 0f to 1f, 0.4f to 1.12f, 1f to 1f)
+                    scaleY = scaleX
+                },
+            )
+        }
         Text(
             text = unit,
             color = HilingualTheme.colors.wrapUpDusk,
