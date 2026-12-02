@@ -53,3 +53,9 @@
 | P7 | 우체통에서 주변 장면으로 카메라 줌아웃, 배경 장면 하강의 이징, 우체통 발광과 주변 빛의 호흡, 비행과 반복 부유 연결. |
 
 Android 17 에뮬레이터에서 P2의 빛 버스트와 최종 상태, P5의 짧은/긴 전문과 닫기 복귀, P6의 봉투 비행·투입·셔터·봉인 완료, P7의 비행과 최종 상태를 확인했다. 보완 후 디버그 앱 빌드·릴리스 Kotlin 컴파일·wrapup ktlint·단위 테스트 6개가 통과했다. HTML 필터는 Compose Canvas로 그리므로 브라우저 필터의 픽셀 결과와 완전히 같음을 보장하는 검증은 아니다.
+
+## Android Studio 실행
+
+연말결산 아이콘 사용 중에는 `DefaultLauncher` 별칭이 비활성화된다. Android Studio의 `Default Activity` 실행은 이 별칭을 선택해 `Activity class ...DefaultLauncher does not exist` 오류가 날 수 있다. 빌드 오류가 아니라 실행 대상 오류다.
+
+공유 실행 설정 `app (MainActivity)`를 선택하면 아이콘 상태에 관계없이 `com.hilingual.presentation.main.MainActivity`를 직접 실행한다. 기존 개인 설정을 사용하려면 Run > Edit Configurations > app > Launch를 Specified Activity로 바꾸고 같은 Activity를 지정한다.
