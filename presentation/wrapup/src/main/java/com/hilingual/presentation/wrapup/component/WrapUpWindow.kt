@@ -7,6 +7,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -23,10 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpWindowBackground
+import com.hilingual.core.designsystem.theme.wrapUpWindowFrame
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
@@ -85,7 +88,8 @@ internal fun WrapUpWindow(
     Box(modifier = modifier.clickable(enabled = interactive, onClickLabel = "${number}번 창문 열기", onClick = onClick)) {
         Box(
             modifier = Modifier.fillMaxSize().clip(windowShape)
-                .background(HilingualTheme.colors.wrapUpWindowBackground),
+                .background(HilingualTheme.colors.wrapUpWindowBackground)
+                .border(2.5.dp, HilingualTheme.colors.wrapUpWindowFrame, windowShape),
         ) {
             Image(
                 painter = painterResource(inside),
@@ -121,10 +125,12 @@ internal fun WrapUpWindow(
             )
         }
         if (number == 6) {
+            // Overlap the antialiased inner edges so the closed seam stays opaque.
             Image(
                 painter = painterResource(R.drawable.img_wrapup_shutter_6_left),
                 contentDescription = "6번 창문",
-                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.49f).graphicsLayer {
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxHeight().fillMaxWidth(0.505f).graphicsLayer {
                     rotationY = -angle.value
                     transformOrigin = TransformOrigin(0f, 0.5f)
                     cameraDistance = 320.dp.toPx()
@@ -133,7 +139,8 @@ internal fun WrapUpWindow(
             Image(
                 painter = painterResource(R.drawable.img_wrapup_shutter_6_right),
                 contentDescription = null,
-                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.49f).graphicsLayer {
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.505f).graphicsLayer {
                     rotationY = angle.value
                     transformOrigin = TransformOrigin(1f, 0.5f)
                     cameraDistance = 320.dp.toPx()
