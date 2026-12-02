@@ -6,21 +6,27 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.hilingual.core.designsystem.theme.HilingualTheme
+import com.hilingual.core.designsystem.theme.wrapUpWindowBackground
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
@@ -38,6 +44,18 @@ internal fun WrapUpWindow(
     modifier: Modifier = Modifier,
     interactive: Boolean = true,
 ) {
+    val windowShape = when (number) {
+        2 -> RoundedCornerShape(
+            topStart = CornerSize(50),
+            topEnd = CornerSize(50),
+            bottomEnd = CornerSize(0),
+            bottomStart = CornerSize(0),
+        )
+
+        3 -> CircleShape
+
+        else -> RoundedCornerShape(2.dp)
+    }
     val enabled = LocalWrapUpMotionEnabled.current
     val angle = remember { Animatable(0f) }
     val character = remember { Animatable(0f) }
@@ -65,7 +83,10 @@ internal fun WrapUpWindow(
         }
     }
     Box(modifier = modifier.clickable(enabled = interactive, onClickLabel = "${number}번 창문 열기", onClick = onClick)) {
-        Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+        Box(
+            modifier = Modifier.fillMaxSize().clip(windowShape)
+                .background(HilingualTheme.colors.wrapUpWindowBackground),
+        ) {
             Image(
                 painter = painterResource(inside),
                 contentDescription = null,

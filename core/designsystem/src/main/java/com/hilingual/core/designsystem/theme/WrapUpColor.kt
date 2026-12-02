@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 val HilingualColors.wrapUpNightBase: Color get() = Color(0xFF0A1236)
+val HilingualColors.wrapUpWindowBackground: Color get() = Color(0xFF0B1340)
 val HilingualColors.wrapUpNightCard: Color get() = Color(0xFF142356)
 val HilingualColors.wrapUpMist: Color get() = Color(0xFFC9D4FF)
 val HilingualColors.wrapUpDusk: Color get() = Color(0xFF8D9BD6)
