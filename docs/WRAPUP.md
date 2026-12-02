@@ -58,4 +58,4 @@ Android 17 에뮬레이터에서 P2의 빛 버스트와 최종 상태, P5의 짧
 
 연말결산 아이콘 사용 중에는 `DefaultLauncher` 별칭이 비활성화된다. Android Studio의 `Default Activity` 실행은 이 별칭을 선택해 `Activity class ...DefaultLauncher does not exist` 오류가 날 수 있다. 빌드 오류가 아니라 실행 대상 오류다.
 
-공유 실행 설정 `app (MainActivity)`를 선택하면 아이콘 상태에 관계없이 `com.hilingual.presentation.main.MainActivity`를 직접 실행한다. 기존 개인 설정을 사용하려면 Run > Edit Configurations > app > Launch를 Specified Activity로 바꾸고 같은 Activity를 지정한다.
+`app` 실행 설정에서 Run > Edit Configurations > app > Launch를 Specified Activity로 바꾸고 `com.hilingual.presentation.main.MainActivity`를 지정한다. Module은 동기화된 앱 모듈을 선택한다. 모듈 목록이 비어 있으면 Gradle Sync 오류를 먼저 해결한다. 별도 실행 설정이나 앱 재설치 없이 아이콘 상태에 관계없이 실행할 수 있다.
