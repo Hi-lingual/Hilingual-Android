@@ -29,10 +29,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.hilingual.core.designsystem.theme.HilingualTheme
-import com.hilingual.core.designsystem.theme.wrapUpCaption12
+import com.hilingual.core.designsystem.theme.wrapUpBody15
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryCard
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryDetail
+import com.hilingual.presentation.wrapup.component.wrapUpSpeechTail
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
@@ -84,12 +85,13 @@ internal fun WrapUpDiaryPage(
         val availableHeight = maxHeight
         Text(
             text = "카드를 클릭하면 그날의 일기를 읽을 수 있어요!",
-            style = HilingualTheme.typography.wrapUpCaption12,
+            style = HilingualTheme.typography.wrapUpBody15,
             color = HilingualTheme.colors.wrapUpNightBase,
             modifier = Modifier.align(Alignment.TopCenter).offset(y = 32.dp).graphicsLayer {
                 alpha = tip.value
                 translationY = -6.dp.toPx() * (1f - tip.value)
-            }.background(HilingualTheme.colors.white, RoundedCornerShape(20.dp)).padding(12.dp),
+            }.wrapUpSpeechTail(HilingualTheme.colors.white)
+                .background(HilingualTheme.colors.white, RoundedCornerShape(20.dp)).padding(12.dp),
         )
         listOfNotNull(data.firstDiary, data.longestDiary).distinctBy { it.id }.forEachIndexed { index, diary ->
             val isSelected = selectedDiaryId == diary.id
