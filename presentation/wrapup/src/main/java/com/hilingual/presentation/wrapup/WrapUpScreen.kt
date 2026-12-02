@@ -128,13 +128,7 @@ internal fun WrapUpScreen(
             exportContent()
             Box(modifier = Modifier.fillMaxSize().background(wrapUpBackground(data, state.page)))
             if (state.page == WrapUpPage.COVER) {
-                Box(
-                    modifier = Modifier.fillMaxSize().windowInsetsPadding(
-                        WindowInsets.systemBars,
-                    ).padding(bottom = 86.dp),
-                ) {
-                    WrapUpCoverBackdrop(modifier = Modifier.fillMaxSize())
-                }
+                WrapUpCoverBackdrop(modifier = Modifier.fillMaxSize())
             }
             if (state.page == WrapUpPage.ENDING) {
                 WrapUpEndingBackdrop(data.year, data.isTimeCapsuleSealed, modifier = Modifier.fillMaxSize())
