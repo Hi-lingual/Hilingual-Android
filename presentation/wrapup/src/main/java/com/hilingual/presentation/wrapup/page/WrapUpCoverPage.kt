@@ -3,6 +3,7 @@ package com.hilingual.presentation.wrapup.page
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.keyframes
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -104,27 +106,16 @@ internal fun WrapUpCoverScene(
     interactive: Boolean = true,
     mailboxGlow: () -> Float = { 0f },
     showMailbox: Boolean = true,
+    introOffset: (() -> Float)? = null,
 ) {
-    val enabled = LocalWrapUpMotionEnabled.current
-    val world = remember { Animatable(if (enabled && playIntro) 1200f else 0f) }
+    val world = rememberCoverIntroOffset(playIntro)
     var openedWindow by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(enabled, playIntro) {
-        if (enabled && playIntro) {
-            world.animateTo(
-                0f,
-                keyframes {
-                    durationMillis = 3400
-                    1200f at 0
-                    1200f at 408 using CubicBezierEasing(0.55f, 0f, 0.25f, 1f)
-                    -8f at 3060
-                    0f at 3400
-                },
-            )
-        } else {
-            world.snapTo(0f)
-        }
-    }
-    BoxWithConstraints(modifier = modifier.graphicsLayer { translationY = world.value * density }) {
+    BoxWithConstraints(
+        modifier = modifier.graphicsLayer {
+            translationY =
+                (introOffset?.invoke() ?: world.value) * density
+        },
+    ) {
         val scale = maxWidth.value / 360f
         Image(
             painter = painterResource(R.drawable.img_wrapup_scenery),
@@ -260,4 +251,61 @@ private fun CoverWord(text: String, delay: Int) {
             scaleY = scale
         },
     )
+}
+
+@Composable
+private fun rememberCoverIntroOffset(
+    playIntro: Boolean,
+): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+    val enabled = LocalWrapUpMotionEnabled.current
+    val world = remember { Animatable(if (enabled && playIntro) 1200f else 0f) }
+    LaunchedEffect(enabled, playIntro) {
+        if (enabled && playIntro) {
+            world.animateTo(
+                0f,
+                keyframes {
+                    durationMillis = 3400
+                    1200f at 0
+                    1200f at 408 using CubicBezierEasing(0.55f, 0f, 0.25f, 1f)
+                    -8f at 3060
+                    0f at 3400
+                },
+            )
+        } else {
+            world.snapTo(0f)
+        }
+    }
+    return world
+}
+
+@Composable
+internal fun WrapUpCoverBackdrop(modifier: Modifier = Modifier) {
+    val world = rememberCoverIntroOffset(playIntro = true)
+    val moonlight = Color(0xFFFFF3C4)
+    Box(modifier = modifier) {
+        Box(modifier = Modifier.fillMaxSize().graphicsLayer { translationY = (world.value - 1200f) * density }) {
+            Canvas(
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 30.dp, y = 60.dp).size(180.dp),
+            ) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to moonlight.copy(alpha = 0.16f),
+                        0.65f to Color.Transparent,
+                        center = center,
+                        radius = size.minDimension / 2f,
+                    ),
+                )
+            }
+            Image(
+                painter = painterResource(R.drawable.ic_wrapup_moon),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = (-46).dp, y = 120.dp).size(44.dp),
+            )
+        }
+        WrapUpCoverScene(
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp),
+            playIntro = false,
+            introOffset = { world.value },
+        )
+    }
 }

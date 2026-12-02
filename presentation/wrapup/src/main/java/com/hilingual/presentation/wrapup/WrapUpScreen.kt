@@ -60,8 +60,8 @@ import com.hilingual.presentation.wrapup.motion.WrapUpSnowLayer
 import com.hilingual.presentation.wrapup.motion.WrapUpStars
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
+import com.hilingual.presentation.wrapup.page.WrapUpCoverBackdrop
 import com.hilingual.presentation.wrapup.page.WrapUpCoverPage
-import com.hilingual.presentation.wrapup.page.WrapUpCoverScene
 import com.hilingual.presentation.wrapup.page.WrapUpDiaryPage
 import com.hilingual.presentation.wrapup.page.WrapUpEndingPage
 import com.hilingual.presentation.wrapup.page.WrapUpLevelPage
@@ -133,7 +133,7 @@ internal fun WrapUpScreen(
                         WindowInsets.systemBars,
                     ).padding(bottom = 86.dp),
                 ) {
-                    WrapUpCoverScene(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp))
+                    WrapUpCoverBackdrop(modifier = Modifier.fillMaxSize())
                 }
             }
             if (state.page == WrapUpPage.ENDING) {
