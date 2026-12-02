@@ -68,6 +68,7 @@ import com.hilingual.core.designsystem.component.indicator.HilingualLoadingIndic
 import com.hilingual.core.designsystem.component.view.HilingualLoadErrorView
 import com.hilingual.core.designsystem.component.view.LoadErrorViewAction
 import com.hilingual.core.designsystem.theme.HilingualTheme
+import com.hilingual.core.ui.component.dialog.diary.DiaryDeleteDialog
 import com.hilingual.core.ui.component.dialog.diary.DiaryPublishDialog
 import com.hilingual.core.ui.component.dialog.diary.DiaryUnpublishDialog
 import com.hilingual.core.ui.component.dialog.milestone.MilestoneCardDialog
@@ -247,7 +248,7 @@ internal fun DiaryFeedbackRoute(
                         viewModel.toggleIsPublished(isPublished)
                     },
                     onToggleBookmark = viewModel::toggleBookmark,
-                    onDeleteDiary = { /* viewModel::deleteDiary 수정기능 도입까지 삭제 기능 지원중단 */ },
+                    onDeleteDiary = viewModel::deleteDiary,
                     tracker = tracker,
                 )
 
@@ -485,23 +486,21 @@ private fun DiaryFeedbackScreen(
         )
     }
 
-//    수정기능 도입까지 삭제 기능 지원중단
-//    DiaryDeleteDialog(
-//        isVisible = isDeleteDialogVisible,
-//        onDismiss = { isDeleteDialogVisible = false },
-//        onDeleteClick = {
-//            isDeleteDialogVisible = false
-//            onDeleteDiary()
-//        },
-//    )
+    DiaryDeleteDialog(
+        isVisible = isDeleteDialogVisible,
+        onDismiss = { isDeleteDialogVisible = false },
+        onDeleteClick = {
+            isDeleteDialogVisible = false
+            onDeleteDiary()
+        },
+    )
 
     FeedbackMenuBottomSheet(
         isVisible = isReportBottomSheetVisible,
         onDismiss = { isReportBottomSheetVisible = false },
         onDeleteClick = {
-//            수정기능 도입까지 삭제 기능 지원중단
-//            isReportBottomSheetVisible = false
-//            isDeleteDialogVisible = true
+            isReportBottomSheetVisible = false
+            isDeleteDialogVisible = true
         },
         onReportClick = {
             isReportBottomSheetVisible = false

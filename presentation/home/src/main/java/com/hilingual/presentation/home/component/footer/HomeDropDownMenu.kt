@@ -42,6 +42,7 @@ internal fun HomeDropDownMenu(
     isExpanded: Boolean,
     isPublished: Boolean,
     onExpandedChange: (Boolean) -> Unit,
+    onDeleteMenuClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onPublishClick: () -> Unit,
     onUnpublishClick: () -> Unit,
@@ -70,16 +71,16 @@ internal fun HomeDropDownMenu(
             color = HilingualTheme.colors.gray200,
         )
 
-//        수정기능 도입까지 삭제 기능 지원중단
-//        HilingualDropdownMenuItem(
-//            text = "삭제하기",
-//            iconResId = R.drawable.ic_delete_24,
-//            onClick = {
-//                deleteDialogVisible = true
-//                onExpandedChange(false)
-//            },
-//            textColor = HilingualTheme.colors.alertRed,
-//        )
+        HilingualDropdownMenuItem(
+            text = "삭제하기",
+            iconResId = R.drawable.ic_delete_24,
+            onClick = {
+                onDeleteMenuClick()
+                deleteDialogVisible = true
+                onExpandedChange(false)
+            },
+            textColor = HilingualTheme.colors.alertRed,
+        )
     }
 
     when {
@@ -133,6 +134,7 @@ private fun HomeDropDownMenuPreview() {
                 isExpanded = isExpanded,
                 isPublished = false,
                 onExpandedChange = { isExpanded = it },
+                onDeleteMenuClick = {},
                 onDeleteClick = {},
                 onPublishClick = {},
                 onUnpublishClick = {},
@@ -142,6 +144,7 @@ private fun HomeDropDownMenuPreview() {
                 isExpanded = isExpanded1,
                 isPublished = true,
                 onExpandedChange = { isExpanded1 = it },
+                onDeleteMenuClick = {},
                 onDeleteClick = {},
                 onPublishClick = {},
                 onUnpublishClick = {},
