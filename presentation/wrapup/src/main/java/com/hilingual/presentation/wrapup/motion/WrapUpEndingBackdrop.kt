@@ -3,13 +3,16 @@ package com.hilingual.presentation.wrapup.motion
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -19,15 +22,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
+import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.page.WrapUpCoverScene
 import com.hilingual.presentation.wrapup.page.WrapUpSealedCapsuleScene
 
@@ -73,6 +77,26 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                 translationY = -(zoom - 1f) * (size.height - bottomInset - 123.dp.toPx()) + 788.dp.toPx() * motion.world
             }.windowInsetsPadding(WindowInsets.systemBars).padding(bottom = 86.dp),
         ) {
+            Canvas(
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = 35.dp, y = (-769).dp).size(200.dp),
+            ) {
+                val radius = size.minDimension / 2f * (1f + 0.08f * breathe.value)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to Color(0xFFFFF2C4).copy(alpha = 0.18f * (1f - 0.2f * breathe.value)),
+                        0.65f to Color.Transparent,
+                        center = center,
+                        radius = radius,
+                    ),
+                    center = center,
+                    radius = radius,
+                )
+            }
+            Image(
+                painter = painterResource(R.drawable.ic_wrapup_moon),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.TopEnd).offset(x = (-41).dp, y = (-693).dp).size(48.dp),
+            )
             CompositionLocalProvider(LocalWrapUpMotionEnabled provides false) {
                 WrapUpCoverScene(
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp),
@@ -88,20 +112,6 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                 alpha = motion.navy
             }.background(HilingualTheme.colors.wrapUpNightBase),
         )
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val radius = 100.dp.toPx() * (1f + 0.08f * breathe.value)
-            val center = Offset(295.dp.toPx(), 531.dp.toPx())
-            drawCircle(
-                brush = Brush.radialGradient(
-                    0f to Color(0xFFFFF2C4).copy(alpha = 0.18f * (1f - 0.2f * breathe.value)),
-                    0.65f to Color.Transparent,
-                    center = center,
-                    radius = radius,
-                ),
-                radius = radius,
-                center = center,
-            )
-        }
         if (showCapsule) {
             Box(
                 modifier = Modifier.fillMaxSize().graphicsLayer {
