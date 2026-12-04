@@ -9,10 +9,8 @@ sealed interface DiaryFeedbackCreateResult {
 enum class DiaryFeedbackCreateStatus(val code: Int) {
     UNKNOWN(-1),
     SUCCESS(20000),
-
-    // TODO: 서버 명세 확정 후 임시 오류 코드(42201, 42202)를 실제 코드로 교체한다.
-    TEXT_TOO_LONG(42201),
-    SPECIAL_CHARACTER(42202),
+    TEXT_TOO_LONG(50012),
+    SPECIAL_CHARACTER(50013),
     ;
 
     companion object {

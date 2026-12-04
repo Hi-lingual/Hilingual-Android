@@ -45,11 +45,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlinx.serialization.json.Json
+import retrofit2.HttpException
 import timber.log.Timber
 
 internal class DiaryRepositoryImpl @Inject constructor(
     private val diaryRemoteDataSource: DiaryRemoteDataSource,
     private val fileUploaderRepository: FileUploaderRepository,
+    private val json: Json,
     @ApplicationContext private val context: Context,
 ) : DiaryRepository {
     override suspend fun getDiaryContent(diaryId: Long): Result<DiaryContentModel> =
@@ -94,12 +97,13 @@ internal class DiaryRepositoryImpl @Inject constructor(
             null
         }
 
-        val response = diaryRemoteDataSource.postDiaryFeedbackCreate(
-            originalText = originalText,
-            date = date.toIsoDate(),
-            fileKey = fileKey,
-        )
-        response.toFeedbackCreateResult()
+        requestFeedback {
+            diaryRemoteDataSource.postDiaryFeedbackCreate(
+                originalText = originalText,
+                date = date.toIsoDate(),
+                fileKey = fileKey,
+            )
+        }
     }
 
     override suspend fun postDiaryRecoveryCreate(
@@ -116,12 +120,38 @@ internal class DiaryRepositoryImpl @Inject constructor(
             null
         }
 
-        val response = diaryRemoteDataSource.postDiaryRecoveryCreate(
-            originalText = originalText,
-            date = date.toIsoDate(),
-            fileKey = fileKey,
+        requestFeedback {
+            diaryRemoteDataSource.postDiaryRecoveryCreate(
+                originalText = originalText,
+                date = date.toIsoDate(),
+                fileKey = fileKey,
+            )
+        }
+    }
+
+    private suspend fun requestFeedback(
+        request: suspend () -> BaseResponse<DiaryFeedbackCreateResponseDto>,
+    ): DiaryFeedbackCreateResult = try {
+        request().toFeedbackCreateResult()
+    } catch (exception: HttpException) {
+        if (exception.code() !in 500..599) throw exception
+
+        val status = runCatching {
+            exception.response()?.errorBody()?.use { body ->
+                val response = json.decodeFromString<BaseResponse<Unit>>(body.string())
+                DiaryFeedbackCreateStatus.getOrError(response.code)
+            }
+        }.getOrNull()
+
+        DiaryFeedbackCreateResult.Failure(
+            when (status) {
+                DiaryFeedbackCreateStatus.TEXT_TOO_LONG,
+                DiaryFeedbackCreateStatus.SPECIAL_CHARACTER,
+                -> status
+
+                else -> DiaryFeedbackCreateStatus.UNKNOWN
+            },
         )
-        response.toFeedbackCreateResult()
     }
 
     private fun BaseResponse<DiaryFeedbackCreateResponseDto>.toFeedbackCreateResult(): DiaryFeedbackCreateResult {
