@@ -130,34 +130,24 @@ data class HomeDiaryUiState(
             )
         }
 
-        val recoveryState = if (recoveryTickets > 0) {
-            DiaryCardState.RECOVERABLE
-        } else {
-            DiaryCardState.RECOVERY_EXHAUSTED
+        // remainingTime == -1: 서버가 내려주는 "삭제한 날짜" 표식
+        val isDeletedDate = fetchedTopic?.remainingTime == -1
+        if (selectedDateModel.isWritable(today) && !isDeletedDate) {
+            return copy(
+                cardState = DiaryCardState.WRITABLE,
+                diaryThumbnail = null,
+                todayTopic = fetchedTopic,
+                isDiaryTempExist = isTempExist,
+            )
         }
 
-        if (selectedDateModel.isWritable(today)) {
-            val isDeletedDate = fetchedTopic?.remainingTime == -1
-
-            return if (isDeletedDate) {
-                copy(
-                    cardState = recoveryState,
-                    diaryThumbnail = null,
-                    todayTopic = null,
-                    isDiaryTempExist = isTempExist,
-                )
-            } else {
-                copy(
-                    cardState = DiaryCardState.WRITABLE,
-                    diaryThumbnail = null,
-                    todayTopic = fetchedTopic,
-                    isDiaryTempExist = isTempExist,
-                )
-            }
-        }
-
+        // 과거 날짜 + 삭제한 오늘/어제 → 기록 살리기
         return copy(
-            cardState = recoveryState,
+            cardState = if (recoveryTickets > 0) {
+                DiaryCardState.RECOVERABLE
+            } else {
+                DiaryCardState.RECOVERY_EXHAUSTED
+            },
             diaryThumbnail = null,
             todayTopic = null,
             isDiaryTempExist = isTempExist,
