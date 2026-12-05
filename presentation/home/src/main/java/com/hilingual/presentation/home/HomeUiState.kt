@@ -130,7 +130,6 @@ data class HomeDiaryUiState(
             )
         }
 
-        // remainingTime == -1: 서버가 내려주는 "삭제한 날짜" 표식
         val isDeletedDate = fetchedTopic?.remainingTime == -1
         if (selectedDateModel.isWritable(today) && !isDeletedDate) {
             return copy(
@@ -141,7 +140,6 @@ data class HomeDiaryUiState(
             )
         }
 
-        // 과거 날짜 + 삭제한 오늘/어제 → 기록 살리기
         return copy(
             cardState = if (recoveryTickets > 0) {
                 DiaryCardState.RECOVERABLE
