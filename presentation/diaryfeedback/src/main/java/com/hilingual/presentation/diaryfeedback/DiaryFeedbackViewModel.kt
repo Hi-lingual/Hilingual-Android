@@ -166,10 +166,12 @@ internal class DiaryFeedbackViewModel @Inject constructor(
 
     fun deleteDiary() {
         viewModelScope.launch {
-            diaryRepository.deleteDiary(diaryId = diaryId).onSuccess {
-                showToast("삭제가 완료되었어요.")
-                _sideEffect.emit(DiaryFeedbackSideEffect.NavigateToHome)
-            }
+            diaryRepository.deleteDiary(diaryId = diaryId)
+                .onSuccess {
+                    showToast("삭제가 완료되었어요.")
+                    _sideEffect.emit(DiaryFeedbackSideEffect.NavigateToHome)
+                }
+                .onLogFailure { _sideEffect.emit(DiaryFeedbackSideEffect.ShowErrorDialog) }
         }
     }
 
