@@ -64,7 +64,7 @@ data class HomeUiState(
                     topicEn = "What is your favorite season?",
                     remainingTime = -1,
                 ),
-                cardState = DiaryCardState.PAST,
+                cardState = DiaryCardState.WRITABLE,
             ),
         )
     }
@@ -88,7 +88,7 @@ data class HomeDiaryUiState(
     val isDiaryTempExist: Boolean = false,
     val diaryThumbnail: DiaryThumbnailUiModel? = null,
     val todayTopic: TodayTopicUiModel? = null,
-    val cardState: DiaryCardState = DiaryCardState.PAST,
+    val cardState: DiaryCardState = DiaryCardState.WRITABLE,
 ) {
     fun update(
         selectedDate: LocalDate,

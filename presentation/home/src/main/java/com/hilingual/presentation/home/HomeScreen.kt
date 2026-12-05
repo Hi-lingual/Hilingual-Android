@@ -626,9 +626,6 @@ private fun HomeDiaryFooter(
 
                 DiaryCardState.RECOVERY_EXHAUSTED ->
                     DiaryEmptyCard(type = DiaryEmptyCardType.RECOVERY_EXHAUSTED)
-
-                DiaryCardState.PAST,
-                -> DiaryEmptyCard(type = DiaryEmptyCardType.PAST)
             }
         }
     }

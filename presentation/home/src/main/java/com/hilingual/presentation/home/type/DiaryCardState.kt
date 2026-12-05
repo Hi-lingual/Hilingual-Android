@@ -19,7 +19,6 @@ enum class DiaryCardState {
     WRITTEN,
     FUTURE,
     WRITABLE,
-    PAST,
     UNLOCKED,
     RECOVERABLE,
     RECOVERY_EXHAUSTED,
