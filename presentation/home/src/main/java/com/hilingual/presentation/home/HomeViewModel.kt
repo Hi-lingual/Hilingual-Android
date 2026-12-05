@@ -417,11 +417,6 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             diaryRepository.deleteDiary(diaryId)
                 .onSuccess {
-                    val cachedDates = currentState.data.calendar.dates
-                        .filter { it.date != selectedDate }
-                        .toImmutableList()
-                    calendarCache[YearMonth.from(selectedDate)] = cachedDates
-
                     val refreshedProfile = userRepository.getUserInfo().getOrNull()?.toState()
 
                     _uiState.updateSuccess { state ->
@@ -434,6 +429,9 @@ class HomeViewModel @Inject constructor(
                                 ?: state.header,
                             calendar = state.calendar.copy(dates = newDates),
                         )
+                    }
+                    (uiState.value as? UiState.Success)?.data?.calendar?.let { calendar ->
+                        calendarCache[YearMonth.from(selectedDate)] = calendar.dates
                     }
                     updateContentForDate(selectedDate)
                     emitToastSideEffect("삭제가 완료되었어요.")
