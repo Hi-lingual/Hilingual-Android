@@ -16,6 +16,7 @@
 package com.hilingual.data.widget.repositoryimpl
 
 import android.os.SystemClock
+import com.hilingual.core.common.di.qualifier.ApplicationScope
 import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.core.common.util.toIsoDate
 import com.hilingual.core.network.auth.TokenProvider
@@ -27,40 +28,45 @@ import com.hilingual.data.widget.model.toModel
 import com.hilingual.data.widget.repository.WidgetRepository
 import java.time.LocalDate
 import javax.inject.Inject
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 
 internal class WidgetRepositoryImpl @Inject constructor(
     private val widgetRemoteDataSource: WidgetRemoteDataSource,
     private val widgetLocalDataSource: WidgetLocalDataSource,
     private val tokenProvider: TokenProvider,
+    @ApplicationScope private val scope: CoroutineScope,
 ) : WidgetRepository {
-    private val topicMutex = Mutex()
-    private val streakMutex = Mutex()
-    private var recentTopicRequest: RecentRequest<WidgetTopicModel>? = null
-    private var recentStreakRequest: RecentRequest<WidgetStreakModel>? = null
+    private val lock = Any()
+    private var generation = 0
+    private var topicRequest: SharedRequest<WidgetTopicModel>? = null
+    private var streakRequest: SharedRequest<WidgetStreakModel>? = null
 
     override suspend fun isLoggedIn(): Boolean =
         !tokenProvider.getAccessToken().isNullOrBlank()
 
-    override suspend fun getTopic(date: LocalDate): Result<WidgetTopicModel> =
-        topicMutex.withLock {
-            recentTopicRequest
-                ?.takeIf { request -> request.canReuse(date) }
-                ?.let { request -> return@withLock request.result }
-
-            loadTopic(date).also { result ->
-                recentTopicRequest = RecentRequest(date, result)
-            }
+    override suspend fun getTopic(date: LocalDate): Result<WidgetTopicModel> {
+        val request = synchronized(lock) {
+            topicRequest?.takeIf { request -> request.canReuse(date) }
+                ?: run {
+                    val requestGeneration = generation
+                    SharedRequest(date, scope.async { loadTopic(date, requestGeneration) })
+                        .also { request -> topicRequest = request }
+                }
         }
+        return request.result.await()
+    }
 
-    private suspend fun loadTopic(date: LocalDate): Result<WidgetTopicModel> {
+    private suspend fun loadTopic(date: LocalDate, requestGeneration: Int): Result<WidgetTopicModel> {
         val remoteResult = suspendRunCatching {
             widgetRemoteDataSource.getTopic(date = date.toIsoDate()).data!!.toModel()
         }
 
         remoteResult.getOrNull()?.let { topic ->
-            suspendRunCatching { widgetLocalDataSource.saveTopic(topic) }
+            if (isCurrent(requestGeneration)) {
+                suspendRunCatching { widgetLocalDataSource.saveTopic(topic) }
+            }
             return remoteResult
         }
 
@@ -68,25 +74,28 @@ internal class WidgetRepositoryImpl @Inject constructor(
         return cachedTopic?.let(Result.Companion::success) ?: remoteResult
     }
 
-    override suspend fun getStreak(date: LocalDate): Result<WidgetStreakModel> =
-        streakMutex.withLock {
-            recentStreakRequest
-                ?.takeIf { request -> request.canReuse(date) }
-                ?.let { request -> return@withLock request.result }
-
-            loadStreak(date).also { result ->
-                recentStreakRequest = RecentRequest(date, result)
-            }
+    override suspend fun getStreak(date: LocalDate): Result<WidgetStreakModel> {
+        val request = synchronized(lock) {
+            streakRequest?.takeIf { request -> request.canReuse(date) }
+                ?: run {
+                    val requestGeneration = generation
+                    SharedRequest(date, scope.async { loadStreak(date, requestGeneration) })
+                        .also { request -> streakRequest = request }
+                }
         }
+        return request.result.await()
+    }
 
-    private suspend fun loadStreak(date: LocalDate): Result<WidgetStreakModel> {
+    private suspend fun loadStreak(date: LocalDate, requestGeneration: Int): Result<WidgetStreakModel> {
         val remoteResult = suspendRunCatching {
             check(isLoggedIn())
             widgetRemoteDataSource.getStreak(date = date.toIsoDate()).data!!.toModel()
         }
 
         remoteResult.getOrNull()?.let { streak ->
-            suspendRunCatching { widgetLocalDataSource.saveStreak(streak) }
+            if (isCurrent(requestGeneration)) {
+                suspendRunCatching { widgetLocalDataSource.saveStreak(streak) }
+            }
             return remoteResult
         }
 
@@ -95,23 +104,33 @@ internal class WidgetRepositoryImpl @Inject constructor(
     }
 
     override suspend fun clearCache() {
-        topicMutex.withLock {
-            streakMutex.withLock {
-                recentTopicRequest = null
-                recentStreakRequest = null
-                widgetLocalDataSource.clear()
-            }
+        synchronized(lock) {
+            generation++
+            topicRequest = null
+            streakRequest = null
         }
+        widgetLocalDataSource.clear()
     }
 
-    private data class RecentRequest<T>(
-        val date: LocalDate,
-        val result: Result<T>,
-        val completedAtMillis: Long = SystemClock.elapsedRealtime(),
+    private fun isCurrent(requestGeneration: Int): Boolean =
+        synchronized(lock) { generation == requestGeneration }
+
+    private class SharedRequest<T>(
+        private val date: LocalDate,
+        val result: Deferred<Result<T>>,
     ) {
-        fun canReuse(requestDate: LocalDate): Boolean =
-            date == requestDate &&
-                SystemClock.elapsedRealtime() - completedAtMillis <= REQUEST_DEDUPLICATION_WINDOW_MILLIS
+        @Volatile
+        private var completedAtMillis: Long? = null
+
+        init {
+            result.invokeOnCompletion { completedAtMillis = SystemClock.elapsedRealtime() }
+        }
+
+        fun canReuse(requestDate: LocalDate): Boolean {
+            if (date != requestDate) return false
+            val completedAt = completedAtMillis ?: return true
+            return SystemClock.elapsedRealtime() - completedAt <= REQUEST_DEDUPLICATION_WINDOW_MILLIS
+        }
     }
 
     private companion object {

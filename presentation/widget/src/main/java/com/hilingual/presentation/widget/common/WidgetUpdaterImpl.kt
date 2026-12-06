@@ -47,7 +47,6 @@ internal class WidgetUpdaterImpl @Inject constructor(
     override suspend fun updateAll() {
         RecommendedTopicWidget().updateAll(context)
         StreakWidget().updateAll(context)
-        updatePreviews()
     }
 
     override suspend fun updatePreviews() {
