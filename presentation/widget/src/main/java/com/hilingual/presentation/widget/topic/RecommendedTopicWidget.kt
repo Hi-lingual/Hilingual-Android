@@ -86,7 +86,7 @@ class RecommendedTopicWidget(
         context: Context,
         widgetCategory: Int,
     ) {
-        val state = loadState(context)
+        val state = RecommendedTopicUiState.Fake
 
         provideContent {
             RecommendedTopicWidgetContent(

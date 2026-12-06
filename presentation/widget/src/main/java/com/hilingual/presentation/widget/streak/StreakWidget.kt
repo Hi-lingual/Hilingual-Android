@@ -100,7 +100,7 @@ class StreakWidget(
         context: Context,
         widgetCategory: Int,
     ) {
-        val state = loadState(context)
+        val state = StreakUiState.Fake
 
         provideContent {
             StreakWidgetContent(
