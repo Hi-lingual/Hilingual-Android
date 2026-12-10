@@ -49,9 +49,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.withResumed
 import com.hilingual.core.common.analytics.FakeTracker
 import com.hilingual.core.common.analytics.Page.FEEDBACK_LOADING
 import com.hilingual.core.common.analytics.Page.WRITE_DIARY
@@ -93,7 +93,6 @@ import com.skydoves.balloon.compose.setBackgroundColor
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 @Composable
 internal fun DiaryWriteRoute(
@@ -438,7 +437,7 @@ private fun DiaryWriteScreen(
                 return@LaunchedEffect
             }
 
-            lifecycleOwner.lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
+            lifecycleOwner.lifecycle.withResumed {}
 
             balloonState.showAlignTop()
             delay(WRITE_GUIDE_TOOLTIP_DURATION_MILLIS.milliseconds)
