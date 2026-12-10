@@ -412,11 +412,7 @@ private fun DiaryWriteScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .onGloballyPositioned { coordinates ->
-                        if (coordinates.size.width > 0) {
-                            isFeedbackButtonPositioned = true
-                        }
-                    }
+                    .onGloballyPositioned { isFeedbackButtonPositioned = true }
                     .balloon(
                         state = balloonState,
                         balloonContent = {
