@@ -31,6 +31,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 internal class WidgetRepositoryImpl @Inject constructor(
     private val widgetRemoteDataSource: WidgetRemoteDataSource,
@@ -39,6 +41,7 @@ internal class WidgetRepositoryImpl @Inject constructor(
     @ApplicationScope private val scope: CoroutineScope,
 ) : WidgetRepository {
     private val lock = Any()
+    private val cacheMutex = Mutex()
     private var generation = 0
     private var topicRequest: SharedRequest<WidgetTopicModel>? = null
     private var streakRequest: SharedRequest<WidgetStreakModel>? = null
@@ -64,9 +67,7 @@ internal class WidgetRepositoryImpl @Inject constructor(
         }
 
         remoteResult.getOrNull()?.let { topic ->
-            if (isCurrent(requestGeneration)) {
-                suspendRunCatching { widgetLocalDataSource.saveTopic(topic) }
-            }
+            saveIfCurrent(requestGeneration) { widgetLocalDataSource.saveTopic(topic) }
             return remoteResult
         }
 
@@ -93,9 +94,7 @@ internal class WidgetRepositoryImpl @Inject constructor(
         }
 
         remoteResult.getOrNull()?.let { streak ->
-            if (isCurrent(requestGeneration)) {
-                suspendRunCatching { widgetLocalDataSource.saveStreak(streak) }
-            }
+            saveIfCurrent(requestGeneration) { widgetLocalDataSource.saveStreak(streak) }
             return remoteResult
         }
 
@@ -104,12 +103,21 @@ internal class WidgetRepositoryImpl @Inject constructor(
     }
 
     override suspend fun clearCache() {
-        synchronized(lock) {
-            generation++
-            topicRequest = null
-            streakRequest = null
+        cacheMutex.withLock {
+            synchronized(lock) {
+                generation++
+                topicRequest = null
+                streakRequest = null
+            }
+            widgetLocalDataSource.clear()
         }
-        widgetLocalDataSource.clear()
+    }
+
+    private suspend fun saveIfCurrent(requestGeneration: Int, save: suspend () -> Unit) {
+        cacheMutex.withLock {
+            if (!isCurrent(requestGeneration)) return
+            suspendRunCatching { save() }
+        }
     }
 
     private fun isCurrent(requestGeneration: Int): Boolean =
