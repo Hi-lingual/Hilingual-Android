@@ -25,8 +25,10 @@ import com.hilingual.data.auth.datasource.AuthLocalDataSource
 import com.hilingual.data.auth.di.qualifier.TokenDataStore
 import com.hilingual.data.auth.localstorage.model.TokenPreferences
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
 
+@Singleton
 class AuthLocalDataSourceImpl @Inject constructor(
     @TokenDataStore private val tokenDataStore: DataStore<TokenPreferences>,
     @UserInfoDataStore private val userInfoDataStore: DataStore<Preferences>,
