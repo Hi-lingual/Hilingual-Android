@@ -43,33 +43,36 @@ internal fun WrapUpDiaryCard(
             style = HilingualTheme.typography.wrapUpLabel13,
             modifier = Modifier.fillMaxWidth().background(titleColor).padding(horizontal = 16.dp, vertical = 12.dp),
         )
-        Row(
-            modifier = Modifier.padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = diary.date.format(DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)),
-                    style = HilingualTheme.typography.bodySB14,
-                    color = HilingualTheme.colors.black,
-                )
+            Text(
+                text = diary.date.format(DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)),
+                style = HilingualTheme.typography.headSB16,
+                color = HilingualTheme.colors.black,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = diary.originalText,
                     style = HilingualTheme.typography.bodyR15,
                     color = HilingualTheme.colors.black,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(vertical = 4.dp),
                 )
-            }
-            diary.imageUrl?.takeIf { it.isNotBlank() }?.let { imageUrl ->
-                NetworkImage(
-                    imageUrl = imageUrl,
-                    contentDescription = "일기 사진",
-                    contentScale = ContentScale.Crop,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.size(64.dp),
-                )
+                diary.imageUrl?.takeIf { it.isNotBlank() }?.let { imageUrl ->
+                    NetworkImage(
+                        imageUrl = imageUrl,
+                        contentDescription = "일기 사진",
+                        contentScale = ContentScale.Crop,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.size(74.dp),
+                    )
+                }
             }
         }
     }
