@@ -49,6 +49,7 @@ import com.hilingual.core.designsystem.theme.wrapUpTagCard
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.model.WrapUpLevel
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
@@ -62,16 +63,16 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
     val colors = HilingualTheme.colors
     val imageProgress = rememberWrapUpProgress(1900, 100, LinearEasing)
     val reveal = rememberWrapUpProgress(650, 1100, CubicBezierEasing(0.6f, 0f, 0.2f, 1f))
-    val you = rememberWrapUpProgress(400, 1600)
+    val you = rememberWrapUpProgress(400, 1600, WrapUpEasings.Ease)
     val title = rememberWrapUpProgress(500, 1750, LinearEasing)
-    val line = rememberWrapUpProgress(500, 2150)
+    val line = rememberWrapUpProgress(500, 2150, CubicBezierEasing(0.4f, 0f, 0.2f, 1f))
     val floating = rememberWrapUpOscillation(1200, 2200)
     val question = rememberWrapUpProgress(600, 2200, LinearEasing)
-    val glow = rememberWrapUpProgress(1100, 150)
+    val glow = rememberWrapUpProgress(1100, 150, LinearEasing)
     val rays = rememberWrapUpProgress(640, 300, LinearEasing)
-    val subtitle = rememberWrapUpProgress(400, 1950)
-    val description = rememberWrapUpProgress(400, 2300)
-    val tag = rememberWrapUpProgress(350, 2450)
+    val subtitle = rememberWrapUpProgress(400, 1950, WrapUpEasings.Ease)
+    val description = rememberWrapUpProgress(400, 2300, WrapUpEasings.Ease)
+    val tag = rememberWrapUpProgress(350, 2450, WrapUpEasings.Ease)
     val brush = if (data.diaryType ==
         WrapUpLevel.BUILT_DIFFERENT
     ) {
@@ -84,7 +85,7 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
         modifier = cardModifier.drawBehind {
             val radius = 640.dp.toPx() * reveal.value
             val path = Path().apply {
-                addOval(Rect(center = Offset(size.width / 2, size.height * 0.55f), radius = radius))
+                addOval(Rect(center = Offset(size.width / 2, size.height * (273f / 526f)), radius = radius))
             }
             val corners = Path().apply {
                 addRoundRect(
@@ -114,8 +115,20 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                 text = data.diaryType.title,
                 style = HilingualTheme.typography.wrapUpDisplayEn40,
                 modifier = Modifier.padding(top = 8.dp).graphicsLayer {
-                    alpha = title.value
-                    scaleX = wrapUpKeyframe(title.value, 0f to 0.6f, 0.6f to 1.07f, 1f to 1f)
+                    alpha = wrapUpKeyframe(
+                        title.value,
+                        0f to 0f,
+                        0.6f to 1f,
+                        1f to 1f,
+                        easing = { CubicBezierEasing(0.2f, 0.9f, 0.3f, 1.2f) },
+                    )
+                    scaleX = wrapUpKeyframe(
+                        title.value,
+                        0f to 0.6f,
+                        0.6f to 1.07f,
+                        1f to 1f,
+                        easing = { CubicBezierEasing(0.2f, 0.9f, 0.3f, 1.2f) },
+                    )
                     scaleY = scaleX
                 },
             )
@@ -136,8 +149,10 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val g = glow.value
-                    val glowAlpha = wrapUpKeyframe(g, 0f to 0f, 0.4f to 0.55f, 1f to 0f)
-                    val glowScale = wrapUpKeyframe(g, 0f to 0.3f, 0.4f to 1f, 1f to 1.25f)
+                    val glowAlpha =
+                        wrapUpKeyframe(g, 0f to 0f, 0.4f to 0.55f, 1f to 0f, easing = { WrapUpEasings.EaseOut })
+                    val glowScale =
+                        wrapUpKeyframe(g, 0f to 0.3f, 0.4f to 1f, 1f to 1.25f, easing = { WrapUpEasings.EaseOut })
                     val radius = 130.dp.toPx() * glowScale
                     if (glowAlpha > 0f) {
                         drawCircle(
@@ -155,7 +170,8 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                     repeat(8) { index ->
                         val t = ((rays.value * 640f - if (index % 2 == 0) 0f else 40f) / 600f).coerceIn(0f, 1f)
                         val eased = CubicBezierEasing(0f, 0f, 0.58f, 1f).transform(t)
-                        val alpha = wrapUpKeyframe(eased, 0f to 0f, 0.3f to 1f, 1f to 0f)
+                        val alpha =
+                            wrapUpKeyframe(t, 0f to 0f, 0.3f to 1f, 1f to 0f, easing = { WrapUpEasings.EaseOut })
                         val angle = index * PI.toFloat() / 4f - PI.toFloat() / 2
                         val direction = Offset(cos(angle), sin(angle))
                         val distance = (110f + 95f * eased).dp.toPx()
@@ -188,6 +204,15 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                             0.6f to 1.42f,
                             0.86f to 0.94f,
                             1f to 1f,
+                            easing = { start ->
+                                when (start) {
+                                    0f -> CubicBezierEasing(0.2f, 0.8f, 0.3f, 1f)
+                                    0.2f, 0.28f -> WrapUpEasings.EaseInOut
+                                    0.6f -> CubicBezierEasing(0.5f, 0f, 0.2f, 1f)
+                                    0.86f -> WrapUpEasings.EaseOut
+                                    else -> LinearEasing
+                                }
+                            },
                         )
                         scaleX = scale
                         scaleY = scale
@@ -201,8 +226,14 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                                 0.6f to 0f,
                                 1f to 0f,
                             )
-                        translationY = -6.dp.toPx() * (1f - ((value - 0.6f) / 0.26f).coerceIn(0f, 1f)) -
-                            4.dp.toPx() * floating.value
+                        translationY = wrapUpKeyframe(
+                            value,
+                            0f to -6f,
+                            0.6f to -6f,
+                            0.86f to 0f,
+                            1f to 0f,
+                            easing = { CubicBezierEasing(0.5f, 0f, 0.2f, 1f) },
+                        ).dp.toPx() - 4.dp.toPx() * floating.value
                     }.drawWithContent {
                         if (image != R.drawable.img_wrapup_card_1) {
                             drawContent()
@@ -214,8 +245,24 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                             val bottom = top + 28f * fit
                             clipRect(left, top, right, bottom, ClipOp.Difference) { this@drawWithContent.drawContent() }
                             val q = question.value
-                            val dy = wrapUpKeyframe(q, 0f to 0f, 0.3f to -6f, 0.6f to 0f, 0.8f to -2f, 1f to 0f)
-                            val angle = wrapUpKeyframe(q, 0f to 0f, 0.3f to -10f, 0.6f to 6f, 0.8f to 0f, 1f to 0f)
+                            val dy = wrapUpKeyframe(
+                                q,
+                                0f to 0f,
+                                0.3f to -6f,
+                                0.6f to 0f,
+                                0.8f to -2f,
+                                1f to 0f,
+                                easing = { WrapUpEasings.EaseOut },
+                            )
+                            val angle = wrapUpKeyframe(
+                                q,
+                                0f to 0f,
+                                0.3f to -10f,
+                                0.6f to 6f,
+                                0.8f to 0f,
+                                1f to 0f,
+                                easing = { WrapUpEasings.EaseOut },
+                            )
                             withTransform({
                                 translate(top = dy * fit)
                                 rotate(angle, Offset((left + right) / 2, bottom))
@@ -228,7 +275,6 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
             }
             Canvas(
                 modifier = Modifier.fillMaxWidth().height(1.dp).graphicsLayer {
-                    alpha = line.value
                     transformOrigin = TransformOrigin(0f, 0.5f)
                     scaleX = line.value
                 },
@@ -250,11 +296,8 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                 },
             )
         }
-        Text(
-            text = "#Hilingual",
-            color = colors.wrapUpMist,
-            style = HilingualTheme.typography.wrapUpCaption12,
-            textAlign = TextAlign.Center,
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxWidth().drawWithContent {
                 val unit = size.width / 328f
                 val circle = Path().apply {
@@ -263,11 +306,18 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                 clipPath(circle) { this@drawWithContent.drawContent() }
             }.clip(
                 RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
-            ).background(colors.wrapUpTagCard).padding(vertical = 12.dp)
-                .graphicsLayer {
+            ).background(colors.wrapUpTagCard).padding(vertical = 12.dp),
+        ) {
+            Text(
+                text = "#Hilingual",
+                color = colors.wrapUpMist,
+                style = HilingualTheme.typography.wrapUpCaption12,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.graphicsLayer {
                     alpha = tag.value
                     translationY = 12.dp.toPx() * (1f - tag.value)
                 },
-        )
+            )
+        }
     }
 }
