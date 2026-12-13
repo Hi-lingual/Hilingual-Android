@@ -26,6 +26,7 @@ import com.hilingual.data.config.constant.KEY_LATEST_VERSION
 import com.hilingual.data.config.constant.KEY_MIN_FORCE_VERSION
 import com.hilingual.data.config.constant.KEY_WRAPUP_ENABLED
 import com.hilingual.data.config.constant.KEY_WRAPUP_END_AT
+import com.hilingual.data.config.constant.KEY_WRAPUP_LEGACY_ENABLED
 import com.hilingual.data.config.constant.KEY_WRAPUP_START_AT
 import com.hilingual.data.config.datasource.ConfigRemoteDataSource
 import com.hilingual.data.config.model.AppVersion
@@ -93,12 +94,26 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
     }
 
     private fun readWrapUpConfig() = WrapUpConfigModel(
-        isEnabled = remoteConfig.getBoolean(KEY_WRAPUP_ENABLED),
+        isEnabled = readWrapUpEnabled(),
         startAt = remoteConfig.getString(KEY_WRAPUP_START_AT),
         endAt = remoteConfig.getString(KEY_WRAPUP_END_AT),
     )
 
+    private fun readWrapUpEnabled(): Boolean {
+        val enabled = remoteConfig.getValue(KEY_WRAPUP_ENABLED)
+        return if (enabled.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE) {
+            enabled.asBoolean()
+        } else {
+            remoteConfig.getBoolean(KEY_WRAPUP_LEGACY_ENABLED)
+        }
+    }
+
     private suspend fun refresh() = fetchMutex.withLock { remoteConfig.fetchAndActivate().await() }
 }
 
-private val WRAP_UP_CONFIG_KEYS = setOf(KEY_WRAPUP_ENABLED, KEY_WRAPUP_START_AT, KEY_WRAPUP_END_AT)
+private val WRAP_UP_CONFIG_KEYS = setOf(
+    KEY_WRAPUP_ENABLED,
+    KEY_WRAPUP_LEGACY_ENABLED,
+    KEY_WRAPUP_START_AT,
+    KEY_WRAPUP_END_AT,
+)

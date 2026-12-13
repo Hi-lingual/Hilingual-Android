@@ -18,6 +18,8 @@
 
 홈 배너와 연말결산 화면은 `enabled == true`이면서 현재 시각이 시작·종료 기간 안에 있을 때만 노출한다. 배너 클릭으로 화면에 진입해 `WrapUpViewModel`이 생성된 뒤 조회 API를 호출한다. 캐시 값을 먼저 사용하고 fetch/activate 및 실시간 업데이트를 관찰한다. 네트워크 실패 시 캐시를 유지한다. 기존 버전 확인과 fetch가 겹치지 않도록 같은 Mutex로 직렬화한다.
 
+신규 `wrapup_2026_enabled`가 원격에 게시된 경우 해당 값을 최우선으로 사용한다. 아직 게시되지 않은 환경에서는 마이그레이션 호환을 위해 기존 `wrapup_enabled` 값으로 fallback한다. 신규 키가 명시적으로 `false`이면 기존 키가 `true`여도 노출하지 않는다.
+
 아이콘은 MainActivity를 유지하고 DefaultLauncher/WrapUpLauncher alias를 전환한다. API 33 이상은 일괄 변경하고 이전 버전은 새 alias 활성화 후 이전 alias를 비활성화한다. 리소스와 alias가 포함된 앱을 한 번 배포한 뒤부터 위 키로 제어할 수 있다. Firebase 콘솔 값은 이 작업에서 변경하지 않았다.
 
 ## API 연동
