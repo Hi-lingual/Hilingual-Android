@@ -21,6 +21,7 @@ import com.hilingual.core.common.extension.launchCustomTabs
 import com.hilingual.core.common.model.HilingualMessage
 import com.hilingual.core.common.provider.LocalTracker
 import com.hilingual.core.common.trigger.LocalMessageController
+import com.hilingual.core.common.util.RetryOnReconnect
 import com.hilingual.core.common.util.UiState
 import com.hilingual.core.designsystem.component.indicator.HilingualLoadingIndicator
 import com.hilingual.core.designsystem.component.view.HilingualLoadErrorView
@@ -44,6 +45,11 @@ internal fun WrapUpRoute(
     }
     val tracker = LocalTracker.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    RetryOnReconnect(
+        isLoading = uiState is UiState.Loading,
+        shouldRetry = uiState is UiState.Failure,
+        onRetry = viewModel::retryLoad,
+    )
     val config by viewModel.config.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
