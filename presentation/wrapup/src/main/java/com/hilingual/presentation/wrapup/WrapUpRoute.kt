@@ -68,7 +68,7 @@ internal fun WrapUpRoute(
             }
 
             WrapUpSideEffect.ShowSealFailure -> messageController(
-                HilingualMessage.Toast("봉인하지 못했어요. 다시 시도해주세요."),
+                HilingualMessage.Toast("보관하지 못했어요. 다시 시도해주세요."),
             )
         }
     }

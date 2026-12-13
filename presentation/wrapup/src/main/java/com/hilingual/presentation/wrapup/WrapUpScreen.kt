@@ -274,11 +274,11 @@ internal fun WrapUpScreen(
         }
         if (state.isSealDialogVisible) {
             TwoButtonDialog(
-                title = "타임캡슐을 봉인할까요?",
-                description = "저장 후에는 수정하거나 삭제할 수 없어요.",
-                content = { Text(text = "${data.year + 1}년 연말결산에서 다시 만나요!") },
+                title = "타임캡슐을 보관할까요?",
+                description = "저장 후에는 수정하거나 삭제할 수 없어요.\n" +
+                    "${data.year + 1}년 연말결산에서 다시 만나요!",
                 cancelText = "아니요",
-                confirmText = "봉인하기",
+                confirmText = "보관하기",
                 onNegative = { state.isSealDialogVisible = false },
                 onPositive = {
                     state.isSealDialogVisible = false

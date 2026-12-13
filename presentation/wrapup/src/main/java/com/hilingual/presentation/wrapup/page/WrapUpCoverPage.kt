@@ -82,7 +82,9 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
                 CoverWord("UP", 3850)
             }
         }
-        Box(
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.graphicsLayer {
                 alpha = bubble.value
                 scaleX = wrapUpKeyframe(bubble.value, 0f to 0.3f, 0.6f to 1.16f, 1f to 1f)
@@ -94,8 +96,13 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
                 .background(HilingualTheme.colors.white, RoundedCornerShape(24.dp))
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
+            Image(
+                painter = painterResource(R.drawable.ic_wrapup_asterisk),
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+            )
             Text(
-                text = "✳ 창문을 열어보세요!",
+                text = "창문을 열어보세요!",
                 style = HilingualTheme.typography.wrapUpBody15,
                 color = HilingualTheme.colors.wrapUpNightBase,
             )

@@ -39,7 +39,7 @@ internal fun WrapUpTimeCapsuleWritePage(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 24.dp),
         ) {
-            Text(text = "${year}년의 나를 기록해 주세요.", style = HilingualTheme.typography.headSB20)
+            Text(text = "${year}년의 나를 기록해 주세요", style = HilingualTheme.typography.headSB20)
             val white = HilingualTheme.colors.white
             val blue = HilingualTheme.colors.hilingualBlue
             Column(
@@ -84,6 +84,7 @@ internal fun WrapUpTimeCapsuleWritePage(
                         singleLine = false,
                         keyboardImeAction = ImeAction.Done,
                         paddingValues = PaddingValues(top = 8.dp),
+                        contentVerticalAlignment = Alignment.Top,
                         onDoneAction = {
                             focusManager.clearFocus()
                             keyboard?.hide()

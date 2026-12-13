@@ -80,6 +80,7 @@ fun HilingualBasicTextField(
     borderColor: Color = Color.Unspecified,
     paddingValues: PaddingValues = PaddingValues(12.dp),
     decorationBoxHeight: Dp = Dp.Unspecified,
+    contentVerticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     leadingIcon: @Composable () -> Unit = {},
     trailingIcon: @Composable () -> Unit = {},
 ) {
@@ -117,7 +118,7 @@ fun HilingualBasicTextField(
         ),
         decorationBox = { innerTextField ->
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = contentVerticalAlignment,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(paddingValues),
             ) {

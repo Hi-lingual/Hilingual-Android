@@ -93,7 +93,8 @@ internal fun WrapUpDiaryPage(
             }.wrapUpSpeechTail(HilingualTheme.colors.white)
                 .background(HilingualTheme.colors.white, RoundedCornerShape(20.dp)).padding(12.dp),
         )
-        listOfNotNull(data.firstDiary, data.longestDiary).distinctBy { it.id }.forEachIndexed { index, diary ->
+        val diaries = listOfNotNull(data.firstDiary, data.longestDiary).distinctBy { it.id }
+        diaries.forEachIndexed { index, diary ->
             val isSelected = selectedDiaryId == diary.id
             val isActive = activeId == diary.id
             val position = remember(diary.id, index) { Animatable(0f) }
@@ -112,7 +113,11 @@ internal fun WrapUpDiaryPage(
             )
             val isLong = fullHeight > availableHeight
             val expandedHeight = if (isLong) minOf(526.dp, availableHeight) else fullHeight
-            val idleY = if (index == 0) 100.dp else 296.dp
+            val idleY = when {
+                diaries.size == 1 -> (availableHeight - 169.dp) / 2
+                index == 0 -> 100.dp
+                else -> 296.dp
+            }
             val targetY = if (isLong) 0.dp else (availableHeight - expandedHeight) / 2
             LaunchedEffect(selectedDiaryId, enabled) {
                 val duration = if (enabled) 1 else 0
@@ -169,21 +174,12 @@ internal fun WrapUpDiaryPage(
                     other.animateTo(if (selectedDiaryId == null) 1f else 0f, tween(200 * duration))
                 }
             }
-            val title = when {
-                diary.id == data.firstDiary?.id && diary.id == data.longestDiary?.id -> {
-                    "Your First & Longest Diary was..."
-                }
-
-                index == 0 -> "Your First Diary was..."
-
-                else -> "Your Longest Diary was..."
-            }
-            val titleColor = if (index ==
-                0
-            ) {
-                HilingualTheme.colors.hilingualBlue
-            } else {
+            val isLongestDiary = diary.id == data.longestDiary?.id
+            val title = if (isLongestDiary) "Your Longest Diary was.." else "Your First Diary was..."
+            val titleColor = if (isLongestDiary) {
                 HilingualTheme.colors.hilingualOrange
+            } else {
+                HilingualTheme.colors.hilingualBlue
             }
             Box(
                 modifier = Modifier.fillMaxWidth().offset(y = idleY + (targetY - idleY) * position.value)
