@@ -2,23 +2,30 @@ package com.hilingual.presentation.wrapup.page
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.hilingual.core.designsystem.R
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
 import com.hilingual.core.designsystem.theme.wrapUpCaption12
 import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
-import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpNightCard
+import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.component.WrapUpTimeCapsuleArtwork
 
 @Composable
@@ -27,30 +34,54 @@ internal fun WrapUpTimeCapsulePage(year: Int, isSealed: Boolean, modifier: Modif
         WrapUpSealedCapsuleScene(year = year, modifier = modifier)
         return
     }
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(text = "TIME CAPSULE", style = HilingualTheme.typography.wrapUpDisplayEn40)
-        WrapUpTimeCapsuleArtwork(modifier = Modifier.fillMaxWidth().weight(1f))
-        Text(
-            text = "${year}년의 나를\n기록해 주세요",
-            style = HilingualTheme.typography.wrapUpDisplayKo28,
-            textAlign = TextAlign.Center,
-        )
-        Text(text = "${year + 1}년 연말결산 때 보내드릴게요!", style = HilingualTheme.typography.wrapUpBody15)
+    BoxWithConstraints(modifier = modifier) {
+        val spacing = ((maxHeight - 450.dp) / 3).coerceIn(12.dp, 28.dp)
         Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-                .background(HilingualTheme.colors.wrapUpNightCard, RoundedCornerShape(8.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(spacing),
         ) {
-            Text(text = "ⓘ 타임캡슐 유의사항", style = HilingualTheme.typography.bodySB14)
-            Text(
-                text = "· 최대 300자까지 작성 가능해요\n· 한 번만 작성 가능해요\n· 저장 후에는 수정하거나 삭제할 수 없어요",
-                style = HilingualTheme.typography.wrapUpCaption12,
-                color = HilingualTheme.colors.wrapUpMist,
-            )
+            WrapUpSingleLineText(text = "TIME CAPSULE", style = HilingualTheme.typography.wrapUpDisplayEn40)
+            WrapUpTimeCapsuleArtwork(modifier = Modifier.fillMaxWidth().height(180.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "${year}년의 나를\n기록해 주세요",
+                    style = HilingualTheme.typography.wrapUpDisplayKo28,
+                    textAlign = TextAlign.Center,
+                )
+                Text(text = "${year + 1}년 연말결산 때 보내드릴게요!", style = HilingualTheme.typography.wrapUpBody15)
+            }
+            WrapUpCapsuleNotice()
         }
+    }
+}
+
+@Composable
+private fun WrapUpCapsuleNotice() {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .background(HilingualTheme.colors.wrapUpNightCard, RoundedCornerShape(8.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_info_24),
+                contentDescription = null,
+                tint = HilingualTheme.colors.white,
+                modifier = Modifier.size(24.dp),
+            )
+            Text(text = "타임캡슐 유의사항", style = HilingualTheme.typography.bodySB14)
+        }
+        Text(
+            text = "·  최대 300자까지 작성 가능해요\n·  한 번만 작성 가능해요\n·  저장 후에는 수정하거나 삭제할 수 없어요",
+            style = HilingualTheme.typography.wrapUpCaption12,
+            color = HilingualTheme.colors.gray200,
+        )
     }
 }

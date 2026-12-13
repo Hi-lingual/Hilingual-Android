@@ -35,8 +35,8 @@ internal fun WrapUpRollingNumber(value: String, color: Color, modifier: Modifier
         }
     }
     val digitWidth = (0..9).maxOf { glyphs.getValue(it.digitToChar()).size.width }.toFloat()
-    val lineHeight = glyphs.values.maxOf { it.size.height }.toFloat()
     val density = LocalDensity.current
+    val lineHeight = with(density) { style.lineHeight.toPx() }
     BoxWithConstraints(modifier = modifier.clearAndSetSemantics { contentDescription = value }) {
         val totalWidth = value.sumOf { character ->
             (if (character.isDigit()) digitWidth else glyphs.getValue(character).size.width.toFloat()).toDouble()
@@ -70,11 +70,15 @@ internal fun WrapUpRollingNumber(value: String, color: Color, modifier: Modifier
                                 val text = glyphs.getValue(((current + row) % 10).digitToChar())
                                 drawText(
                                     text,
-                                    topLeft = Offset((width - text.size.width) / 2f, (row - fraction) * lineHeight),
+                                    topLeft = Offset(
+                                        (width - text.size.width) / 2f,
+                                        (row - fraction) * lineHeight + (lineHeight - text.size.height) / 2f,
+                                    ),
                                 )
                             }
                         } else {
-                            drawText(glyphs.getValue(character))
+                            val text = glyphs.getValue(character)
+                            drawText(text, topLeft = Offset(0f, (lineHeight - text.size.height) / 2f))
                         }
                     }
                 }

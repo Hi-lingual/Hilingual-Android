@@ -60,7 +60,6 @@ import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.WrapUpEndingBackdrop
 import com.hilingual.presentation.wrapup.motion.WrapUpSnowLayer
-import com.hilingual.presentation.wrapup.motion.WrapUpStars
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 import com.hilingual.presentation.wrapup.page.WrapUpCoverBackdrop
@@ -149,7 +148,6 @@ private fun WrapUpBackdrop(data: WrapUpUiModel, page: WrapUpPage) {
     if (page == WrapUpPage.ENDING) {
         WrapUpEndingBackdrop(data.year, data.timeCapsule.isSealed, modifier = Modifier.fillMaxSize())
     }
-    WrapUpStars(modifier = Modifier.fillMaxSize())
     WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
 }
 

@@ -37,6 +37,7 @@ import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
@@ -79,7 +80,7 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
     val showEnvelope by remember { derivedStateOf { motion.time < 3200f } }
     val white = HilingualTheme.colors.white
     Box(modifier = modifier.clipToBounds()) {
-        Text(
+        WrapUpSingleLineText(
             text = "TIME CAPSULE",
             style = HilingualTheme.typography.wrapUpDisplayEn40,
             modifier = Modifier.align(Alignment.TopCenter).graphicsLayer {

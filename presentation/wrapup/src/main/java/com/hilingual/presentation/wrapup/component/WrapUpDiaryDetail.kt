@@ -34,7 +34,7 @@ import com.hilingual.core.designsystem.R
 import com.hilingual.core.designsystem.component.image.ErrorImageSize
 import com.hilingual.core.designsystem.component.image.NetworkImage
 import com.hilingual.core.designsystem.theme.HilingualTheme
-import com.hilingual.core.designsystem.theme.wrapUpLabel13
+import com.hilingual.core.designsystem.theme.wrapUpDiaryLabel14
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -58,7 +58,11 @@ internal fun WrapUpDiaryDetail(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = title, style = HilingualTheme.typography.wrapUpLabel13, color = HilingualTheme.colors.white)
+            WrapUpSingleLineText(
+                text = title,
+                style = HilingualTheme.typography.wrapUpDiaryLabel14,
+                color = HilingualTheme.colors.white,
+            )
             IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
                 Icon(
                     painter = painterResource(R.drawable.ic_close_24),

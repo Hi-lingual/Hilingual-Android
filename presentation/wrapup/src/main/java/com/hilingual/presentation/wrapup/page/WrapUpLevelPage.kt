@@ -47,6 +47,7 @@ import com.hilingual.core.designsystem.theme.wrapUpLabel13
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpTagCard
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.model.WrapUpLevel
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.WrapUpEasings
@@ -103,7 +104,7 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
+            WrapUpSingleLineText(
                 text = "You are...",
                 style = HilingualTheme.typography.wrapUpLabel13,
                 modifier = Modifier.graphicsLayer {
@@ -111,7 +112,7 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                     translationY = 12.dp.toPx() * (1f - you.value)
                 },
             )
-            Text(
+            WrapUpSingleLineText(
                 text = data.diaryType.title,
                 style = HilingualTheme.typography.wrapUpDisplayEn40,
                 modifier = Modifier.padding(top = 8.dp).graphicsLayer {

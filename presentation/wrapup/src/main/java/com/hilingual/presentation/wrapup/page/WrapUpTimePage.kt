@@ -1,13 +1,18 @@
 package com.hilingual.presentation.wrapup.page
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,7 +24,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpCaption12
-import com.hilingual.core.designsystem.theme.wrapUpDisplayEn50
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryCard
 import com.hilingual.presentation.wrapup.component.WrapUpFlipClockNumber
@@ -59,7 +63,8 @@ internal fun WrapUpTimePage(
                     painter = painterResource(R.drawable.img_wrapup_clock_frame),
                     contentDescription = null,
                     modifier = Modifier.align(Alignment.TopCenter).offset(y = 2.dp)
-                        .size(width = 273.43.dp, height = 262.782.dp),
+                        .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                        .requiredSize(width = 273.43.dp, height = 262.782.dp),
                 )
                 Column(
                     modifier = Modifier.align(Alignment.BottomCenter),
@@ -92,10 +97,9 @@ internal fun WrapUpTimePage(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         WrapUpFlipClockNumber(number = writingTime.averageTime.hour, delayMillis = 1300)
-                        Text(
-                            text = ":",
-                            style = HilingualTheme.typography.wrapUpDisplayEn50,
-                            modifier = Modifier.graphicsLayer {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.height(16.dp).graphicsLayer {
                                 alpha = if (enabled && elapsed.value >= 2.2f) {
                                     wrapUpKeyframe(
                                         (elapsed.value - 2.2f) % 1f,
@@ -109,7 +113,11 @@ internal fun WrapUpTimePage(
                                     1f
                                 }
                             },
-                        )
+                        ) {
+                            repeat(2) {
+                                Box(modifier = Modifier.size(4.dp).background(HilingualTheme.colors.white, CircleShape))
+                            }
+                        }
                         WrapUpFlipClockNumber(number = writingTime.averageTime.minute, delayMillis = 1580)
                     }
                 }

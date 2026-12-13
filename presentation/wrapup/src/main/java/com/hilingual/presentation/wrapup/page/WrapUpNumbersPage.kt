@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -48,7 +49,10 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
             },
         )
         Spacer(Modifier.height(40.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            modifier = Modifier.weight(1f, fill = false).heightIn(max = 344.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberCard("You wrote", data.numbers.entries.toString(), "Entries", colors.wrapUpLamp, Modifier.weight(1f))
                 NumberCard("You wrote", formatLetters(data.numbers.letters), "Letters", colors.wrapUpMist, Modifier.weight(1f))
@@ -111,9 +115,9 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
         }
         Text(
             text = unit,
-            color = HilingualTheme.colors.wrapUpDusk,
+            color = HilingualTheme.colors.white,
             style = HilingualTheme.typography.wrapUpCaption12,
-            modifier = Modifier.align(Alignment.End),
+            modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
         )
     }
 }

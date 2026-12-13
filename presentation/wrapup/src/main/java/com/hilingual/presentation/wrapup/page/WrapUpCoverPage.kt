@@ -39,8 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
@@ -49,6 +47,7 @@ import com.hilingual.core.designsystem.theme.wrapUpLabel13
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.component.WrapUpWindow
 import com.hilingual.presentation.wrapup.component.wrapUpSpeechTail
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
@@ -63,7 +62,7 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
     val bubble = rememberWrapUpProgress(500, 4400, LinearEasing)
     val bob = rememberWrapUpOscillation(800, 5000)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
+        WrapUpSingleLineText(
             text = "2026 HILINGUAL REPORT",
             style = HilingualTheme.typography.wrapUpLabel13,
             color = HilingualTheme.colors.wrapUpMist,
@@ -103,10 +102,10 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
                     easing = { WrapUpEasings.EaseOut },
                 ).dp.toPx() - 5.dp.toPx() * bob.value
             }
-                .padding(top = 24.dp, bottom = 12.dp)
+                .padding(top = 25.dp, bottom = 12.dp)
                 .wrapUpSpeechTail(HilingualTheme.colors.white)
                 .background(HilingualTheme.colors.white, RoundedCornerShape(24.dp))
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .height(38.dp).padding(horizontal = 16.dp),
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_wrapup_asterisk),
@@ -231,6 +230,12 @@ internal fun WrapUpCoverScene(
                         .graphicsLayer { rotationZ = spec[5] },
                 )
             }
+            Image(
+                painter = painterResource(R.drawable.img_wrapup_window_numbers),
+                contentDescription = null,
+                modifier = Modifier.offset((40.36f * scale).dp, (78.94f * scale).dp)
+                    .size((206.584f * scale).dp, (200.474f * scale).dp),
+            )
         }
         Image(
             painter = painterResource(R.drawable.img_wrapup_ground),
@@ -252,14 +257,15 @@ internal fun WrapUpCoverScene(
         Image(
             painter = painterResource(R.drawable.img_wrapup_tree_small),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = (-39 * scale).dp)
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = (-45 * scale).dp)
                 .size((27 * scale).dp, (45 * scale).dp),
         )
         if (showMailbox) {
             Image(
                 painter = painterResource(R.drawable.img_wrapup_mailbox),
                 contentDescription = null,
-                modifier = Modifier.align(Alignment.BottomEnd).size((52 * scale).dp, (74 * scale).dp)
+                modifier = Modifier.align(Alignment.BottomEnd).offset(x = (-8 * scale).dp)
+                    .size((52 * scale).dp, (74 * scale).dp)
                     .drawBehind {
                         val glow = mailboxGlow()
                         if (glow > 0f) {
@@ -281,12 +287,9 @@ internal fun WrapUpCoverScene(
 @Composable
 private fun CoverWord(text: String, delay: Int) {
     val progress = rememberWrapUpProgress(450, delay, LinearEasing)
-    Text(
+    WrapUpSingleLineText(
         text = text,
-        style = HilingualTheme.typography.wrapUpDisplayEn50.copy(
-            platformStyle = PlatformTextStyle(includeFontPadding = false),
-            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-        ),
+        style = HilingualTheme.typography.wrapUpDisplayEn50,
         modifier = Modifier.graphicsLayer {
             alpha = wrapUpKeyframe(
                 progress.value,

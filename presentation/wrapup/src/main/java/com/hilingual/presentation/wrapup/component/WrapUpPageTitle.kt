@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,10 +39,10 @@ internal fun WrapUpPageTitle(
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         label?.let {
-            Text(
+            WrapUpSingleLineText(
                 text = it,
                 style = HilingualTheme.typography.wrapUpLabel13,
                 modifier = Modifier.graphicsLayer {
@@ -81,7 +82,7 @@ internal fun WrapUpPageTitle(
                     if (index == 0) 167 else 333,
                     LinearEasing,
                 )
-                Text(
+                WrapUpSingleLineText(
                     text = word,
                     style = HilingualTheme.typography.wrapUpDisplayEn40,
                     modifier = Modifier.graphicsLayer {
@@ -128,7 +129,7 @@ internal fun WrapUpPageTitle(
                 text = it,
                 style = HilingualTheme.typography.wrapUpBody15,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.graphicsLayer { alpha = subtitleProgress.value },
+                modifier = Modifier.padding(top = 4.dp).graphicsLayer { alpha = subtitleProgress.value },
             )
         }
     }

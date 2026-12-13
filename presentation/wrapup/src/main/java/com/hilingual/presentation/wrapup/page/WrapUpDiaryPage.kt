@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,7 +94,8 @@ internal fun WrapUpDiaryPage(
                 alpha = tip.value
                 translationY = -6.dp.toPx() * (1f - tip.value)
             }.wrapUpSpeechTail(HilingualTheme.colors.white)
-                .background(HilingualTheme.colors.white, RoundedCornerShape(20.dp)).padding(12.dp),
+                .background(HilingualTheme.colors.white, RoundedCornerShape(20.dp))
+                .height(38.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 16.dp),
         )
         val diaries = listOfNotNull(data.firstDiary, data.longestDiary).distinctBy { it.id }
         diaries.forEachIndexed { index, diary ->
