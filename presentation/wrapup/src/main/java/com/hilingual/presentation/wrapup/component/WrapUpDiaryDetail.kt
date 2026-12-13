@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,8 @@ internal fun WrapUpDiaryDetail(
     modifier: Modifier = Modifier,
     title: String = "Your Diary",
     titleColor: Color = HilingualTheme.colors.hilingualBlue,
+    contentAlpha: () -> Float = { 1f },
+    contentTranslationY: () -> Float = { 0f },
 ) {
     Column(
         modifier = modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))
@@ -74,6 +77,10 @@ internal fun WrapUpDiaryDetail(
         val scrollColor = HilingualTheme.colors.gray400
         Box(
             modifier = Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, end = 6.dp, bottom = 16.dp)
+                .graphicsLayer {
+                    alpha = contentAlpha()
+                    translationY = contentTranslationY() * density
+                }
                 .drawWithContent {
                     drawContent()
                     if (scroll.maxValue > 0) {

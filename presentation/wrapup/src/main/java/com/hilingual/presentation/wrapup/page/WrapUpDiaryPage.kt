@@ -37,6 +37,7 @@ import com.hilingual.presentation.wrapup.component.wrapUpSpeechTail
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -77,6 +78,7 @@ internal fun WrapUpDiaryPage(
                     0
                 },
                 if (enabled && selectedDiaryId == null) 350 else 0,
+                WrapUpEasings.Ease,
             ),
         )
     }
@@ -101,6 +103,8 @@ internal fun WrapUpDiaryPage(
             val expansion = remember(diary.id, index) { Animatable(0f) }
             val content = remember(diary.id, index) { Animatable(0f) }
             val other = remember(diary.id, index) { Animatable(1f) }
+            val otherPosition = remember(diary.id, index) { Animatable(1f) }
+            val shadow = remember(diary.id, index) { Animatable(0f) }
             val textHeight = with(density) {
                 measurer.measure(
                     AnnotatedString(diary.originalText),
@@ -152,26 +156,59 @@ internal fun WrapUpDiaryPage(
                                     } else {
                                         0
                                     },
+                                    CubicBezierEasing(0.3f, 0.8f, 0.3f, 1f),
                                 ),
                             )
                         }
-                        launch { content.animateTo(1f, tween(400 * duration, 300 * duration)) }
+                        launch {
+                            if (isLong) {
+                                content.animateTo(1f, tween(400 * duration, 300 * duration, WrapUpEasings.Ease))
+                            } else {
+                                content.snapTo(1f)
+                            }
+                        }
+                        launch { shadow.animateTo(1f, tween(300 * duration, easing = WrapUpEasings.Ease)) }
                         launch { other.snapTo(1f) }
                     }
                 } else if (isActive) {
                     coroutineScope {
-                        launch { content.animateTo(0f, tween(150 * duration)) }
-                        launch { expansion.animateTo(0f, tween(300 * duration)) }
+                        launch { content.snapTo(0f) }
+                        launch { shadow.animateTo(0f, tween(300 * duration, easing = WrapUpEasings.Ease)) }
+                        launch {
+                            expansion.animateTo(
+                                0f,
+                                tween(300 * duration, easing = CubicBezierEasing(0.3f, 0.8f, 0.3f, 1f)),
+                            )
+                        }
                         launch {
                             position.animateTo(
                                 0f,
-                                tween(400 * duration, 200 * duration, CubicBezierEasing(0.3f, 0.8f, 0.3f, 1f)),
+                                tween(
+                                    400 * duration,
+                                    if (isLong) 200 * duration else 0,
+                                    CubicBezierEasing(0.3f, 0.8f, 0.3f, 1f),
+                                ),
                             )
                         }
                     }
                     activeId = null
                 } else {
-                    other.animateTo(if (selectedDiaryId == null) 1f else 0f, tween(200 * duration))
+                    val restoring = selectedDiaryId == null
+                    val restoreDelay = if (restoring && index == 1) 200 * duration else 0
+                    coroutineScope {
+                        launch {
+                            other.animateTo(
+                                if (restoring) 1f else 0f,
+                                tween((if (restoring) 300 else 200) * duration, restoreDelay, WrapUpEasings.Ease),
+                            )
+                        }
+                        launch {
+                            otherPosition.animateTo(
+                                if (restoring) 1f else 0f,
+                                tween((if (restoring) 400 else 300) * duration, restoreDelay, WrapUpEasings.Ease),
+                            )
+                        }
+                    }
                 }
             }
             val isLongestDiary = diary.id == data.longestDiary?.id
@@ -189,32 +226,30 @@ internal fun WrapUpDiaryPage(
                         val remaining = 1f - position.value
                         rotationZ = (if (index == 0) -2f else 2f) * remaining
                         alpha = if (isActive) 1f else other.value
-                        translationY = (if (index == 0) -24f else 24f) * (1f - other.value) * density.density
-                        scaleX = 0.96f + 0.04f * other.value
+                        translationY = (if (index == 0) -24f else 24f) * (1f - otherPosition.value) * density.density
+                        scaleX = 0.96f + 0.04f * otherPosition.value
                         scaleY = scaleX
-                        shadowElevation = 14.dp.toPx() * position.value
+                        shadowElevation = 14.dp.toPx() * shadow.value
                         shape = RoundedCornerShape(8.dp)
                     },
             ) {
-                if (content.value < 1f) {
-                    WrapUpDiaryCard(
-                        diary = diary,
-                        title = title,
-                        titleColor = titleColor,
-                        onClick = { if (activeId == null) onDiaryClick(diary) },
-                        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 1f - content.value },
-                    )
-                }
-                if (content.value > 0f) {
+                if (isActive && isSelected) {
                     WrapUpDiaryDetail(
                         diary = diary,
                         title = title,
                         titleColor = titleColor,
                         onClose = onCloseDiary,
-                        modifier = Modifier.fillMaxSize().graphicsLayer {
-                            alpha = content.value
-                            translationY = -8.dp.toPx() * (1f - content.value)
-                        },
+                        contentAlpha = { content.value },
+                        contentTranslationY = { -8f * (1f - content.value) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    WrapUpDiaryCard(
+                        diary = diary,
+                        title = title,
+                        titleColor = titleColor,
+                        onClick = { if (activeId == null) onDiaryClick(diary) },
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
