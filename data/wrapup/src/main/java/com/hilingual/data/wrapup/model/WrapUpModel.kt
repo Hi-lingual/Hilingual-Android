@@ -1,40 +1,33 @@
 package com.hilingual.data.wrapup.model
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 data class WrapUpModel(
     val year: Int,
     val nickname: String,
-    val flow: String,
-    val entries: Int,
-    val letters: Int,
-    val longestStreak: Int,
-    val vocab: Int,
-    val topPercent: Int?,
-    val averageTime: LocalTime,
-    val latestTime: LocalTime,
-    val latestDiary: WrapUpDiaryModel?,
+    val diaryType: WrapUpDiaryType,
+    val numbers: WrapUpNumbersModel,
+    val writingTime: WrapUpWritingTimeModel?,
     val firstDiary: WrapUpDiaryModel?,
     val longestDiary: WrapUpDiaryModel?,
-    val isTimeCapsuleSealed: Boolean,
+    val timeCapsule: WrapUpTimeCapsuleModel,
 ) {
     companion object {
         val Fake: WrapUpModel = fake()
 
         val FakeEmpty: WrapUpModel = Fake.copy(
-            entries = 0,
-            letters = 0,
-            longestStreak = 0,
-            vocab = 0,
-            topPercent = null,
-            averageTime = LocalTime.MIDNIGHT,
-            latestTime = LocalTime.MIDNIGHT,
-            latestDiary = null,
+            diaryType = WrapUpDiaryType.FRESH_START,
+            numbers = WrapUpNumbersModel(entries = 0, letters = 0, longestStreak = 0, vocab = 0),
+            writingTime = null,
             firstDiary = null,
             longestDiary = null,
         )
-        val FakeSealed: WrapUpModel = Fake.copy(isTimeCapsuleSealed = true)
+
+        val FakeSealed: WrapUpModel = Fake.copy(
+            timeCapsule = WrapUpTimeCapsuleModel(isSealed = true, sealedAt = LocalDateTime.of(2026, 12, 20, 21, 30)),
+        )
 
         fun fake(year: Int = 2026): WrapUpModel {
             val firstDiary = WrapUpDiaryModel(
@@ -56,19 +49,50 @@ data class WrapUpModel(
             return WrapUpModel(
                 year = year,
                 nickname = "하링이",
-                flow = "A",
-                entries = 36,
-                letters = 3600,
-                longestStreak = 12,
-                vocab = 36,
-                topPercent = 20,
-                averageTime = LocalTime.of(8, 24),
-                latestTime = LocalTime.of(2, 17),
-                latestDiary = longestDiary,
+                diaryType = WrapUpDiaryType.ON_A_ROLL,
+                numbers = WrapUpNumbersModel(entries = 36, letters = 3600, longestStreak = 12, vocab = 36),
+                writingTime = WrapUpWritingTimeModel(
+                    timeType = WrapUpTimeType.EARLY_BIRD,
+                    averageTime = LocalTime.of(8, 24),
+                    latestDiary = longestDiary.copy(savedTime = LocalTime.of(2, 17)),
+                ),
                 firstDiary = firstDiary,
                 longestDiary = longestDiary,
-                isTimeCapsuleSealed = false,
+                timeCapsule = WrapUpTimeCapsuleModel(isSealed = false, sealedAt = null),
             )
         }
     }
 }
+
+enum class WrapUpDiaryType {
+    FRESH_START,
+    JUST_VIBING,
+    ON_A_ROLL,
+    LOCKED_IN,
+    BUILT_DIFFERENT,
+}
+
+data class WrapUpNumbersModel(
+    val entries: Long,
+    val letters: Long,
+    val longestStreak: Int,
+    val vocab: Long,
+)
+
+data class WrapUpWritingTimeModel(
+    val timeType: WrapUpTimeType,
+    val averageTime: LocalTime,
+    val latestDiary: WrapUpDiaryModel,
+)
+
+enum class WrapUpTimeType {
+    EARLY_BIRD,
+    DAYDREAMER,
+    GOLDEN_HOUR,
+    NIGHT_OWL,
+}
+
+data class WrapUpTimeCapsuleModel(
+    val isSealed: Boolean,
+    val sealedAt: LocalDateTime?,
+)

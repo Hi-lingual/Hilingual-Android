@@ -72,7 +72,7 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
     val subtitle = rememberWrapUpProgress(400, 1950)
     val description = rememberWrapUpProgress(400, 2300)
     val tag = rememberWrapUpProgress(350, 2450)
-    val brush = if (data.level ==
+    val brush = if (data.diaryType ==
         WrapUpLevel.BUILT_DIFFERENT
     ) {
         colors.wrapUpCardGradient
@@ -111,7 +111,7 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                 },
             )
             Text(
-                text = data.level.title,
+                text = data.diaryType.title,
                 style = HilingualTheme.typography.wrapUpDisplayEn40,
                 modifier = Modifier.padding(top = 8.dp).graphicsLayer {
                     alpha = title.value
@@ -120,14 +120,14 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                 },
             )
             Text(
-                text = data.level.subtitle,
+                text = data.diaryType.subtitle,
                 style = HilingualTheme.typography.wrapUpBody15,
                 modifier = Modifier.padding(top = 12.dp).graphicsLayer {
                     alpha = subtitle.value
                     translationY = 12.dp.toPx() * (1f - subtitle.value)
                 },
             )
-            val image = when (data.level) {
+            val image = when (data.diaryType) {
                 WrapUpLevel.FRESH_START, WrapUpLevel.JUST_VIBING -> R.drawable.img_wrapup_card_1
                 WrapUpLevel.ON_A_ROLL -> R.drawable.img_wrapup_card_2
                 WrapUpLevel.LOCKED_IN -> R.drawable.img_wrapup_card_3
@@ -241,7 +241,7 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                 )
             }
             Text(
-                text = data.level.description.replace("%s", data.nickname),
+                text = data.diaryType.description.replace("%s", data.nickname),
                 style = HilingualTheme.typography.wrapUpBody15,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 16.dp).graphicsLayer {

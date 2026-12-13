@@ -89,16 +89,16 @@ internal fun WrapUpScreen(
     exportContent: @Composable () -> Unit = {},
     isSurveyAvailable: Boolean = true,
 ) {
-    val pages = WrapUpPage.storyPages(data.entries)
-    val selectedDiary = listOfNotNull(data.firstDiary, data.longestDiary, data.latestDiary)
+    val pages = WrapUpPage.storyPages(data.numbers.entries)
+    val selectedDiary = listOfNotNull(data.firstDiary, data.longestDiary, data.writingTime?.latestDiary)
         .firstOrNull { it.id == state.selectedDiaryId }
     val isStoryInteractive =
         state.page != WrapUpPage.COVER &&
             !state.isWritingCapsule &&
             !state.isSealingAnimationPlaying &&
             selectedDiary == null
-    val onPrevious = { state.movePrevious(data.entries) }
-    val onNext = { state.moveNext(data.entries, onClose) }
+    val onPrevious = { state.movePrevious(data.numbers.entries) }
+    val onNext = { state.moveNext(data.numbers.entries, onClose) }
     val onBack: () -> Unit = {
         when {
             capsule.isSaving -> Unit
@@ -116,8 +116,8 @@ internal fun WrapUpScreen(
         }
     }
     BackHandler(onBack = onBack)
-    LaunchedEffect(data.isTimeCapsuleSealed) {
-        if (data.isTimeCapsuleSealed) state.isWritingCapsule = false
+    LaunchedEffect(data.timeCapsule.isSealed) {
+        if (data.timeCapsule.isSealed) state.isWritingCapsule = false
     }
     val motionEnabled = LocalWrapUpMotionEnabled.current && rememberWrapUpMotionEnabled()
     CompositionLocalProvider(
@@ -131,7 +131,7 @@ internal fun WrapUpScreen(
                 WrapUpCoverBackdrop(modifier = Modifier.fillMaxSize())
             }
             if (state.page == WrapUpPage.ENDING) {
-                WrapUpEndingBackdrop(data.year, data.isTimeCapsuleSealed, modifier = Modifier.fillMaxSize())
+                WrapUpEndingBackdrop(data.year, data.timeCapsule.isSealed, modifier = Modifier.fillMaxSize())
             }
             WrapUpStars(modifier = Modifier.fillMaxSize())
             WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
@@ -205,7 +205,7 @@ internal fun WrapUpScreen(
                             modifier = Modifier.fillMaxSize(),
                             label = "wrapup_diary_expansion",
                         ) { diaryId ->
-                            val detail = listOfNotNull(data.firstDiary, data.longestDiary, data.latestDiary)
+                            val detail = listOfNotNull(data.firstDiary, data.longestDiary, data.writingTime?.latestDiary)
                                 .firstOrNull { it.id == diaryId }
                             when {
                                 detail != null -> WrapUpDiaryDetail(
@@ -311,11 +311,11 @@ internal fun WrapUpPageContent(data: WrapUpUiModel, state: WrapUpState, modifier
             if (state.isSealingAnimationPlaying) {
                 WrapUpSealingScene(data.year, { state.isSealingAnimationPlaying = false }, modifier)
             } else {
-                WrapUpTimeCapsulePage(data.year, data.isTimeCapsuleSealed, modifier)
+                WrapUpTimeCapsulePage(data.year, data.timeCapsule.isSealed, modifier)
             }
         }
 
-        WrapUpPage.ENDING -> WrapUpEndingPage(data.year, data.nickname, data.entries > 0, modifier)
+        WrapUpPage.ENDING -> WrapUpEndingPage(data.year, data.nickname, data.numbers.entries > 0, modifier)
     }
 }
 
@@ -371,10 +371,10 @@ private fun WrapUpFooter(
 
             state.page == WrapUpPage.ENDING -> {
                 WrapUpButton(
-                    text = if (data.entries > 0) "설문 참여하기" else "첫 일기 쓰러가기",
-                    onClick = if (data.entries > 0) onOpenSurvey else onWriteDiary,
+                    text = if (data.numbers.entries > 0) "설문 참여하기" else "첫 일기 쓰러가기",
+                    onClick = if (data.numbers.entries > 0) onOpenSurvey else onWriteDiary,
                     outlined = true,
-                    enabled = (data.entries == 0 || isSurveyAvailable) && endingCta?.value == 1f,
+                    enabled = (data.numbers.entries == 0L || isSurveyAvailable) && endingCta?.value == 1f,
                 )
                 TextButton(
                     onClick = onClose,
@@ -386,7 +386,7 @@ private fun WrapUpFooter(
             }
 
             state.page == WrapUpPage.TIME_CAPSULE -> {
-                if (!data.isTimeCapsuleSealed) {
+                if (!data.timeCapsule.isSealed) {
                     WrapUpButton(text = "타임캡슐 쓰러가기", onClick = { state.isWritingCapsule = true })
                 }
             }
@@ -403,10 +403,11 @@ private fun WrapUpFooter(
 internal fun wrapUpBackground(data: WrapUpUiModel, page: WrapUpPage): Brush {
     if (page == WrapUpPage.COVER || page == WrapUpPage.ENDING) return HilingualTheme.colors.wrapUpSky
     if (page != WrapUpPage.TIME) return Brush.verticalGradient(List(2) { HilingualTheme.colors.wrapUpNightBase })
-    return when (data.timeType) {
+    return when (data.writingTime?.timeType) {
         WrapUpTimeType.EARLY_BIRD -> HilingualTheme.colors.wrapUpEarlyBird
         WrapUpTimeType.DAYDREAMER -> HilingualTheme.colors.wrapUpDaydreamer
         WrapUpTimeType.GOLDEN_HOUR -> HilingualTheme.colors.wrapUpGoldenHour
         WrapUpTimeType.NIGHT_OWL -> HilingualTheme.colors.wrapUpSky
+        null -> HilingualTheme.colors.wrapUpSky
     }
 }

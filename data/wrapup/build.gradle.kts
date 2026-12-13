@@ -7,3 +7,7 @@ plugins {
 android {
     setNamespace("data.wrapup")
 }
+
+dependencies {
+    testImplementation(libs.junit)
+}

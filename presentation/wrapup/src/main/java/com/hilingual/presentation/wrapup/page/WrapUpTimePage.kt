@@ -37,21 +37,22 @@ internal fun WrapUpTimePage(
     onDiaryClick: (WrapUpDiaryUiModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val writingTime = requireNotNull(data.writingTime)
     val card = rememberWrapUpProgress(600, 2650)
     val elapsed = rememberWrapUpElapsedSeconds()
     val enabled = LocalWrapUpMotionEnabled.current
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         WrapUpPageTitle(
-            label = if (data.timeType == WrapUpTimeType.EARLY_BIRD) "You are an" else "You are a",
-            title = data.timeType.title,
-            subtitle = data.timeType.description,
+            label = if (writingTime.timeType == WrapUpTimeType.EARLY_BIRD) "You are an" else "You are a",
+            title = writingTime.timeType.title,
+            subtitle = writingTime.timeType.description,
         )
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val timeIcon = when (data.timeType) {
+                val timeIcon = when (writingTime.timeType) {
                     WrapUpTimeType.EARLY_BIRD -> R.drawable.img_wrapup_time_early_bird
                     WrapUpTimeType.DAYDREAMER -> R.drawable.img_wrapup_time_daydreamer
                     WrapUpTimeType.GOLDEN_HOUR -> R.drawable.img_wrapup_time_golden_hour
@@ -63,7 +64,7 @@ internal fun WrapUpTimePage(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    WrapUpFlipClockNumber(number = data.averageTime.hour, delayMillis = 1300)
+                    WrapUpFlipClockNumber(number = writingTime.averageTime.hour, delayMillis = 1300)
                     Text(
                         text = ":",
                         style = HilingualTheme.typography.wrapUpDisplayEn50,
@@ -82,14 +83,14 @@ internal fun WrapUpTimePage(
                             }
                         },
                     )
-                    WrapUpFlipClockNumber(number = data.averageTime.minute, delayMillis = 1580)
+                    WrapUpFlipClockNumber(number = writingTime.averageTime.minute, delayMillis = 1580)
                 }
             }
         }
-        data.latestDiary?.let { diary ->
+        writingTime.latestDiary.let { diary ->
             WrapUpDiaryCard(
                 diary = diary,
-                title = "Up Late Writing... at ${data.latestTime.format(
+                title = "Up Late Writing... at ${requireNotNull(diary.savedTime).format(
                     DateTimeFormatter.ofPattern("h:mm a", Locale.US),
                 )}",
                 onClick = { onDiaryClick(diary) },

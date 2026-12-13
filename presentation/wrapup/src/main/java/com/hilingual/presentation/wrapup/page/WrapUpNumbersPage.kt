@@ -38,33 +38,29 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         WrapUpPageTitle(
             label = "Your",
-            title = if (data.entries < 10) "Small Steps Counts" else "${data.year} in Numbers",
-            subtitle = if (data.entries < 10) "${data.nickname}의 시작을 축하합니다!" else "한 해 동안 하이링구얼에 이만큼 쌓았어요!",
+            title = if (data.numbers.entries < 10) "Small Steps Counts" else "${data.year} in Numbers",
+            subtitle = if (data.numbers.entries < 10) {
+                "${data.nickname}의 시작을 축하합니다!"
+            } else {
+                "한 해 동안 하이링구얼에 이만큼 쌓았어요!"
+            },
         )
         Spacer(Modifier.height(40.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NumberCard("You wrote", data.entries.toString(), "Entries", colors.wrapUpLamp, Modifier.weight(1f))
-                NumberCard("You wrote", formatLetters(data.letters), "Letters", colors.wrapUpMist, Modifier.weight(1f))
+                NumberCard("You wrote", data.numbers.entries.toString(), "Entries", colors.wrapUpLamp, Modifier.weight(1f))
+                NumberCard("You wrote", formatLetters(data.numbers.letters), "Letters", colors.wrapUpMist, Modifier.weight(1f))
             }
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberCard(
                     "Your longest streaks",
-                    data.longestStreak.toString(),
+                    data.numbers.longestStreak.toString(),
                     "Days",
                     colors.hilingualOrange,
                     Modifier.weight(1f),
                 )
-                NumberCard("You've learned", data.vocab.toString(), "Vocab", colors.white, Modifier.weight(1f))
+                NumberCard("You've learned", data.numbers.vocab.toString(), "Vocab", colors.white, Modifier.weight(1f))
             }
-        }
-        data.topPercent?.takeIf { data.entries >= 10 && it <= 40 }?.let {
-            Text(
-                text = "${data.nickname}님은 하이링구얼 유저 중 Top ${it.coerceAtLeast(1)}%예요",
-                style = HilingualTheme.typography.wrapUpCaption12,
-                color = colors.wrapUpMist,
-                modifier = Modifier.padding(top = 16.dp),
-            )
         }
     }
 }
@@ -114,5 +110,5 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
     }
 }
 
-private fun formatLetters(letters: Int): String =
+private fun formatLetters(letters: Long): String =
     if (letters >= 1000) String.format(Locale.US, "%.1fK", letters / 1000f) else letters.toString()

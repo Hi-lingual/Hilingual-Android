@@ -29,8 +29,13 @@ class WrapUpPreviewActivity : ComponentActivity() {
                     var capsule by remember { mutableStateOf(TimeCapsuleUiState()) }
                     var data by remember {
                         mutableStateOf(
-                            (if (entries == 0) WrapUpUiModel.FakeEmpty else WrapUpUiModel.Fake.copy(entries = entries))
-                                .copy(isTimeCapsuleSealed = sealed),
+                            (if (entries == 0) {
+                                WrapUpUiModel.FakeEmpty
+                            } else {
+                                WrapUpUiModel.Fake.copy(
+                                    numbers = WrapUpUiModel.Fake.numbers.copy(entries = entries.toLong()),
+                                )
+                            }).let { it.copy(timeCapsule = it.timeCapsule.copy(isSealed = sealed)) },
                         )
                     }
                     val exporter = rememberImageExporter()
@@ -43,7 +48,7 @@ class WrapUpPreviewActivity : ComponentActivity() {
                         onDiscardCapsule = { capsule = TimeCapsuleUiState() },
                         onSealCapsule = {
                             state.isSealingAnimationPlaying = true
-                            data = data.copy(isTimeCapsuleSealed = true)
+                            data = data.copy(timeCapsule = data.timeCapsule.copy(isSealed = true))
                         },
                         onSaveImage = { exporter.saveToGallery("wrapup_preview", onSuccess = {}) },
                         onShareImage = { exporter.share("wrapup_preview") },

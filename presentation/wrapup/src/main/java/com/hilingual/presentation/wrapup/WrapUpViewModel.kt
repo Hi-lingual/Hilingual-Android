@@ -71,12 +71,14 @@ internal class WrapUpViewModel @Inject constructor(
     fun sealTimeCapsule() {
         val data = (_uiState.value as? UiState.Success)?.data ?: return
         val capsule = _capsuleState.value
-        if (!capsule.canSeal || data.isTimeCapsuleSealed) return
+        if (!capsule.canSeal || data.timeCapsule.isSealed) return
         _capsuleState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             repository.sealTimeCapsule(data.year, capsule.text)
                 .onSuccess {
-                    _uiState.updateSuccess { it.copy(isTimeCapsuleSealed = true) }
+                    _uiState.updateSuccess {
+                        it.copy(timeCapsule = it.timeCapsule.copy(isSealed = true))
+                    }
                     savedStateHandle["capsule_text"] = ""
                     _capsuleState.value = TimeCapsuleUiState()
                     _sideEffect.emit(WrapUpSideEffect.CapsuleSealed)

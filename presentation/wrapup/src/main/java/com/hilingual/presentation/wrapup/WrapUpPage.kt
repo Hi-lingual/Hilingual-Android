@@ -11,7 +11,7 @@ internal enum class WrapUpPage(val eventPage: String) {
     ;
 
     companion object {
-        fun storyPages(entries: Int): List<WrapUpPage> = if (entries == 0) {
+        fun storyPages(entries: Long): List<WrapUpPage> = if (entries == 0L) {
             listOf(LEVEL, TIME_CAPSULE, ENDING)
         } else {
             listOf(LEVEL, NUMBERS, TIME, DIARY, TIME_CAPSULE, ENDING)

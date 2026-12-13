@@ -1,48 +1,76 @@
 package com.hilingual.presentation.wrapup.model
 
 import androidx.compose.runtime.Immutable
+import com.hilingual.data.wrapup.model.WrapUpDiaryType
 import com.hilingual.data.wrapup.model.WrapUpModel
+import com.hilingual.data.wrapup.model.WrapUpTimeType as DataWrapUpTimeType
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 @Immutable
 internal data class WrapUpUiModel(
     val year: Int,
     val nickname: String,
-    val flow: String,
-    val entries: Int,
-    val letters: Int,
-    val longestStreak: Int,
-    val vocab: Int,
-    val topPercent: Int?,
-    val averageTime: java.time.LocalTime,
-    val latestTime: java.time.LocalTime,
-    val latestDiary: WrapUpDiaryUiModel?,
+    val diaryType: WrapUpLevel,
+    val numbers: WrapUpNumbersUiModel,
+    val writingTime: WrapUpWritingTimeUiModel?,
     val firstDiary: WrapUpDiaryUiModel?,
     val longestDiary: WrapUpDiaryUiModel?,
-    val isTimeCapsuleSealed: Boolean,
+    val timeCapsule: WrapUpTimeCapsuleUiModel,
 ) {
     companion object {
         val Fake: WrapUpUiModel = WrapUpModel.Fake.toUiModel()
         val FakeEmpty: WrapUpUiModel = WrapUpModel.FakeEmpty.toUiModel()
         val FakeSealed: WrapUpUiModel = WrapUpModel.FakeSealed.toUiModel()
     }
-
-    val level: WrapUpLevel get() = WrapUpLevel.fromEntries(entries)
-    val timeType: WrapUpTimeType get() = WrapUpTimeType.fromHour(averageTime.hour)
 }
+
+@Immutable
+internal data class WrapUpNumbersUiModel(
+    val entries: Long,
+    val letters: Long,
+    val longestStreak: Int,
+    val vocab: Long,
+)
+
+@Immutable
+internal data class WrapUpWritingTimeUiModel(
+    val timeType: WrapUpTimeType,
+    val averageTime: LocalTime,
+    val latestDiary: WrapUpDiaryUiModel,
+)
+
+@Immutable
+internal data class WrapUpTimeCapsuleUiModel(
+    val isSealed: Boolean,
+    val sealedAt: LocalDateTime?,
+)
 
 internal fun WrapUpModel.toUiModel() = WrapUpUiModel(
     year = year,
     nickname = nickname,
-    flow = flow,
-    entries = entries,
-    letters = letters,
-    longestStreak = longestStreak,
-    vocab = vocab,
-    topPercent = topPercent,
-    averageTime = averageTime,
-    latestTime = latestTime,
-    latestDiary = latestDiary?.toUiModel(),
+    diaryType = diaryType.toUiModel(),
+    numbers = WrapUpNumbersUiModel(
+        entries = numbers.entries,
+        letters = numbers.letters,
+        longestStreak = numbers.longestStreak,
+        vocab = numbers.vocab,
+    ),
+    writingTime = writingTime?.let {
+        WrapUpWritingTimeUiModel(
+            timeType = it.timeType.toUiModel(),
+            averageTime = it.averageTime,
+            latestDiary = it.latestDiary.toUiModel(),
+        )
+    },
     firstDiary = firstDiary?.toUiModel(),
     longestDiary = longestDiary?.toUiModel(),
-    isTimeCapsuleSealed = isTimeCapsuleSealed,
+    timeCapsule = WrapUpTimeCapsuleUiModel(
+        isSealed = timeCapsule.isSealed,
+        sealedAt = timeCapsule.sealedAt,
+    ),
 )
+
+private fun WrapUpDiaryType.toUiModel() = WrapUpLevel.valueOf(name)
+
+private fun DataWrapUpTimeType.toUiModel() = WrapUpTimeType.valueOf(name)

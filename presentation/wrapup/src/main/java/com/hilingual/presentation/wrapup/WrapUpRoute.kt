@@ -73,7 +73,10 @@ internal fun WrapUpRoute(
     }
     when (val result = uiState) {
         is UiState.Success -> {
-            val properties = mapOf("page" to state.page.eventPage, "flow" to result.data.flow)
+            val properties = mapOf(
+                "page" to state.page.eventPage,
+                "flow" to if (result.data.numbers.entries == 0L) "empty" else "default",
+            )
             LaunchedEffect(state.page, config?.isEnabled) {
                 if (config?.isEnabled == true) {
                     tracker.logPageAction(TriggerType.VIEW, Page.WRAPUP, "page", properties)

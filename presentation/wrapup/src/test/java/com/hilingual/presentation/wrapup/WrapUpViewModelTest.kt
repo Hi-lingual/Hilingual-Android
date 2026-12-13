@@ -7,7 +7,6 @@ import com.hilingual.data.config.model.WrapUpConfigModel
 import com.hilingual.data.config.repository.ConfigRepository
 import com.hilingual.data.wrapup.model.WrapUpModel
 import com.hilingual.data.wrapup.repository.WrapUpRepository
-import java.time.LocalTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +52,7 @@ class WrapUpViewModelTest {
         assertFalse(viewModel.updateCapsuleText("Changed while saving"))
         repository.sealResult.complete(Result.success(Unit))
         advanceUntilIdle()
-        assertTrue((viewModel.uiState.value as UiState.Success).data.isTimeCapsuleSealed)
+        assertTrue((viewModel.uiState.value as UiState.Success).data.timeCapsule.isSealed)
         viewModel.sealTimeCapsule()
         runCurrent()
         assertEquals(1, repository.sealCalls)
@@ -75,7 +74,7 @@ class WrapUpViewModelTest {
         viewModel.sealTimeCapsule()
         advanceUntilIdle()
         assertEquals(2, repository.sealCalls)
-        assertTrue((viewModel.uiState.value as UiState.Success).data.isTimeCapsuleSealed)
+        assertTrue((viewModel.uiState.value as UiState.Success).data.timeCapsule.isSealed)
     }
 
     @Test
@@ -97,10 +96,10 @@ class WrapUpViewModelTest {
     fun `빈 기록 사용자는 통계와 일기 페이지를 건너뛴다`() {
         assertEquals(
             listOf(WrapUpPage.LEVEL, WrapUpPage.TIME_CAPSULE, WrapUpPage.ENDING),
-            WrapUpPage.storyPages(0),
+            WrapUpPage.storyPages(0L),
         )
         val state = WrapUpState(page = WrapUpPage.LEVEL)
-        state.movePrevious(0)
+        state.movePrevious(0L)
         assertEquals(WrapUpPage.LEVEL, state.page)
     }
 }
@@ -114,24 +113,8 @@ private class FakeWrapUpRepository : WrapUpRepository {
     var sealCalls = 0
     var sealResult = CompletableDeferred<Result<Unit>>()
 
-    override suspend fun getWrapUp(year: Int): Result<WrapUpModel> = Result.success(
-        WrapUpModel(
-            year = year,
-            nickname = "테스트",
-            flow = "A",
-            entries = 36,
-            letters = 3600,
-            longestStreak = 12,
-            vocab = 36,
-            topPercent = 20,
-            averageTime = LocalTime.NOON,
-            latestTime = LocalTime.MIDNIGHT,
-            latestDiary = null,
-            firstDiary = null,
-            longestDiary = null,
-            isTimeCapsuleSealed = false,
-        ),
-    )
+    override suspend fun getWrapUp(year: Int): Result<WrapUpModel> =
+        Result.success(WrapUpModel.Fake.copy(year = year))
 
     override suspend fun sealTimeCapsule(year: Int, content: String): Result<Unit> {
         sealCalls++

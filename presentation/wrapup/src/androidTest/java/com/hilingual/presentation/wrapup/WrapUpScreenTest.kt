@@ -63,7 +63,12 @@ class WrapUpScreenTest {
         capture("capsule_write")
         rule.runOnIdle {
             state.isWritingCapsule = false
-            data.value = data.value.copy(entries = 0, firstDiary = null, longestDiary = null, latestDiary = null)
+            data.value = data.value.copy(
+                numbers = data.value.numbers.copy(entries = 0),
+                writingTime = null,
+                firstDiary = null,
+                longestDiary = null,
+            )
             state.page = WrapUpPage.ENDING
         }
         rule.onNodeWithText("첫 일기 쓰러가기").assertIsDisplayed()
