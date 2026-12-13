@@ -32,6 +32,7 @@ internal fun WrapUpDownloadButton(
                 painter = painterResource(R.drawable.ic_download_24),
                 contentDescription = "이미지 저장하기",
                 tint = HilingualTheme.colors.white,
+                modifier = Modifier.size(32.dp),
             )
         }
     }
