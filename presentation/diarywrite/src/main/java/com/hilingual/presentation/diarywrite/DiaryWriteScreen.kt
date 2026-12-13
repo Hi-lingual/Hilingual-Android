@@ -44,11 +44,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.withResumed
 import com.hilingual.core.common.analytics.FakeTracker
 import com.hilingual.core.common.analytics.Page.FEEDBACK_LOADING
 import com.hilingual.core.common.analytics.Page.WRITE_DIARY
@@ -201,12 +204,14 @@ private fun DiaryWriteScreen(
     tracker: Tracker,
 ) {
     val focusManager = LocalFocusManager.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val verticalScrollState = rememberScrollState()
 
     var isCancelBottomSheetVisible by remember { mutableStateOf(false) }
     var isOverwriteDialogVisible by remember { mutableStateOf(false) }
     var isImageBottomSheetVisible by remember { mutableStateOf(false) }
     var isTextFieldFocused by remember { mutableStateOf(false) }
+    var isFeedbackButtonPositioned by remember { mutableStateOf(false) }
 
     var dropdownClickCount by remember { mutableIntStateOf(0) }
     var textFieldFocusedTime by remember { mutableLongStateOf(0L) }
@@ -407,6 +412,7 @@ private fun DiaryWriteScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
+                    .onGloballyPositioned { isFeedbackButtonPositioned = true }
                     .balloon(
                         state = balloonState,
                         balloonContent = {
@@ -421,11 +427,13 @@ private fun DiaryWriteScreen(
             )
         }
 
-        LaunchedEffect(isFeedbackRequestEnabled, isTextFieldFocused) {
-            if (isFeedbackRequestEnabled || isTextFieldFocused) {
+        LaunchedEffect(isFeedbackRequestEnabled, isTextFieldFocused, isFeedbackButtonPositioned) {
+            if (isFeedbackRequestEnabled || isTextFieldFocused || !isFeedbackButtonPositioned) {
                 balloonState.dismiss()
                 return@LaunchedEffect
             }
+
+            lifecycleOwner.lifecycle.withResumed {}
 
             balloonState.showAlignTop()
             delay(WRITE_GUIDE_TOOLTIP_DURATION_MILLIS.milliseconds)

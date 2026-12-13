@@ -31,13 +31,13 @@ fun DiaryDeleteDialog(
     if (isVisible) {
         TwoButtonDialog(
             modifier = modifier,
-            title = "일기를 삭제하시겠어요?",
-            description = "작성한 일기를 삭제한 날짜에는 \n" +
-                "다시 일기를 작성할 수 없어요.",
-            cancelText = "아니요",
-            confirmText = "삭제하기",
-            onNegative = onDismiss,
-            onPositive = onDeleteClick,
+            title = "영어 일기를 삭제하시겠어요?",
+            description = "삭제한 일기를 다시 작성하기 위해서는\n" +
+                "기록 살리기권이 필요해요.",
+            cancelText = "삭제하기",
+            confirmText = "아니요",
+            onNegative = onDeleteClick,
+            onPositive = onDismiss,
             onDismiss = onDismiss,
         )
     }

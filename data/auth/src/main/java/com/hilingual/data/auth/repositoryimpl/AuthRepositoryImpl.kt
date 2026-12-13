@@ -66,12 +66,13 @@ internal class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun logout(): Result<Unit> = suspendRunCatching {
         authRemoteDataSource.logout()
-        authLocalDataSource.clearTokens()
-        authLocalDataSource.clearUserInfo()
     }
 
     override suspend fun withdraw(): Result<Unit> = suspendRunCatching {
         authRemoteDataSource.withdraw()
+    }
+
+    override suspend fun clearSession() {
         authLocalDataSource.clearTokens()
         authLocalDataSource.clearUserInfo()
     }

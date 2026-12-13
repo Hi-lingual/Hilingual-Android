@@ -95,6 +95,7 @@ object NetworkModule {
         .addInterceptor(timezoneInterceptor)
         .addInterceptor(loggingInterceptor)
         .authenticator(tokenAuthenticator)
+        .callTimeout(30.seconds)
         .build()
 
     @Provides
@@ -135,6 +136,7 @@ object NetworkModule {
         .connectTimeout(60.seconds)
         .readTimeout(60.seconds)
         .writeTimeout(60.seconds)
+        .callTimeout(180.seconds)
         .build()
 
     @Provides

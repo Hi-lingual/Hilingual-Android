@@ -51,12 +51,12 @@ import com.hilingual.core.common.extension.collectSideEffect
 import com.hilingual.core.common.extension.launchCustomTabs
 import com.hilingual.core.common.extension.statusBarColor
 import com.hilingual.core.common.model.HilingualMessage
-import com.hilingual.core.common.provider.LocalAppRestarter
 import com.hilingual.core.common.trigger.LocalDialogTrigger
 import com.hilingual.core.common.trigger.LocalMessageController
 import com.hilingual.core.common.util.RetryOnReconnect
 import com.hilingual.core.common.util.UiState
 import com.hilingual.core.designsystem.R
+import com.hilingual.core.designsystem.component.indicator.HilingualLoadingIndicator
 import com.hilingual.core.designsystem.component.view.HilingualLoadErrorView
 import com.hilingual.core.designsystem.component.view.LoadErrorViewAction
 import com.hilingual.core.designsystem.theme.HilingualTheme
@@ -77,15 +77,14 @@ internal fun MyPageRoute(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isSessionEnding by viewModel.isSessionEnding.collectAsStateWithLifecycle()
     val dialogTrigger = LocalDialogTrigger.current
     val messageController = LocalMessageController.current
-    val appRestarter = LocalAppRestarter.current
 
     viewModel.sideEffect.collectSideEffect { sideEffect ->
         when (sideEffect) {
             is MyPageSideEffect.ShowErrorDialog -> dialogTrigger.show(onClick = sideEffect.onRetry)
             is MyPageSideEffect.ShowToast -> messageController(HilingualMessage.Toast(sideEffect.message))
-            is MyPageSideEffect.RestartApp -> appRestarter.restartApp()
             else -> {}
         }
     }
@@ -125,6 +124,12 @@ internal fun MyPageRoute(
         }
 
         else -> {}
+    }
+
+    if (isSessionEnding) {
+        HilingualLoadingIndicator(
+            backgroundColor = HilingualTheme.colors.dim1,
+        )
     }
 }
 
@@ -255,7 +260,10 @@ private fun MyPageScreen(
     LogoutDialog(
         isVisible = isLogoutDialogVisible,
         onDismiss = { isLogoutDialogVisible = false },
-        onLogoutClick = onLogoutClick,
+        onLogoutClick = {
+            isLogoutDialogVisible = false
+            onLogoutClick()
+        },
     )
 }
 

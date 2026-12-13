@@ -115,6 +115,8 @@ class App : Application(), SingletonImageLoader.Factory {
         applicationScope.launch {
             runCatching { widgetUpdater.updateAll() }
                 .onFailure(Timber::e)
+            runCatching { widgetUpdater.updatePreviews() }
+                .onFailure(Timber::e)
         }
     }
 

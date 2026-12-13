@@ -28,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import com.hilingual.core.common.analytics.Tracker
-import com.hilingual.core.common.app.AppRestarter
 import com.hilingual.core.common.widget.EXTRA_WIDGET_TYPE
 import com.hilingual.core.common.widget.WidgetType
 import com.hilingual.core.designsystem.theme.HilingualTheme
@@ -45,9 +44,6 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var tracker: Tracker
-
-    @Inject
-    lateinit var appRestarter: AppRestarter
 
     private var pendingDeepLinkUri by mutableStateOf<Uri?>(null)
 
@@ -81,7 +77,6 @@ class MainActivity : ComponentActivity() {
                 MainScreen(
                     appState = appState,
                     tracker = tracker,
-                    appRestarter = appRestarter,
                     deepLinkUri = pendingDeepLinkUri,
                     notificationType = pendingNotificationType,
                     widgetType = pendingWidgetType,

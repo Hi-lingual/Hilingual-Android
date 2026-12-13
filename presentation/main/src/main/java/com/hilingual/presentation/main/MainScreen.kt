@@ -59,11 +59,9 @@ import com.hilingual.core.ads.native.HilingualNativeLineAd
 import com.hilingual.core.common.analytics.Page
 import com.hilingual.core.common.analytics.Tracker
 import com.hilingual.core.common.analytics.TriggerType
-import com.hilingual.core.common.app.AppRestarter
 import com.hilingual.core.common.extension.noRippleClickable
 import com.hilingual.core.common.model.HilingualMessage.Toast
 import com.hilingual.core.common.model.MessageDuration
-import com.hilingual.core.common.provider.LocalAppRestarter
 import com.hilingual.core.common.provider.LocalIsOffline
 import com.hilingual.core.common.provider.LocalTracker
 import com.hilingual.core.common.trigger.DialogType
@@ -120,7 +118,6 @@ import timber.log.Timber
 internal fun MainScreen(
     appState: MainAppState,
     tracker: Tracker,
-    appRestarter: AppRestarter,
     deepLinkUri: Uri? = null,
     notificationType: String? = null,
     widgetType: WidgetType? = null,
@@ -210,7 +207,6 @@ internal fun MainScreen(
         LocalMessageController provides onShowMessage,
         LocalReconnectEvents provides reconnectEvents,
         LocalTracker provides tracker,
-        LocalAppRestarter provides appRestarter,
     ) {
         Scaffold(
             bottomBar = {
