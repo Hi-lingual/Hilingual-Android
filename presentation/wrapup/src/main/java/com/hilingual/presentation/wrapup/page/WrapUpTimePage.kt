@@ -16,11 +16,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpCaption12
-import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
+import com.hilingual.core.designsystem.theme.wrapUpDisplayEn50
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryCard
 import com.hilingual.presentation.wrapup.component.WrapUpFlipClockNumber
-import com.hilingual.presentation.wrapup.component.WrapUpHistogram
 import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpTimeType
@@ -48,7 +47,6 @@ internal fun WrapUpTimePage(
             subtitle = data.timeType.description,
         )
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            WrapUpHistogram(counts = data.hourlyCounts, modifier = Modifier.size(290.dp))
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -68,7 +66,7 @@ internal fun WrapUpTimePage(
                     WrapUpFlipClockNumber(number = data.averageTime.hour, delayMillis = 1300)
                     Text(
                         text = ":",
-                        style = HilingualTheme.typography.wrapUpDisplayEn40,
+                        style = HilingualTheme.typography.wrapUpDisplayEn50,
                         modifier = Modifier.graphicsLayer {
                             alpha = if (enabled && elapsed.value >= 2.2f) {
                                 wrapUpKeyframe(

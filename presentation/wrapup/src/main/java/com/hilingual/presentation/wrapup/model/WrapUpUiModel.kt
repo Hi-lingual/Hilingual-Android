@@ -2,8 +2,6 @@ package com.hilingual.presentation.wrapup.model
 
 import androidx.compose.runtime.Immutable
 import com.hilingual.data.wrapup.model.WrapUpModel
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 
 @Immutable
 internal data class WrapUpUiModel(
@@ -15,7 +13,6 @@ internal data class WrapUpUiModel(
     val longestStreak: Int,
     val vocab: Int,
     val topPercent: Int?,
-    val hourlyCounts: ImmutableList<Int>,
     val averageTime: java.time.LocalTime,
     val latestTime: java.time.LocalTime,
     val latestDiary: WrapUpDiaryUiModel?,
@@ -42,7 +39,6 @@ internal fun WrapUpModel.toUiModel() = WrapUpUiModel(
     longestStreak = longestStreak,
     vocab = vocab,
     topPercent = topPercent,
-    hourlyCounts = hourlyCounts.toImmutableList(),
     averageTime = averageTime,
     latestTime = latestTime,
     latestDiary = latestDiary?.toUiModel(),

@@ -124,7 +124,6 @@ private class FakeWrapUpRepository : WrapUpRepository {
             longestStreak = 12,
             vocab = 36,
             topPercent = 20,
-            hourlyCounts = List(24) { 0 },
             averageTime = LocalTime.NOON,
             latestTime = LocalTime.MIDNIGHT,
             latestDiary = null,
