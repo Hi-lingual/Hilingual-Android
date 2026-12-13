@@ -32,7 +32,7 @@ internal fun WrapUpProgressBar(
                     .weight(1f)
                     .height(4.dp)
                     .background(
-                        color = HilingualTheme.colors.white.copy(alpha = if (index == currentPage) 1f else 0.4f),
+                        color = HilingualTheme.colors.white.copy(alpha = if (index == currentPage) 1f else 0.5f),
                         shape = RoundedCornerShape(2.dp),
                     ),
             )
