@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import com.hilingual.presentation.wrapup.component.WrapUpButton
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryDetail
 import com.hilingual.presentation.wrapup.component.WrapUpDownloadButton
 import com.hilingual.presentation.wrapup.component.WrapUpHeader
+import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpTimeType
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
@@ -88,16 +90,8 @@ internal fun WrapUpScreen(
     modifier: Modifier = Modifier,
     exportContent: @Composable () -> Unit = {},
 ) {
-    val pages = WrapUpPage.storyPages(data.numbers.entries)
     val selectedDiary = listOfNotNull(data.firstDiary, data.longestDiary, data.writingTime?.latestDiary)
         .firstOrNull { it.id == state.selectedDiaryId }
-    val isStoryInteractive =
-        state.page != WrapUpPage.COVER &&
-            !state.isWritingCapsule &&
-            !state.isSealingAnimationPlaying &&
-            selectedDiary == null
-    val onPrevious = { state.movePrevious(data.numbers.entries) }
-    val onNext = { state.moveNext(data.numbers.entries, onClose) }
     val onBack: () -> Unit = {
         when {
             capsule.isSaving -> Unit
@@ -125,166 +119,238 @@ internal fun WrapUpScreen(
     ) {
         Box(modifier = modifier.fillMaxSize()) {
             exportContent()
-            Box(modifier = Modifier.fillMaxSize().background(wrapUpBackground(data, state.page)))
-            if (state.page == WrapUpPage.COVER) {
-                WrapUpCoverBackdrop(modifier = Modifier.fillMaxSize())
-            }
-            if (state.page == WrapUpPage.ENDING) {
-                WrapUpEndingBackdrop(data.year, data.timeCapsule.isSealed, modifier = Modifier.fillMaxSize())
-            }
-            WrapUpStars(modifier = Modifier.fillMaxSize())
-            WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
-            Column(
-                modifier = Modifier.fillMaxSize().statusBarColor(HilingualTheme.colors.wrapUpNightBase)
-                    .windowInsetsPadding(WindowInsets.systemBars)
-                    .then(if (state.isWritingCapsule) Modifier.imePadding() else Modifier)
-                    .then(
-                        if (isStoryInteractive) {
-                            Modifier.pointerInput(state.page) {
-                                detectTapGestures { position ->
-                                    if (position.x < size.width / 2f) onPrevious() else onNext()
-                                }
-                            }.pointerInput(state.page) {
-                                var distance = 0f
-                                detectHorizontalDragGestures(
-                                    onDragStart = { distance = 0f },
-                                    onHorizontalDrag = { change, amount ->
-                                        change.consume()
-                                        distance += amount
-                                    },
-                                    onDragEnd = {
-                                        if (abs(distance) > 48.dp.toPx()) {
-                                            if (distance < 0) onNext() else onPrevious()
-                                        }
-                                    },
-                                )
-                            }
-                        } else {
-                            Modifier
-                        },
-                    ),
-            ) {
-                WrapUpHeader(
-                    onClose = onBack,
-                    currentPage = pages.indexOf(state.page).takeIf { it >= 0 },
-                    pageCount = pages.size,
-                )
-                Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    if (state.page == WrapUpPage.DIARY) {
-                        WrapUpDiaryPage(
-                            data = data,
-                            onDiaryClick = { state.selectedDiaryId = it.id },
-                            selectedDiaryId = state.selectedDiaryId,
-                            onCloseDiary = { state.selectedDiaryId = null },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        if (state.isWritingCapsule) {
-                            WrapUpTimeCapsuleWritePage(
-                                year = data.year,
-                                nickname = data.nickname,
-                                text = capsule.text,
-                                count = capsule.text.length,
-                                onTextChanged = onTextChanged,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
-                        }
-                        AnimatedContent(
-                            targetState = selectedDiary,
-                            transitionSpec = {
-                                val duration = if (motionEnabled) 400 else 0
-                                (
-                                    fadeIn(tween(duration, if (motionEnabled) 150 else 0)) +
-                                        scaleIn(tween(duration), initialScale = 0.94f)
-                                    ) togetherWith
-                                    (fadeOut(tween(duration / 2)) + scaleOut(tween(duration), targetScale = 0.96f))
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                            label = "wrapup_diary_expansion",
-                        ) { detail ->
-                            if (detail != null) {
-                                Box(
-                                    modifier = Modifier.fillMaxSize()
-                                        .noRippleClickable { state.selectedDiaryId = null }
-                                        .padding(top = 8.dp),
-                                ) {
-                                    WrapUpDiaryDetail(
-                                        diary = detail,
-                                        onClose = { state.selectedDiaryId = null },
-                                        title = when {
-                                            state.page == WrapUpPage.TIME -> "Up Late Writing..."
-                                            detail.id == data.firstDiary?.id -> "Your First Diary was..."
-                                            else -> "Your Longest Diary was..."
-                                        },
-                                        titleColor = if (detail.id == data.longestDiary?.id &&
-                                            detail.id != data.firstDiary?.id
-                                        ) {
-                                            HilingualTheme.colors.hilingualOrange
-                                        } else {
-                                            HilingualTheme.colors.hilingualBlue
-                                        },
-                                        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(526.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                if (selectedDiary != null && state.page == WrapUpPage.DIARY) {
-                    androidx.compose.foundation.layout.Spacer(Modifier.height(86.dp))
-                }
-                if (selectedDiary == null) {
-                    WrapUpFooter(
-                        data = data,
-                        capsule = capsule,
-                        state = state,
-                        onSaveImage = onSaveImage,
-                        onShareImage = onShareImage,
-                        onWriteDiary = onWriteDiary,
-                        onOpenSurvey = onOpenSurvey,
-                        onClose = onClose,
-                    )
-                }
-            }
-        }
-        if (state.isExitDialogVisible) {
-            TwoButtonDialog(
-                title = "지금 나가면 작성한 내용이 삭제돼요.",
-                description = "정말 나가시겠어요?",
-                cancelText = "아니요",
-                confirmText = "나가기",
-                onNegative = { state.isExitDialogVisible = false },
-                onPositive = {
-                    if (!capsule.isSaving) {
-                        state.isExitDialogVisible = false
-                        state.isWritingCapsule = false
-                        onDiscardCapsule()
-                    }
-                },
-                onDismiss = { state.isExitDialogVisible = false },
+            WrapUpBackdrop(data = data, page = state.page)
+            WrapUpStoryLayout(
+                data = data,
+                capsule = capsule,
+                state = state,
+                selectedDiary = selectedDiary,
+                onBack = onBack,
+                onClose = onClose,
+                onTextChanged = onTextChanged,
+                onSaveImage = onSaveImage,
+                onShareImage = onShareImage,
+                onWriteDiary = onWriteDiary,
+                onOpenSurvey = onOpenSurvey,
             )
         }
-        if (state.isSealDialogVisible) {
-            TwoButtonDialog(
-                title = "타임캡슐을 보관할까요?",
-                description = "저장 후에는 수정하거나 삭제할 수 없어요.\n" +
-                    "${data.year + 1}년 연말결산에서 다시 만나요!",
-                cancelText = "아니요",
-                confirmText = "보관하기",
-                onNegative = { state.isSealDialogVisible = false },
-                onPositive = {
-                    state.isSealDialogVisible = false
-                    onSealCapsule()
-                },
-                onDismiss = { state.isSealDialogVisible = false },
+        WrapUpExitDialog(state = state, isSaving = capsule.isSaving, onDiscardCapsule = onDiscardCapsule)
+        WrapUpSealDialog(state = state, year = data.year, onSealCapsule = onSealCapsule)
+    }
+}
+
+@Composable
+private fun WrapUpBackdrop(data: WrapUpUiModel, page: WrapUpPage) {
+    Box(modifier = Modifier.fillMaxSize().background(wrapUpBackground(data, page)))
+    if (page == WrapUpPage.COVER) {
+        WrapUpCoverBackdrop(modifier = Modifier.fillMaxSize())
+    }
+    if (page == WrapUpPage.ENDING) {
+        WrapUpEndingBackdrop(data.year, data.timeCapsule.isSealed, modifier = Modifier.fillMaxSize())
+    }
+    WrapUpStars(modifier = Modifier.fillMaxSize())
+    WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
+}
+
+@Composable
+private fun WrapUpStoryLayout(
+    data: WrapUpUiModel,
+    capsule: TimeCapsuleUiState,
+    state: WrapUpState,
+    selectedDiary: WrapUpDiaryUiModel?,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+    onTextChanged: (String) -> Unit,
+    onSaveImage: () -> Unit,
+    onShareImage: () -> Unit,
+    onWriteDiary: () -> Unit,
+    onOpenSurvey: () -> Unit,
+) {
+    val pages = WrapUpPage.storyPages(data.numbers.entries)
+    val isStoryInteractive = state.page != WrapUpPage.COVER &&
+        !state.isWritingCapsule &&
+        !state.isSealingAnimationPlaying &&
+        selectedDiary == null
+    Column(
+        modifier = Modifier.fillMaxSize().statusBarColor(HilingualTheme.colors.wrapUpNightBase)
+            .windowInsetsPadding(WindowInsets.systemBars)
+            .then(if (state.isWritingCapsule) Modifier.imePadding() else Modifier)
+            .wrapUpStoryGestures(
+                page = state.page,
+                enabled = isStoryInteractive,
+                onPrevious = { state.movePrevious(data.numbers.entries) },
+                onNext = { state.moveNext(data.numbers.entries, onClose) },
+            ),
+    ) {
+        WrapUpHeader(
+            onClose = onBack,
+            currentPage = pages.indexOf(state.page).takeIf { it >= 0 },
+            pageCount = pages.size,
+        )
+        Box(
+            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            WrapUpStoryBody(data = data, capsule = capsule, state = state, onTextChanged = onTextChanged)
+            if (state.page != WrapUpPage.DIARY) {
+                WrapUpDiaryOverlay(data = data, state = state, selectedDiary = selectedDiary)
+            }
+        }
+        if (selectedDiary != null && state.page == WrapUpPage.DIARY) {
+            Spacer(Modifier.height(86.dp))
+        }
+        if (selectedDiary == null) {
+            WrapUpFooter(
+                data = data,
+                capsule = capsule,
+                state = state,
+                onSaveImage = onSaveImage,
+                onShareImage = onShareImage,
+                onWriteDiary = onWriteDiary,
+                onOpenSurvey = onOpenSurvey,
+                onClose = onClose,
             )
         }
     }
+}
+
+private fun Modifier.wrapUpStoryGestures(
+    page: WrapUpPage,
+    enabled: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+): Modifier {
+    if (!enabled) return this
+    return pointerInput(page) {
+        detectTapGestures { position ->
+            if (position.x < size.width / 2f) onPrevious() else onNext()
+        }
+    }.pointerInput(page) {
+        var distance = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { distance = 0f },
+            onHorizontalDrag = { change, amount ->
+                change.consume()
+                distance += amount
+            },
+            onDragEnd = {
+                if (abs(distance) <= 48.dp.toPx()) return@detectHorizontalDragGestures
+                if (distance < 0) onNext() else onPrevious()
+            },
+        )
+    }
+}
+
+@Composable
+private fun WrapUpStoryBody(
+    data: WrapUpUiModel,
+    capsule: TimeCapsuleUiState,
+    state: WrapUpState,
+    onTextChanged: (String) -> Unit,
+) {
+    when {
+        state.page == WrapUpPage.DIARY -> WrapUpDiaryPage(
+            data = data,
+            onDiaryClick = { state.selectedDiaryId = it.id },
+            selectedDiaryId = state.selectedDiaryId,
+            onCloseDiary = { state.selectedDiaryId = null },
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        state.isWritingCapsule -> WrapUpTimeCapsuleWritePage(
+            year = data.year,
+            nickname = data.nickname,
+            text = capsule.text,
+            count = capsule.text.length,
+            onTextChanged = onTextChanged,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        else -> WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+private fun WrapUpDiaryOverlay(data: WrapUpUiModel, state: WrapUpState, selectedDiary: WrapUpDiaryUiModel?) {
+    val motionEnabled = LocalWrapUpMotionEnabled.current
+    AnimatedContent(
+        targetState = selectedDiary,
+        transitionSpec = {
+            val duration = if (motionEnabled) 400 else 0
+            (
+                fadeIn(tween(duration, if (motionEnabled) 150 else 0)) +
+                    scaleIn(tween(duration), initialScale = 0.94f)
+                ) togetherWith
+                (fadeOut(tween(duration / 2)) + scaleOut(tween(duration), targetScale = 0.96f))
+        },
+        modifier = Modifier.fillMaxSize(),
+        label = "wrapup_diary_expansion",
+    ) { detail ->
+        if (detail == null) return@AnimatedContent
+        WrapUpExpandedDiary(data = data, state = state, diary = detail)
+    }
+}
+
+@Composable
+private fun WrapUpExpandedDiary(data: WrapUpUiModel, state: WrapUpState, diary: WrapUpDiaryUiModel) {
+    val title = when {
+        state.page == WrapUpPage.TIME -> "Up Late Writing..."
+        diary.id == data.firstDiary?.id -> "Your First Diary was..."
+        else -> "Your Longest Diary was..."
+    }
+    val titleColor = if (diary.id == data.longestDiary?.id && diary.id != data.firstDiary?.id) {
+        HilingualTheme.colors.hilingualOrange
+    } else {
+        HilingualTheme.colors.hilingualBlue
+    }
+    Box(
+        modifier = Modifier.fillMaxSize().noRippleClickable { state.selectedDiaryId = null }.padding(top = 8.dp),
+    ) {
+        WrapUpDiaryDetail(
+            diary = diary,
+            onClose = { state.selectedDiaryId = null },
+            title = title,
+            titleColor = titleColor,
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(526.dp),
+        )
+    }
+}
+
+@Composable
+private fun WrapUpExitDialog(state: WrapUpState, isSaving: Boolean, onDiscardCapsule: () -> Unit) {
+    if (!state.isExitDialogVisible) return
+    TwoButtonDialog(
+        title = "지금 나가면 작성한 내용이 삭제돼요.",
+        description = "정말 나가시겠어요?",
+        cancelText = "아니요",
+        confirmText = "나가기",
+        onNegative = { state.isExitDialogVisible = false },
+        onPositive = {
+            if (!isSaving) {
+                state.isExitDialogVisible = false
+                state.isWritingCapsule = false
+                onDiscardCapsule()
+            }
+        },
+        onDismiss = { state.isExitDialogVisible = false },
+    )
+}
+
+@Composable
+private fun WrapUpSealDialog(state: WrapUpState, year: Int, onSealCapsule: () -> Unit) {
+    if (!state.isSealDialogVisible) return
+    TwoButtonDialog(
+        title = "타임캡슐을 보관할까요?",
+        description = "저장 후에는 수정하거나 삭제할 수 없어요.\n" +
+            "${year + 1}년 연말결산에서 다시 만나요!",
+        cancelText = "아니요",
+        confirmText = "보관하기",
+        onNegative = { state.isSealDialogVisible = false },
+        onPositive = {
+            state.isSealDialogVisible = false
+            onSealCapsule()
+        },
+        onDismiss = { state.isSealDialogVisible = false },
+    )
 }
 
 @Composable
