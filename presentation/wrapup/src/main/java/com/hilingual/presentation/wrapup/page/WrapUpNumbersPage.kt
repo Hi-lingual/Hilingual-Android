@@ -38,7 +38,7 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         WrapUpPageTitle(
             label = "Your",
-            title = if (data.numbers.entries < 10) "Small Steps Counts" else "${data.year} in Numbers",
+            title = if (data.numbers.entries < 10) "Small Steps Count" else "${data.year} in Numbers",
             subtitle = if (data.numbers.entries < 10) {
                 "${data.nickname}의 시작을 축하합니다!"
             } else {
