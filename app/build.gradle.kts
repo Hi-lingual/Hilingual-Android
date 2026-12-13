@@ -87,6 +87,9 @@ dependencies {
     implementation(projects.core.work)
     implementation(projects.core.notification)
 
+    // devtools
+    debugImplementation(projects.devtools)
+
     // presentation
     implementation(projects.presentation.main)
     implementation(projects.presentation.widget)

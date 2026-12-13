@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <activity
+            android:name=".DevToolsActivity"
+            android:exported="false"
+            android:label="하이링구얼 개발자 모드"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.devtools"
+            android:windowSoftInputMode="adjustResize" />
+
+        <provider
+            android:name=".DevToolsInitProvider"
+            android:authorities="${applicationId}.devtools"
+            android:exported="false" />
+    </application>
+
+</manifest>

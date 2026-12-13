@@ -24,6 +24,9 @@ rootProject.name = "Hi-lingual"
 // app
 include(":app")
 
+// devtools (debug only)
+include(":devtools")
+
 // core
 include(":core:common")
 include(":core:ads")
