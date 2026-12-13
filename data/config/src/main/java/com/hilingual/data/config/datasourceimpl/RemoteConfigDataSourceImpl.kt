@@ -25,6 +25,8 @@ import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.data.config.constant.KEY_LATEST_VERSION
 import com.hilingual.data.config.constant.KEY_MIN_FORCE_VERSION
 import com.hilingual.data.config.constant.KEY_WRAPUP_ENABLED
+import com.hilingual.data.config.constant.KEY_WRAPUP_END_AT
+import com.hilingual.data.config.constant.KEY_WRAPUP_START_AT
 import com.hilingual.data.config.datasource.ConfigRemoteDataSource
 import com.hilingual.data.config.model.AppVersion
 import com.hilingual.data.config.model.AppVersionInfo
@@ -64,7 +66,7 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
         val registration = remoteConfig.addOnConfigUpdateListener(object : ConfigUpdateListener {
             override fun onUpdate(configUpdate: ConfigUpdate) {
                 if (configUpdate.updatedKeys.none {
-                        it == KEY_WRAPUP_ENABLED
+                        it in WRAP_UP_CONFIG_KEYS
                     }
                 ) {
                     return
@@ -92,7 +94,11 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
 
     private fun readWrapUpConfig() = WrapUpConfigModel(
         isEnabled = remoteConfig.getBoolean(KEY_WRAPUP_ENABLED),
+        startAt = remoteConfig.getString(KEY_WRAPUP_START_AT),
+        endAt = remoteConfig.getString(KEY_WRAPUP_END_AT),
     )
 
     private suspend fun refresh() = fetchMutex.withLock { remoteConfig.fetchAndActivate().await() }
 }
+
+private val WRAP_UP_CONFIG_KEYS = setOf(KEY_WRAPUP_ENABLED, KEY_WRAPUP_START_AT, KEY_WRAPUP_END_AT)

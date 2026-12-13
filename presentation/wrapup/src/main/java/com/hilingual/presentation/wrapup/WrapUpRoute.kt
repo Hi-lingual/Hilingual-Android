@@ -51,8 +51,9 @@ internal fun WrapUpRoute(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val surveyUri = WRAP_UP_SURVEY_URL.toUri()
-    LaunchedEffect(config?.isEnabled) {
-        if (config?.isEnabled == false) close()
+    val isWrapUpVisible = config?.isVisibleAt()
+    LaunchedEffect(isWrapUpVisible) {
+        if (isWrapUpVisible == false) close()
     }
     val capsule by viewModel.capsuleState.collectAsStateWithLifecycle()
     val state = rememberWrapUpState()
@@ -77,8 +78,8 @@ internal fun WrapUpRoute(
                 "page" to state.page.eventPage,
                 "flow" to if (result.data.numbers.entries == 0L) "empty" else "default",
             )
-            LaunchedEffect(state.page, config?.isEnabled) {
-                if (config?.isEnabled == true) {
+            LaunchedEffect(state.page, isWrapUpVisible) {
+                if (isWrapUpVisible == true) {
                     tracker.logPageAction(TriggerType.VIEW, Page.WRAPUP, "page", properties)
                 }
             }

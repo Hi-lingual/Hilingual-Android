@@ -280,7 +280,7 @@ internal fun HomeRoute(
             HomeScreen(
                 paddingValues = paddingValues,
                 uiState = state.data,
-                isWrapUpVisible = wrapUpConfig.isEnabled,
+                isWrapUpVisible = wrapUpConfig.isVisibleAt(),
                 onWrapUpClick = {
                     tracker.logPageAction(trigger = TriggerType.CLICK, page = HOME, action = "yearend")
                     navigateToWrapUp()
