@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,8 +58,6 @@ import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 @Composable
 internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
     val subtitle = rememberWrapUpProgress(400, 3200, WrapUpEasings.EaseOut)
-    val bubble = rememberWrapUpProgress(500, 4400, LinearEasing)
-    val bob = rememberWrapUpOscillation(800, 5000)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         WrapUpSingleLineText(
             text = "2026 HILINGUAL REPORT",
@@ -81,44 +78,69 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
                 CoverWord("UP", 3850)
             }
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.graphicsLayer {
-                alpha = wrapUpKeyframe(bubble.value, 0f to 0f, 0.6f to 1f, 1f to 1f, easing = { WrapUpEasings.EaseOut })
-                scaleX = wrapUpKeyframe(
-                    bubble.value,
-                    0f to 0.3f,
-                    0.6f to 1.16f,
-                    1f to 1f,
-                    easing = { WrapUpEasings.EaseOut },
-                )
-                scaleY = scaleX
-                translationY = wrapUpKeyframe(
-                    bubble.value,
-                    0f to 12f,
-                    0.6f to 0f,
-                    1f to 0f,
-                    easing = { WrapUpEasings.EaseOut },
-                ).dp.toPx() - 5.dp.toPx() * bob.value
-            }
-                .padding(top = 25.dp, bottom = 12.dp)
-                .wrapUpSpeechTail(HilingualTheme.colors.white)
-                .background(HilingualTheme.colors.white, RoundedCornerShape(24.dp))
-                .height(38.dp).padding(horizontal = 16.dp),
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 25.dp),
         ) {
-            Image(
-                painter = painterResource(R.drawable.ic_wrapup_asterisk),
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
+            val houseHeight = 342.dp
+            val hintHeight = 38.dp
+            val hintToHouse = 24.dp
+            val sceneScale = minOf(
+                (maxWidth + 32.dp) / 360.dp,
+                ((maxHeight - hintHeight - hintToHouse) / houseHeight).coerceAtLeast(0f),
             )
-            Text(
-                text = "창문을 열어보세요!",
-                style = HilingualTheme.typography.wrapUpBody15,
-                color = HilingualTheme.colors.wrapUpNightBase,
+            WrapUpCoverScene(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .wrapContentSize(Alignment.BottomCenter, unbounded = true)
+                    .requiredSize(maxWidth + 32.dp, houseHeight * sceneScale),
+                sceneScale = sceneScale,
+            )
+            WrapUpCoverHint(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .padding(bottom = houseHeight * sceneScale + hintToHouse),
             )
         }
-        Spacer(modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun WrapUpCoverHint(modifier: Modifier = Modifier) {
+    val bubble = rememberWrapUpProgress(500, 4400, LinearEasing)
+    val bob = rememberWrapUpOscillation(800, 5000)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.graphicsLayer {
+            alpha = wrapUpKeyframe(bubble.value, 0f to 0f, 0.6f to 1f, 1f to 1f, easing = { WrapUpEasings.EaseOut })
+            scaleX = wrapUpKeyframe(
+                bubble.value,
+                0f to 0.3f,
+                0.6f to 1.16f,
+                1f to 1f,
+                easing = { WrapUpEasings.EaseOut },
+            )
+            scaleY = scaleX
+            translationY = wrapUpKeyframe(
+                bubble.value,
+                0f to 12f,
+                0.6f to 0f,
+                1f to 0f,
+                easing = { WrapUpEasings.EaseOut },
+            ).dp.toPx() - 5.dp.toPx() * bob.value
+        }
+            .wrapUpSpeechTail(HilingualTheme.colors.white)
+            .background(HilingualTheme.colors.white, RoundedCornerShape(24.dp))
+            .height(38.dp).padding(horizontal = 16.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_wrapup_asterisk),
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = "창문을 열어보세요!",
+            style = HilingualTheme.typography.wrapUpBody15,
+            color = HilingualTheme.colors.wrapUpNightBase,
+        )
     }
 }
 
@@ -130,6 +152,7 @@ internal fun WrapUpCoverScene(
     mailboxGlow: () -> Float = { 0f },
     showMailbox: Boolean = true,
     introOffset: (() -> Float)? = null,
+    sceneScale: Float? = null,
 ) {
     val world = rememberCoverIntroOffset(playIntro)
     val openedWindows = remember { mutableStateMapOf<Int, Boolean>() }
@@ -139,12 +162,13 @@ internal fun WrapUpCoverScene(
                 (introOffset?.invoke() ?: world.value) * density
         },
     ) {
-        val scale = maxWidth.value / 360f
+        val viewportScale = maxWidth.value / 360f
+        val scale = sceneScale ?: viewportScale
         Image(
             painter = painterResource(R.drawable.img_wrapup_scenery),
             contentDescription = null,
             modifier = Modifier.align(Alignment.BottomCenter).wrapContentSize(Alignment.BottomCenter, unbounded = true)
-                .requiredSize((499 * scale).dp, (392 * scale).dp),
+                .requiredSize((499 * viewportScale).dp, (392 * viewportScale).dp),
         )
         Box(
             modifier = Modifier.align(Alignment.BottomCenter).width((292 * scale).dp).height((342 * scale).dp)
@@ -240,8 +264,9 @@ internal fun WrapUpCoverScene(
         Image(
             painter = painterResource(R.drawable.img_wrapup_ground),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomCenter).offset(y = (230 * scale).dp)
-                .size((360 * scale).dp, (251 * scale).dp),
+            modifier = Modifier.align(Alignment.BottomCenter).offset(y = (230 * viewportScale).dp)
+                .wrapContentSize(Alignment.BottomCenter, unbounded = true)
+                .requiredSize(maxWidth, (251 * viewportScale).dp),
         )
         Image(
             painter = painterResource(R.drawable.img_wrapup_tree_big),
@@ -386,11 +411,6 @@ internal fun WrapUpCoverBackdrop(modifier: Modifier = Modifier) {
                     modifier = Modifier.align(Alignment.TopEnd).offset(x = (-46).dp, y = 120.dp).size(44.dp),
                 )
             }
-            WrapUpCoverScene(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp),
-                playIntro = false,
-                introOffset = { world.value },
-            )
         }
     }
 }

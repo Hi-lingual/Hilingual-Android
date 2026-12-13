@@ -133,6 +133,9 @@ internal fun WrapUpScreen(
                 onWriteDiary = onWriteDiary,
                 onOpenSurvey = onOpenSurvey,
             )
+            if (state.page == WrapUpPage.COVER) {
+                WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
+            }
         }
         WrapUpExitDialog(state = state, isSaving = capsule.isSaving, onDiscardCapsule = onDiscardCapsule)
         WrapUpSealDialog(state = state, year = data.year, onSealCapsule = onSealCapsule)
@@ -148,7 +151,9 @@ private fun WrapUpBackdrop(data: WrapUpUiModel, page: WrapUpPage) {
     if (page == WrapUpPage.ENDING) {
         WrapUpEndingBackdrop(data.year, data.timeCapsule.isSealed, modifier = Modifier.fillMaxSize())
     }
-    WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
+    if (page != WrapUpPage.COVER) {
+        WrapUpSnowLayer(modifier = Modifier.fillMaxSize())
+    }
 }
 
 @Composable
@@ -187,7 +192,8 @@ private fun WrapUpStoryLayout(
             pageCount = pages.size,
         )
         Box(
-            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp)
+                .padding(top = 8.dp, bottom = if (state.page == WrapUpPage.COVER) 0.dp else 8.dp),
         ) {
             WrapUpStoryBody(data = data, capsule = capsule, state = state, onTextChanged = onTextChanged)
             if (state.page != WrapUpPage.DIARY) {
