@@ -18,6 +18,7 @@ import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
 import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpLabel13
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 
@@ -27,8 +28,12 @@ internal fun WrapUpPageTitle(
     modifier: Modifier = Modifier,
     label: String? = null,
     subtitle: String? = null,
+    numbersMotion: Boolean = false,
 ) {
-    val labelProgress = rememberWrapUpProgress(550, easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f))
+    val labelProgress = rememberWrapUpProgress(
+        550,
+        easing = if (numbersMotion) LinearEasing else CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f),
+    )
     val subtitleProgress = rememberWrapUpProgress(340, 780, LinearEasing)
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -40,8 +45,24 @@ internal fun WrapUpPageTitle(
                 text = it,
                 style = HilingualTheme.typography.wrapUpLabel13,
                 modifier = Modifier.graphicsLayer {
-                    alpha = labelProgress.value
-                    scaleX = 0.7f + labelProgress.value * 0.3f
+                    alpha = if (numbersMotion) {
+                        wrapUpKeyframe(
+                            labelProgress.value,
+                            0f to 0f,
+                            0.8f to 1f,
+                            1f to 1f,
+                            easing = { WrapUpEasings.Ease },
+                        )
+                    } else {
+                        labelProgress.value
+                    }
+                    val scaleProgress = if (numbersMotion) {
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                        WrapUpEasings.Ease.transform(labelProgress.value)
+                    } else {
+                        labelProgress.value
+                    }
+                    scaleX = 0.7f + scaleProgress * 0.3f
                     scaleY = scaleX
                 },
             )

@@ -28,6 +28,7 @@ import com.hilingual.core.designsystem.theme.wrapUpNightCard
 import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
 import com.hilingual.presentation.wrapup.component.WrapUpRollingNumber
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 import java.util.Locale
@@ -38,6 +39,7 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         WrapUpPageTitle(
             label = "Your",
+            numbersMotion = true,
             title = if (data.numbers.entries < 10) "Small Steps Count" else "${data.year} in Numbers",
             subtitle = if (data.numbers.entries < 10) {
                 "${data.nickname}의 시작을 축하합니다!"
@@ -74,7 +76,7 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
         else -> 1510
     }
     val progress = rememberWrapUpProgress(550, delay)
-    val lastDigitIndex = value.indexOfLast { it.isDigit() }.coerceAtLeast(0)
+    val lastDigitIndex = (value.count { it.isDigit() } - 1).coerceAtLeast(0)
     val bump = rememberWrapUpProgress(350, delay + 200 + 950 + lastDigitIndex * 170 - 50, LinearEasing)
     Column(
         modifier = modifier.graphicsLayer {
@@ -96,7 +98,13 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
                 delayMillis = delay + 200,
                 modifier = Modifier.graphicsLayer {
                     transformOrigin = TransformOrigin(1f, 0.6f)
-                    scaleX = wrapUpKeyframe(bump.value, 0f to 1f, 0.4f to 1.12f, 1f to 1f)
+                    scaleX = wrapUpKeyframe(
+                        bump.value,
+                        0f to 1f,
+                        0.4f to 1.12f,
+                        1f to 1f,
+                        easing = { WrapUpEasings.EaseOut },
+                    )
                     scaleY = scaleX
                 },
             )

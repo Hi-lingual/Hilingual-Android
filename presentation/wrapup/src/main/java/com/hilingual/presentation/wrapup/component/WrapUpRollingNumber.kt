@@ -21,6 +21,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpDisplayEn50
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
+import com.hilingual.presentation.wrapup.motion.wrapUpDigitSteps
 import kotlin.math.floor
 import kotlin.math.min
 
@@ -46,8 +47,9 @@ internal fun WrapUpRollingNumber(value: String, color: Color, modifier: Modifier
         Row(verticalAlignment = Alignment.CenterVertically) {
             value.forEachIndexed { index, character ->
                 val width = if (character.isDigit()) digitWidth else glyphs.getValue(character).size.width.toFloat()
+                val digitIndex = value.take(index).count { it.isDigit() }
                 val progress = if (character.isDigit()) {
-                    rememberWrapUpProgress(950 + index * 170, delayMillis, CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f))
+                    rememberWrapUpProgress(950 + digitIndex * 170, delayMillis, CubicBezierEasing(0.2f, 0.7f, 0.2f, 1f))
                 } else {
                     null
                 }
@@ -61,7 +63,7 @@ internal fun WrapUpRollingNumber(value: String, color: Color, modifier: Modifier
                     val fit = min(size.width / width, size.height / lineHeight)
                     scale(fit, pivot = Offset.Zero) {
                         if (character.isDigit()) {
-                            val position = (20 + character.digitToInt()) * requireNotNull(progress).value
+                            val position = wrapUpDigitSteps(value, index) * requireNotNull(progress).value
                             val current = floor(position).toInt()
                             val fraction = position - current
                             repeat(2) { row ->
