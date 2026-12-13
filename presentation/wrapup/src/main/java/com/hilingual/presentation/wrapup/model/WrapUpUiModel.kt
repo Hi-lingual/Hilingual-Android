@@ -19,9 +19,17 @@ internal data class WrapUpUiModel(
     val timeCapsule: WrapUpTimeCapsuleUiModel,
 ) {
     companion object {
-        val Fake: WrapUpUiModel = WrapUpModel.Fake.toUiModel()
-        val FakeEmpty: WrapUpUiModel = WrapUpModel.FakeEmpty.toUiModel()
-        val FakeSealed: WrapUpUiModel = WrapUpModel.FakeSealed.toUiModel()
+        val Fake: WrapUpUiModel = createWrapUpSampleData()
+        val FakeEmpty: WrapUpUiModel = Fake.copy(
+            diaryType = WrapUpLevel.FRESH_START,
+            numbers = WrapUpNumbersUiModel(entries = 0, letters = 0, longestStreak = 0, vocab = 0),
+            writingTime = null,
+            firstDiary = null,
+            longestDiary = null,
+        )
+        val FakeSealed: WrapUpUiModel = Fake.copy(
+            timeCapsule = WrapUpTimeCapsuleUiModel(isSealed = true, sealedAt = LocalDateTime.of(2026, 12, 20, 21, 30)),
+        )
     }
 }
 

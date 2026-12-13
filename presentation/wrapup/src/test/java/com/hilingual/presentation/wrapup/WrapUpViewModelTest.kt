@@ -5,7 +5,10 @@ import com.hilingual.core.common.util.UiState
 import com.hilingual.data.config.model.AppVersionInfo
 import com.hilingual.data.config.model.WrapUpConfigModel
 import com.hilingual.data.config.repository.ConfigRepository
+import com.hilingual.data.wrapup.model.WrapUpDiaryType
 import com.hilingual.data.wrapup.model.WrapUpModel
+import com.hilingual.data.wrapup.model.WrapUpNumbersModel
+import com.hilingual.data.wrapup.model.WrapUpTimeCapsuleModel
 import com.hilingual.data.wrapup.repository.WrapUpRepository
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -113,8 +116,18 @@ private class FakeWrapUpRepository : WrapUpRepository {
     var sealCalls = 0
     var sealResult = CompletableDeferred<Result<Unit>>()
 
-    override suspend fun getWrapUp(year: Int): Result<WrapUpModel> =
-        Result.success(WrapUpModel.Fake.copy(year = year))
+    override suspend fun getWrapUp(year: Int): Result<WrapUpModel> = Result.success(
+        WrapUpModel(
+            year = year,
+            nickname = "테스트",
+            diaryType = WrapUpDiaryType.ON_A_ROLL,
+            numbers = WrapUpNumbersModel(entries = 36, letters = 3600, longestStreak = 12, vocab = 36),
+            writingTime = null,
+            firstDiary = null,
+            longestDiary = null,
+            timeCapsule = WrapUpTimeCapsuleModel(isSealed = false, sealedAt = null),
+        ),
+    )
 
     override suspend fun sealTimeCapsule(year: Int, content: String): Result<Unit> {
         sealCalls++
