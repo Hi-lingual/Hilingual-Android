@@ -171,15 +171,6 @@ internal fun WrapUpScreen(
                 )
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(1f)
-                        .then(
-                            if (selectedDiary !=
-                                null
-                            ) {
-                                Modifier.noRippleClickable { state.selectedDiaryId = null }
-                            } else {
-                                Modifier
-                            },
-                        )
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
                     if (state.page == WrapUpPage.DIARY) {
@@ -191,8 +182,20 @@ internal fun WrapUpScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                     } else {
+                        if (state.isWritingCapsule) {
+                            WrapUpTimeCapsuleWritePage(
+                                year = data.year,
+                                nickname = data.nickname,
+                                text = capsule.text,
+                                count = capsule.text.length,
+                                onTextChanged = onTextChanged,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
+                        }
                         AnimatedContent(
-                            targetState = state.selectedDiaryId,
+                            targetState = selectedDiary,
                             transitionSpec = {
                                 val duration = if (motionEnabled) 400 else 0
                                 (
@@ -203,37 +206,31 @@ internal fun WrapUpScreen(
                             },
                             modifier = Modifier.fillMaxSize(),
                             label = "wrapup_diary_expansion",
-                        ) { diaryId ->
-                            val detail = listOfNotNull(data.firstDiary, data.longestDiary, data.writingTime?.latestDiary)
-                                .firstOrNull { it.id == diaryId }
-                            when {
-                                detail != null -> WrapUpDiaryDetail(
-                                    diary = detail,
-                                    onClose = { state.selectedDiaryId = null },
-                                    title = when {
-                                        state.page == WrapUpPage.TIME -> "Up Late Writing..."
-                                        detail.id == data.firstDiary?.id -> "Your First Diary was..."
-                                        else -> "Your Longest Diary was..."
-                                    },
-                                    titleColor = if (detail.id == data.longestDiary?.id &&
-                                        detail.id != data.firstDiary?.id
-                                    ) {
-                                        HilingualTheme.colors.hilingualOrange
-                                    } else {
-                                        HilingualTheme.colors.hilingualBlue
-                                    },
-                                )
-
-                                state.isWritingCapsule -> WrapUpTimeCapsuleWritePage(
-                                    year = data.year,
-                                    nickname = data.nickname,
-                                    text = capsule.text,
-                                    count = capsule.text.length,
-                                    onTextChanged = onTextChanged,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-
-                                else -> WrapUpPageContent(data = data, state = state, modifier = Modifier.fillMaxSize())
+                        ) { detail ->
+                            if (detail != null) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize()
+                                        .noRippleClickable { state.selectedDiaryId = null }
+                                        .padding(top = 8.dp),
+                                ) {
+                                    WrapUpDiaryDetail(
+                                        diary = detail,
+                                        onClose = { state.selectedDiaryId = null },
+                                        title = when {
+                                            state.page == WrapUpPage.TIME -> "Up Late Writing..."
+                                            detail.id == data.firstDiary?.id -> "Your First Diary was..."
+                                            else -> "Your Longest Diary was..."
+                                        },
+                                        titleColor = if (detail.id == data.longestDiary?.id &&
+                                            detail.id != data.firstDiary?.id
+                                        ) {
+                                            HilingualTheme.colors.hilingualOrange
+                                        } else {
+                                            HilingualTheme.colors.hilingualBlue
+                                        },
+                                        modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(526.dp),
+                                    )
+                                }
                             }
                         }
                     }
