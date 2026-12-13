@@ -1,5 +1,6 @@
 package com.hilingual.devtools
 
+import android.app.Application
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -9,6 +10,7 @@ import android.net.Uri
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.hilingual.devtools.inspector.ComposableNameOverlay
 import timber.log.Timber
 import com.hilingual.core.designsystem.R as DesignSystemR
 
@@ -17,6 +19,9 @@ internal class DevToolsInitProvider : ContentProvider() {
     override fun onCreate(): Boolean {
         context?.let { context ->
             runCatching { registerShortcut(context) }.onFailure(Timber::e)
+            if (DevToolsPreferences(context).isComposableNameVisible) {
+                (context.applicationContext as? Application)?.let(ComposableNameOverlay::install)
+            }
         }
         return true
     }

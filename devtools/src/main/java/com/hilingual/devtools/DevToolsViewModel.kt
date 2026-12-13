@@ -29,6 +29,7 @@ internal class DevToolsViewModel @Inject constructor(
     private val fcmTokenProvider: FcmTokenProvider,
     private val deviceInfoProvider: DeviceInfoProvider,
     private val appRestarter: AppRestarter,
+    private val preferences: DevToolsPreferences,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DevToolsUiState())
@@ -40,6 +41,7 @@ internal class DevToolsViewModel @Inject constructor(
     fun load() {
         _uiState.update {
             it.copy(
+                isComposableNameVisible = preferences.isComposableNameVisible,
                 deviceUuid = deviceInfoProvider.getUuid(),
                 appVersion = deviceInfoProvider.getAppVersion(),
                 osVersion = deviceInfoProvider.getOsVersion(),
@@ -90,6 +92,11 @@ internal class DevToolsViewModel @Inject constructor(
 
     fun sendReminder() {
         notificationManager.showCustomReminderNotification()
+    }
+
+    fun updateComposableNameVisible(isVisible: Boolean) {
+        preferences.isComposableNameVisible = isVisible
+        appRestarter.restartApp()
     }
 
     fun restartApp() {

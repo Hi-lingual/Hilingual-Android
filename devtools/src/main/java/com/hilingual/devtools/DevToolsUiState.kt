@@ -2,6 +2,7 @@ package com.hilingual.devtools
 
 internal data class DevToolsUiState(
     val baseUrl: String = BuildConfig.BASE_URL,
+    val isComposableNameVisible: Boolean = false,
     val accessToken: String? = null,
     val refreshToken: String? = null,
     val fcmToken: String? = null,

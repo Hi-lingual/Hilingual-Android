@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,6 +38,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hilingual.core.common.extension.collectSideEffect
 import com.hilingual.core.designsystem.component.textfield.HilingualBasicTextField
+import com.hilingual.core.designsystem.component.toggle.HilingualBasicToggleSwitch
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.ui.component.topappbar.TitleCenterAlignedTopAppBar
 
@@ -66,6 +69,7 @@ internal fun DevToolsRoute(
         onResetHomeOnboarding = viewModel::resetHomeOnboarding,
         onResetNotificationDialog = viewModel::resetNotificationDialog,
         onResetRecoveryReminder = viewModel::resetRecoveryReminder,
+        onComposableNameVisibleChange = viewModel::updateComposableNameVisible,
         onRestartApp = viewModel::restartApp,
     )
 }
@@ -83,6 +87,7 @@ private fun DevToolsScreen(
     onResetHomeOnboarding: () -> Unit,
     onResetNotificationDialog: () -> Unit,
     onResetRecoveryReminder: () -> Unit,
+    onComposableNameVisibleChange: (Boolean) -> Unit,
     onRestartApp: () -> Unit,
 ) {
     var deepLink by rememberSaveable { mutableStateOf(DEFAULT_DEEP_LINK) }
@@ -112,6 +117,25 @@ private fun DevToolsScreen(
             CopyItem("앱 버전", uiState.appVersion, onCopy)
             CopyItem("기기", uiState.deviceName, onCopy)
             CopyItem("Android 버전", uiState.osVersion, onCopy)
+
+            SectionTitle("화면")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DevToolsItem(
+                    title = "컴포저블 이름 표시",
+                    description = "화면 이름과 터치한 컴포넌트 이름을 표시합니다. 바꾸면 앱이 재시작됩니다.",
+                    onClick = { onComposableNameVisibleChange(!uiState.isComposableNameVisible) },
+                    modifier = Modifier.weight(1f),
+                )
+                HilingualBasicToggleSwitch(
+                    isChecked = uiState.isComposableNameVisible,
+                    onCheckedChange = onComposableNameVisibleChange,
+                )
+            }
 
             SectionTitle("세션")
             DevToolsItem(
@@ -187,11 +211,12 @@ private fun CopyItem(title: String, value: String?, onCopy: (String, String) -> 
 private fun DevToolsItem(
     title: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     description: String? = null,
     isEnabled: Boolean = true,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = isEnabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
