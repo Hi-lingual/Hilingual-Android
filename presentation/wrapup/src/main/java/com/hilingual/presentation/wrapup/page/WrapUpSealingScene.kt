@@ -38,11 +38,12 @@ import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.sin
+import com.hilingual.presentation.wrapup.motion.wrapUpEnvelopeArc
+import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
+import com.hilingual.presentation.wrapup.motion.wrapUpSealShake
+import com.hilingual.presentation.wrapup.motion.wrapUpSealSparks
 import kotlinx.coroutines.delay
 import com.hilingual.core.designsystem.R as DesignR
 
@@ -72,20 +73,7 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
             val bodyHeight get() = 415f + 318f * camera
             val bodyTop get() = 82f - 4f * camera + 620f * (1f - rise)
             val shakeTime get() = ((time - 4750f) / 500f).coerceIn(0f, 1f)
-            val shakeX get() = if (time in
-                4750f..5250f
-            ) {
-                sin(shakeTime * PI.toFloat() * 10) * 3f * exp(-4f * shakeTime)
-            } else {
-                0f
-            }
-            val shakeY get() = if (time in
-                4750f..5250f
-            ) {
-                cos(shakeTime * PI.toFloat() * 8) * 1.5f * exp(-4f * shakeTime)
-            } else {
-                0f
-            }
+            val shake get() = if (time in 4750f..5250f) wrapUpSealShake(shakeTime) else Offset.Zero
         }
     }
     val showEnvelope by remember { derivedStateOf { motion.time < 3200f } }
@@ -95,7 +83,8 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
             text = "TIME CAPSULE",
             style = HilingualTheme.typography.wrapUpDisplayEn40,
             modifier = Modifier.align(Alignment.TopCenter).graphicsLayer {
-                alpha = 1f - ((motion.time - 4200f) / 400f).coerceIn(0f, 1f)
+                alpha = 1f - CubicBezierEasing(0.55f, 0.055f, 0.675f, 0.19f)
+                    .transform(((motion.time - 4200f) / 400f).coerceIn(0f, 1f))
             },
         )
         Box(
@@ -105,8 +94,8 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
                     transformOrigin = TransformOrigin(0.5f, 0f)
                     scaleX = motion.bodyWidth / 514f
                     scaleY = motion.bodyHeight / 733f
-                    translationX = (8f * motion.camera + motion.shakeX).dp.toPx()
-                    translationY = (motion.bodyTop - 78f + motion.shakeY).dp.toPx()
+                    translationX = (8f * motion.camera + motion.shake.x).dp.toPx()
+                    translationY = (motion.bodyTop - 78f + motion.shake.y).dp.toPx()
                 },
         ) {
             Image(
@@ -133,7 +122,7 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
                 if (motion.keyTime > 0f) {
                     val center = Offset(255.6f * factor, 200.267f * factor)
                     scale(motion.keyScale.coerceAtLeast(0.001f), pivot = center) {
-                        val alpha = ((motion.time - 4650f) / 100f).coerceIn(0f, 1f)
+                        val alpha = motion.easeOut.transform(((motion.time - 4650f) / 100f).coerceIn(0f, 1f))
                         drawCircle(Color(0xFF212121), 15f * factor, center, alpha)
                         drawRect(
                             Color(0xFF212121),
@@ -164,16 +153,9 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
                             val fly = motion.smooth.transform(((motion.time - 1300f) / 850f).coerceIn(0f, 1f))
                             val insert = CubicBezierEasing(0.55f, 0.055f, 0.675f, 0.19f)
                                 .transform(((motion.time - 2500f) / 550f).coerceIn(0f, 1f))
-                            val bob = if (motion.time <
-                                1300f
-                            ) {
-                                3.5f * sin(motion.time / 1260f * 2f * PI.toFloat())
-                            } else {
-                                0f
-                            }
-                            val arc = -34f * sin(PI.toFloat() * fly)
+                            val arc = wrapUpEnvelopeArc(motion.time)
                             translationX = (3f * fly).dp.toPx()
-                            translationY = (234f - 139f * fly + 135f * insert + bob + arc).dp.toPx()
+                            translationY = (234f - 139f * fly + 135f * insert + arc).dp.toPx()
                             rotationZ = -60f * fly
                             scaleX = 1f - 0.433f * fly
                             scaleY = scaleX
@@ -194,7 +176,7 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
         Canvas(modifier = Modifier.fillMaxSize()) {
             val burst = ((motion.time - 4750f) / 1000f).coerceIn(0f, 1f)
             if (burst > 0f && burst < 1f) {
-                val center = Offset(size.width / 2, 276.dp.toPx())
+                val center = Offset(size.width / 2 - 1.5.dp.toPx(), 276.dp.toPx())
                 val ring = ((motion.time - 4750f) / 600f).coerceIn(0f, 1f)
                 drawCircle(
                     white,
@@ -203,13 +185,19 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
                     alpha = 0.8f * (1f - ring),
                     style = Stroke(width = 1.5.dp.toPx()),
                 )
-                repeat(18) { index ->
-                    val angle = index / 18f * 2f * PI.toFloat()
-                    val distance = (80f + index % 4 * 12f).dp.toPx() * motion.easeOut.transform(burst)
+                wrapUpSealSparks.forEach { spark ->
                     val scale = if (burst <= 0.3f) 1f else (1f - burst) / 0.7f
-                    val wobble = 1f + 0.3f * sin(motion.time / 314f * 2f * PI.toFloat() + index)
-                    val radius = (2.5f + index % 3).dp.toPx() * scale * wobble
-                    val point = center + Offset(cos(angle) * distance, sin(angle) * distance)
+                    val wobble = wrapUpKeyframe(
+                        ((motion.time - spark.delayMillis).coerceAtLeast(0f) % 314f) / 314f,
+                        0f to 1f,
+                        0.25f to 1.3f,
+                        0.5f to 1f,
+                        0.75f to 0.7f,
+                        1f to 1f,
+                        easing = { WrapUpEasings.EaseInOut },
+                    )
+                    val radius = spark.radius.dp.toPx() * scale * wobble
+                    val point = center + spark.delta * (density * motion.easeOut.transform(burst))
                     val path = Path().apply {
                         moveTo(point.x, point.y - radius)
                         lineTo(point.x + radius * 0.28f, point.y - radius * 0.28f)
@@ -223,13 +211,7 @@ internal fun WrapUpSealingScene(year: Int, onFinished: () -> Unit, modifier: Mod
                     }
                     drawPath(
                         path,
-                        if (index % 2 ==
-                            0
-                        ) {
-                            white
-                        } else {
-                            Color(0xFFFFD666)
-                        },
+                        spark.color,
                         alpha = if (burst < 0.5f) 1f else (1f - burst) * 2f,
                     )
                 }
