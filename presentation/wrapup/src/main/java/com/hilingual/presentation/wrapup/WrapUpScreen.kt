@@ -406,7 +406,7 @@ private fun WrapUpFooter(
     }
     val endingCta = if (state.page == WrapUpPage.ENDING) {
         key(WrapUpPage.ENDING) {
-            rememberWrapUpProgress(500, 5500)
+            rememberWrapUpProgress(500, 5500, WrapUpEasings.EaseOut)
         }
     } else {
         null

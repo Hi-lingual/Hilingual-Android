@@ -1,5 +1,7 @@
 package com.hilingual.presentation.wrapup.page
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,15 +27,17 @@ import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
+import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 
 @Composable
 internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, modifier: Modifier = Modifier) {
-    val fly = rememberWrapUpProgress(1800, 3600)
-    val copy = rememberWrapUpProgress(500, 5100)
-    val trail = rememberWrapUpProgress(800, 5000)
-    val float = rememberWrapUpOscillation(2100, 5400)
+    val fly = rememberWrapUpProgress(1800, 3600, LinearEasing)
+    val copy = rememberWrapUpProgress(500, 5100, WrapUpEasings.EaseOut)
+    val trail = rememberWrapUpProgress(800, 5000, WrapUpEasings.EaseOut)
+    val float = rememberWrapUpOscillation(2100)
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -54,10 +58,12 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
                 painter = painterResource(R.drawable.img_wrapup_linggu_penpen),
                 contentDescription = null,
                 modifier = Modifier.size(196.dp, 126.dp).graphicsLayer {
-                    alpha = (fly.value / 0.2f).coerceIn(0f, 1f)
-                    translationX = (-250f * (1f - fly.value) + 6f * float.value) * density
-                    translationY = (380f * (1f - fly.value) - 12f * float.value) * density
-                    rotationZ = -14f * (1f - fly.value) + if (fly.value == 1f) -3f + 5f * float.value else 0f
+                    val easing = CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)
+                    val movement = easing.transform(fly.value)
+                    alpha = wrapUpKeyframe(fly.value, 0f to 0f, 0.2f to 1f, 1f to 1f, easing = { easing })
+                    translationX = (-250f * (1f - movement) + 6f * float.value) * density
+                    translationY = (380f * (1f - movement) - 12f * float.value) * density
+                    rotationZ = -14f * (1f - movement) - 3f + 5f * float.value
                 },
             )
         }

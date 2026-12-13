@@ -58,11 +58,12 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                 0.2f,
                 1f,
             ).transform(((time - 2600f) / 2400f).coerceIn(0f, 1f))
-            val mailboxGlow get() = ((time - 2400f) / 700f).coerceIn(0f, 1f)
-            val navy get() = 1f - ((time - 700f) / 600f).coerceIn(0f, 1f)
+            val mailboxGlow get() = WrapUpEasings.EaseOut.transform(((time - 2400f) / 700f).coerceIn(0f, 1f))
+            val navy get() = 1f - WrapUpEasings.EaseInOut.transform(((time - 700f) / 600f).coerceIn(0f, 1f))
         }
     }
-    val showCapsule by remember { derivedStateOf { motion.time < 2400f } }
+    val showCapsule by remember { derivedStateOf { motion.time < 2410f } }
+    val showMailbox by remember { derivedStateOf { motion.time >= 2400f } }
     val breathe = rememberWrapUpOscillation(2000)
     val bottomInset = with(LocalDensity.current) { WindowInsets.systemBars.getBottom(this).toFloat() }
     val topInset = with(LocalDensity.current) { WindowInsets.systemBars.getTop(this).toFloat() }
@@ -103,7 +104,7 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                     playIntro = false,
                     interactive = false,
                     mailboxGlow = { motion.mailboxGlow },
-                    showMailbox = !showCapsule,
+                    showMailbox = showMailbox,
                 )
             }
         }
@@ -115,6 +116,7 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
         if (showCapsule) {
             Box(
                 modifier = Modifier.fillMaxSize().graphicsLayer {
+                    alpha = 1f - ((motion.time - 2400f) / 10f).coerceIn(0f, 1f)
                     transformOrigin = TransformOrigin(0f, 0f)
                     scaleX = motion.scale
                     scaleY = motion.scale
@@ -129,7 +131,14 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                 WrapUpSealedCapsuleScene(
                     year = year,
                     modifier = Modifier.fillMaxSize(),
-                    messageAlpha = { if (isSealed) 1f - ((motion.time - 200f) / 400f).coerceIn(0f, 1f) else 0f },
+                    messageAlpha = {
+                        if (isSealed) {
+                            1f -
+                                WrapUpEasings.EaseOut.transform(((motion.time - 200f) / 400f).coerceIn(0f, 1f))
+                        } else {
+                            0f
+                        }
+                    },
                 )
             }
         }
