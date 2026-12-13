@@ -3,6 +3,7 @@ package com.hilingual.presentation.wrapup
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hilingual.core.common.extension.httpErrorDetailOrNull
 import com.hilingual.core.common.extension.onLogFailure
 import com.hilingual.core.common.extension.stateInWhileSubscribed
 import com.hilingual.core.common.extension.updateSuccess
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @HiltViewModel
 internal class WrapUpViewModel @Inject constructor(
@@ -51,7 +53,10 @@ internal class WrapUpViewModel @Inject constructor(
             _uiState.value = UiState.Loading
             repository.getWrapUp(2026)
                 .onSuccess { _uiState.value = UiState.Success(it.toUiModel()) }
-                .onLogFailure { _uiState.value = UiState.Failure(LoadErrorHandleAction.Retry) }
+                .onLogFailure { throwable ->
+                    logApiFailure(operation = "GET /api/v1/wrap-up/2026", throwable = throwable)
+                    _uiState.value = UiState.Failure(LoadErrorHandleAction.Retry)
+                }
         }
     }
 
@@ -83,10 +88,25 @@ internal class WrapUpViewModel @Inject constructor(
                     _capsuleState.value = TimeCapsuleUiState()
                     _sideEffect.emit(WrapUpSideEffect.CapsuleSealed)
                 }
-                .onLogFailure {
+                .onLogFailure { throwable ->
+                    logApiFailure(operation = "POST /api/v1/wrap-up/2026/time-capsule", throwable = throwable)
                     _capsuleState.update { it.copy(isSaving = false) }
                     _sideEffect.emit(WrapUpSideEffect.ShowSealFailure)
                 }
         }
     }
+
+    private fun logApiFailure(operation: String, throwable: Throwable) {
+        Timber.tag(WRAP_UP_LOG_TAG).e(
+            throwable,
+            "%s failed: type=%s, message=%s, cause=%s, apiError=%s",
+            operation,
+            throwable::class.java.simpleName,
+            throwable.message,
+            throwable.cause?.message,
+            throwable.httpErrorDetailOrNull(),
+        )
+    }
 }
+
+private const val WRAP_UP_LOG_TAG = "WrapUp"

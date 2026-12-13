@@ -20,5 +20,10 @@ import retrofit2.HttpException
 
 fun Throwable.isHttpNotFound(): Boolean = this is HttpException && code() == 404
 
+fun Throwable.httpErrorDetailOrNull(): String? = (this as? HttpException)?.let { exception ->
+    val errorBody = runCatching { exception.response()?.errorBody()?.string() }.getOrNull()
+    "httpCode=${exception.code()}, errorBody=$errorBody"
+}
+
 fun Throwable.toLoadErrorHandleAction(defaultAction: LoadErrorHandleAction): LoadErrorHandleAction =
     if (isHttpNotFound()) LoadErrorHandleAction.NotFound else defaultAction
