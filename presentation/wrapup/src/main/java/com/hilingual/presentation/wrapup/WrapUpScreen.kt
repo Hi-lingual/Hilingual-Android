@@ -57,6 +57,7 @@ import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpTimeType
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.WrapUpEndingBackdrop
 import com.hilingual.presentation.wrapup.motion.WrapUpSnowLayer
 import com.hilingual.presentation.wrapup.motion.WrapUpStars
@@ -398,7 +399,7 @@ private fun WrapUpFooter(
 ) {
     val coverCta = if (state.page == WrapUpPage.COVER) {
         key(WrapUpPage.COVER) {
-            rememberWrapUpProgress(450, 4650)
+            rememberWrapUpProgress(450, 4650, WrapUpEasings.EaseOut)
         }
     } else {
         null

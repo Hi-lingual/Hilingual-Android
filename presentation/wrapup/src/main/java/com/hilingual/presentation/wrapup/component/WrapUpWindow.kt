@@ -32,6 +32,7 @@ import com.hilingual.core.designsystem.theme.wrapUpWindowBackground
 import com.hilingual.core.designsystem.theme.wrapUpWindowFrame
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -70,7 +71,7 @@ internal fun WrapUpWindow(
                     val hold = if (number == 6) 1800 else 540
                     val ease = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
                     if (enabled) angle.animateTo(105f, tween(opening, easing = ease)) else angle.snapTo(105f)
-                    delay(hold.toLong())
+                    if (enabled) delay(hold.toLong())
                     if (enabled) angle.animateTo(0f, tween(opening, easing = ease)) else angle.snapTo(0f)
                 }
                 if (number == 6) {
@@ -85,7 +86,13 @@ internal fun WrapUpWindow(
             angle.animateTo(0f, tween(if (enabled) 180 else 0))
         }
     }
-    Box(modifier = modifier.clickable(enabled = interactive, onClickLabel = "${number}번 창문 열기", onClick = onClick)) {
+    Box(
+        modifier = modifier.clickable(
+            enabled = interactive && !isOpen,
+            onClickLabel = "${number}번 창문 열기",
+            onClick = onClick,
+        ),
+    ) {
         Box(
             modifier = Modifier.fillMaxSize().clip(windowShape)
                 .background(HilingualTheme.colors.wrapUpWindowBackground)
@@ -107,6 +114,7 @@ internal fun WrapUpWindow(
                                 0.76f to 0f,
                                 0.9f to 18f,
                                 1f to 18f,
+                                easing = { WrapUpEasings.EaseInOut },
                             ).dp.toPx()
                         scaleX =
                             wrapUpKeyframe(
@@ -118,6 +126,7 @@ internal fun WrapUpWindow(
                                 0.76f to 1f,
                                 0.9f to 0.8f,
                                 1f to 0.8f,
+                                easing = { WrapUpEasings.EaseInOut },
                             )
                         scaleY = scaleX
                     }

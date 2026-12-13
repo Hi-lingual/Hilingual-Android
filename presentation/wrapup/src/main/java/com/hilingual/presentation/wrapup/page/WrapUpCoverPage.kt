@@ -2,6 +2,7 @@ package com.hilingual.presentation.wrapup.page
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -28,10 +29,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -53,14 +52,15 @@ import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.component.WrapUpWindow
 import com.hilingual.presentation.wrapup.component.wrapUpSpeechTail
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
+import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
 import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 
 @Composable
 internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
-    val subtitle = rememberWrapUpProgress(400, 3200)
-    val bubble = rememberWrapUpProgress(500, 4400)
+    val subtitle = rememberWrapUpProgress(400, 3200, WrapUpEasings.EaseOut)
+    val bubble = rememberWrapUpProgress(500, 4400, LinearEasing)
     val bob = rememberWrapUpOscillation(800, 5000)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
@@ -86,10 +86,22 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.graphicsLayer {
-                alpha = bubble.value
-                scaleX = wrapUpKeyframe(bubble.value, 0f to 0.3f, 0.6f to 1.16f, 1f to 1f)
+                alpha = wrapUpKeyframe(bubble.value, 0f to 0f, 0.6f to 1f, 1f to 1f, easing = { WrapUpEasings.EaseOut })
+                scaleX = wrapUpKeyframe(
+                    bubble.value,
+                    0f to 0.3f,
+                    0.6f to 1.16f,
+                    1f to 1f,
+                    easing = { WrapUpEasings.EaseOut },
+                )
                 scaleY = scaleX
-                translationY = 12.dp.toPx() * (1f - bubble.value) - 5.dp.toPx() * bob.value
+                translationY = wrapUpKeyframe(
+                    bubble.value,
+                    0f to 12f,
+                    0.6f to 0f,
+                    1f to 0f,
+                    easing = { WrapUpEasings.EaseOut },
+                ).dp.toPx() - 5.dp.toPx() * bob.value
             }
                 .padding(top = 24.dp, bottom = 12.dp)
                 .wrapUpSpeechTail(HilingualTheme.colors.white)
@@ -121,7 +133,7 @@ internal fun WrapUpCoverScene(
     introOffset: (() -> Float)? = null,
 ) {
     val world = rememberCoverIntroOffset(playIntro)
-    var openedWindow by remember { mutableStateOf<Int?>(null) }
+    val openedWindows = remember { mutableStateMapOf<Int, Boolean>() }
     BoxWithConstraints(
         modifier = modifier.graphicsLayer {
             translationY =
@@ -211,9 +223,9 @@ internal fun WrapUpCoverScene(
                     interactive = interactive,
                     front = fronts[index],
                     inside = interiors[index],
-                    isOpen = openedWindow == number,
-                    onClick = { openedWindow = number },
-                    onFinished = { if (openedWindow == number) openedWindow = null },
+                    isOpen = openedWindows[number] == true,
+                    onClick = { openedWindows[number] = true },
+                    onFinished = { openedWindows.remove(number) },
                     modifier = Modifier.offset((spec[1] * scale).dp, (spec[2] * scale).dp)
                         .size((spec[3] * scale).dp, (spec[4] * scale).dp)
                         .graphicsLayer { rotationZ = spec[5] },
@@ -268,7 +280,7 @@ internal fun WrapUpCoverScene(
 
 @Composable
 private fun CoverWord(text: String, delay: Int) {
-    val progress = rememberWrapUpProgress(450, delay)
+    val progress = rememberWrapUpProgress(450, delay, LinearEasing)
     Text(
         text = text,
         style = HilingualTheme.typography.wrapUpDisplayEn50.copy(
@@ -276,14 +288,28 @@ private fun CoverWord(text: String, delay: Int) {
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
         ),
         modifier = Modifier.graphicsLayer {
-            alpha = progress.value
+            alpha = wrapUpKeyframe(
+                progress.value,
+                0f to 0f,
+                0.6f to 1f,
+                1f to 1f,
+                easing = { WrapUpEasings.EaseOut },
+            )
             transformOrigin = TransformOrigin(0.5f, 1f)
-            translationY = 12.dp.toPx() * (1f - progress.value)
-            val scale = if (progress.value < 0.6f) {
-                0.3f + progress.value / 0.6f * 0.86f
-            } else {
-                1.16f - (progress.value - 0.6f) / 0.4f * 0.16f
-            }
+            translationY = wrapUpKeyframe(
+                progress.value,
+                0f to 12f,
+                0.6f to 0f,
+                1f to 0f,
+                easing = { WrapUpEasings.EaseOut },
+            ).dp.toPx()
+            val scale = wrapUpKeyframe(
+                progress.value,
+                0f to 0.3f,
+                0.6f to 1.16f,
+                1f to 1f,
+                easing = { WrapUpEasings.EaseOut },
+            )
             scaleX = scale
             scaleY = scale
         },
@@ -304,7 +330,7 @@ private fun rememberCoverIntroOffset(
                     durationMillis = 3400
                     1200f at 0
                     1200f at 408 using CubicBezierEasing(0.55f, 0f, 0.25f, 1f)
-                    -8f at 3060
+                    -8f at 3060 using WrapUpEasings.EaseOut
                     0f at 3400
                 },
             )
