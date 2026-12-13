@@ -25,7 +25,6 @@ import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.data.config.constant.KEY_LATEST_VERSION
 import com.hilingual.data.config.constant.KEY_MIN_FORCE_VERSION
 import com.hilingual.data.config.constant.KEY_WRAPUP_ENABLED
-import com.hilingual.data.config.constant.KEY_WRAPUP_SURVEY_URL
 import com.hilingual.data.config.datasource.ConfigRemoteDataSource
 import com.hilingual.data.config.model.AppVersion
 import com.hilingual.data.config.model.AppVersionInfo
@@ -65,7 +64,7 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
         val registration = remoteConfig.addOnConfigUpdateListener(object : ConfigUpdateListener {
             override fun onUpdate(configUpdate: ConfigUpdate) {
                 if (configUpdate.updatedKeys.none {
-                        it in setOf(KEY_WRAPUP_ENABLED, KEY_WRAPUP_SURVEY_URL)
+                        it == KEY_WRAPUP_ENABLED
                     }
                 ) {
                     return
@@ -93,7 +92,6 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
 
     private fun readWrapUpConfig() = WrapUpConfigModel(
         isEnabled = remoteConfig.getBoolean(KEY_WRAPUP_ENABLED),
-        surveyUrl = remoteConfig.getString(KEY_WRAPUP_SURVEY_URL),
     )
 
     private suspend fun refresh() = fetchMutex.withLock { remoteConfig.fetchAndActivate().await() }

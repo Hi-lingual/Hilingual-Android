@@ -50,7 +50,7 @@ internal fun WrapUpRoute(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
-    val surveyUri = config?.surveyUrl?.toUri()?.takeIf { it.scheme == "https" && !it.host.isNullOrBlank() }
+    val surveyUri = WRAP_UP_SURVEY_URL.toUri()
     LaunchedEffect(config?.isEnabled) {
         if (config?.isEnabled == false) close()
     }
@@ -122,8 +122,7 @@ internal fun WrapUpRoute(
                         onWriteDiary()
                     }
                 },
-                onOpenSurvey = { surveyUri?.let { context.launchCustomTabs(it.toString()) } },
-                isSurveyAvailable = surveyUri != null,
+                onOpenSurvey = { context.launchCustomTabs(surveyUri.toString()) },
                 exportContent = {
                     WrapUpExportLayout(data = result.data, page = state.page, modifier = imageExporter.recordModifier)
                 },
@@ -139,3 +138,5 @@ internal fun WrapUpRoute(
         }
     }
 }
+
+private const val WRAP_UP_SURVEY_URL = "https://forms.gle/wxovvJJxKpojVuM89"

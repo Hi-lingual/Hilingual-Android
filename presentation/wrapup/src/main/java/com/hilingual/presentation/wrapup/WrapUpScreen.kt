@@ -87,7 +87,6 @@ internal fun WrapUpScreen(
     onOpenSurvey: () -> Unit,
     modifier: Modifier = Modifier,
     exportContent: @Composable () -> Unit = {},
-    isSurveyAvailable: Boolean = true,
 ) {
     val pages = WrapUpPage.storyPages(data.numbers.entries)
     val selectedDiary = listOfNotNull(data.firstDiary, data.longestDiary, data.writingTime?.latestDiary)
@@ -251,7 +250,6 @@ internal fun WrapUpScreen(
                         onShareImage = onShareImage,
                         onWriteDiary = onWriteDiary,
                         onOpenSurvey = onOpenSurvey,
-                        isSurveyAvailable = isSurveyAvailable,
                         onClose = onClose,
                     )
                 }
@@ -329,7 +327,6 @@ private fun WrapUpFooter(
     onWriteDiary: () -> Unit,
     onOpenSurvey: () -> Unit,
     onClose: () -> Unit,
-    isSurveyAvailable: Boolean,
 ) {
     val coverCta = if (state.page == WrapUpPage.COVER) {
         key(WrapUpPage.COVER) {
@@ -374,7 +371,7 @@ private fun WrapUpFooter(
                     text = if (data.numbers.entries > 0) "설문 참여하기" else "첫 일기 쓰러가기",
                     onClick = if (data.numbers.entries > 0) onOpenSurvey else onWriteDiary,
                     outlined = true,
-                    enabled = (data.numbers.entries == 0L || isSurveyAvailable) && endingCta?.value == 1f,
+                    enabled = endingCta?.value == 1f,
                 )
                 TextButton(
                     onClick = onClose,
