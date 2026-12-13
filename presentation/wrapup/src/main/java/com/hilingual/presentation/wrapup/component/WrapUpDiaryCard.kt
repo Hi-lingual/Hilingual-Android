@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import com.hilingual.core.designsystem.component.image.NetworkImage
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpLabel13
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
@@ -63,11 +63,12 @@ internal fun WrapUpDiaryCard(
                 )
             }
             diary.imageUrl?.takeIf { it.isNotBlank() }?.let { imageUrl ->
-                AsyncImage(
-                    model = imageUrl,
+                NetworkImage(
+                    imageUrl = imageUrl,
                     contentDescription = "일기 사진",
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.size(64.dp),
                 )
             }
         }

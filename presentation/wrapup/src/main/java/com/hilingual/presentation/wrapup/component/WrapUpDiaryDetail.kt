@@ -28,9 +28,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.hilingual.core.common.extension.noRippleClickable
 import com.hilingual.core.designsystem.R
+import com.hilingual.core.designsystem.component.image.ErrorImageSize
+import com.hilingual.core.designsystem.component.image.NetworkImage
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpLabel13
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
@@ -93,11 +94,13 @@ internal fun WrapUpDiaryDetail(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 diary.imageUrl?.takeIf { it.isNotBlank() }?.let {
-                    AsyncImage(
-                        model = it,
+                    NetworkImage(
+                        imageUrl = it,
                         contentDescription = "일기 사진",
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(172.dp).clip(RoundedCornerShape(8.dp)),
+                        shape = RoundedCornerShape(8.dp),
+                        errorImageSize = ErrorImageSize.LARGE,
+                        modifier = Modifier.fillMaxWidth().height(172.dp),
                     )
                 }
                 Text(
