@@ -364,7 +364,12 @@ internal fun WrapUpPageContent(data: WrapUpUiModel, state: WrapUpState, modifier
 
         WrapUpPage.NUMBERS -> WrapUpNumbersPage(data, modifier)
 
-        WrapUpPage.TIME -> WrapUpTimePage(data, { state.selectedDiaryId = it.id }, modifier)
+        WrapUpPage.TIME -> WrapUpTimePage(
+            data = data,
+            onDiaryClick = { state.selectedDiaryId = it.id },
+            modifier = modifier,
+            isDiaryExpanded = state.selectedDiaryId != null,
+        )
 
         WrapUpPage.DIARY -> WrapUpDiaryPage(data, { state.selectedDiaryId = it.id }, modifier)
 

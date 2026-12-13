@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpCaption12
@@ -38,6 +39,7 @@ internal fun WrapUpTimePage(
     data: WrapUpUiModel,
     onDiaryClick: (WrapUpDiaryUiModel) -> Unit,
     modifier: Modifier = Modifier,
+    isDiaryExpanded: Boolean = false,
 ) {
     val writingTime = requireNotNull(data.writingTime)
     val card = rememberWrapUpProgress(600, 2650)
@@ -119,11 +121,13 @@ internal fun WrapUpTimePage(
                 title = "Up Late Writing... at ${requireNotNull(diary.savedTime).format(
                     DateTimeFormatter.ofPattern("h:mm a", Locale.US),
                 )}",
-                onClick = { onDiaryClick(diary) },
-                modifier = Modifier.graphicsLayer {
-                    alpha = card.value
-                    translationY = 70.dp.toPx() * (1f - card.value)
-                },
+                onClick = { if (!isDiaryExpanded) onDiaryClick(diary) },
+                modifier = Modifier
+                    .then(if (isDiaryExpanded) Modifier.clearAndSetSemantics {} else Modifier)
+                    .graphicsLayer {
+                        alpha = if (isDiaryExpanded) 0f else card.value
+                        translationY = 70.dp.toPx() * (1f - card.value)
+                    },
             )
         }
     }
