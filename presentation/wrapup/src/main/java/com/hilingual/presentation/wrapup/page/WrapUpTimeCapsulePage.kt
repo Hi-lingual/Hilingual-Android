@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -16,8 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.Bullet
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.hilingual.core.designsystem.R
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
@@ -36,6 +42,7 @@ internal fun WrapUpTimeCapsulePage(year: Int, isSealed: Boolean, modifier: Modif
     }
     BoxWithConstraints(modifier = modifier) {
         val spacing = ((maxHeight - 450.dp) / 3).coerceIn(12.dp, 28.dp)
+        val noticeWidth = (maxWidth + 15.dp).coerceAtMost(343.dp)
         Column(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -54,16 +61,19 @@ internal fun WrapUpTimeCapsulePage(year: Int, isSealed: Boolean, modifier: Modif
                 )
                 Text(text = "${year + 1}년 연말결산 때 보내드릴게요!", style = HilingualTheme.typography.wrapUpBody15)
             }
-            WrapUpCapsuleNotice()
+            WrapUpCapsuleNotice(
+                modifier = Modifier.wrapContentWidth(align = Alignment.CenterHorizontally, unbounded = true)
+                    .width(noticeWidth),
+            )
         }
     }
 }
 
 @Composable
-private fun WrapUpCapsuleNotice() {
+private fun WrapUpCapsuleNotice(modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier.fillMaxWidth()
-            .background(HilingualTheme.colors.wrapUpNightCard, RoundedCornerShape(8.dp)).padding(12.dp),
+        modifier = modifier.background(HilingualTheme.colors.wrapUpNightCard, RoundedCornerShape(8.dp))
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
@@ -79,8 +89,20 @@ private fun WrapUpCapsuleNotice() {
             Text(text = "타임캡슐 유의사항", style = HilingualTheme.typography.bodySB14)
         }
         Text(
-            text = "·  최대 300자까지 작성 가능해요\n·  한 번만 작성 가능해요\n·  저장 후에는 수정하거나 삭제할 수 없어요",
-            style = HilingualTheme.typography.wrapUpCaption12,
+            text = buildAnnotatedString {
+                val bullet = Bullet.Default.copy(width = 2.sp, height = 2.sp, padding = 8.sp)
+                listOf(
+                    "최대 300자까지 작성 가능해요",
+                    "한 번만 작성 가능해요",
+                    "저장 후에는 수정하거나 삭제할 수 없어요",
+                ).forEach { text ->
+                    if (length > 0) append('\n')
+                    val start = length
+                    append(text)
+                    addBullet(bullet, start, length)
+                }
+            },
+            style = HilingualTheme.typography.wrapUpCaption12.copy(textIndent = TextIndent(18.sp, 18.sp)),
             color = HilingualTheme.colors.gray200,
         )
     }

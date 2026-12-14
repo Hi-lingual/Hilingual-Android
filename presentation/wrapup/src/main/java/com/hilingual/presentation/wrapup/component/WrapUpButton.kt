@@ -41,7 +41,7 @@ internal fun WrapUpButton(
         ),
         border = if (outlined) BorderStroke(1.dp, HilingualTheme.colors.white) else null,
     ) {
-        Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 18.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 16.dp), contentAlignment = Alignment.Center) {
             Text(
                 text = text,
                 style = HilingualTheme.typography.bodyM16,

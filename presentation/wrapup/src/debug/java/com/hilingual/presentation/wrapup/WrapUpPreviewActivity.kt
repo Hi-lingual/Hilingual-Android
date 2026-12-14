@@ -22,20 +22,25 @@ class WrapUpPreviewActivity : ComponentActivity() {
         val entries = intent.getIntExtra("entries", 36)
         val sealed = intent.getBooleanExtra("sealed", false)
         val motionEnabled = intent.getBooleanExtra("motion", false)
+        val singleDiary = intent.getBooleanExtra("singleDiary", false)
         setContent {
             HilingualTheme {
                 CompositionLocalProvider(LocalWrapUpMotionEnabled provides motionEnabled) {
                     val state = remember { WrapUpState(page = page) }
                     var capsule by remember { mutableStateOf(TimeCapsuleUiState()) }
                     var data by remember {
+                        val sample = if (entries == 0) {
+                            WrapUpUiModel.FakeEmpty
+                        } else {
+                            WrapUpUiModel.Fake.copy(
+                                numbers = WrapUpUiModel.Fake.numbers.copy(entries = entries.toLong()),
+                            )
+                        }
                         mutableStateOf(
-                            (if (entries == 0) {
-                                WrapUpUiModel.FakeEmpty
-                            } else {
-                                WrapUpUiModel.Fake.copy(
-                                    numbers = WrapUpUiModel.Fake.numbers.copy(entries = entries.toLong()),
-                                )
-                            }).let { it.copy(timeCapsule = it.timeCapsule.copy(isSealed = sealed)) },
+                            sample.copy(
+                                firstDiary = if (singleDiary) sample.longestDiary else sample.firstDiary,
+                                timeCapsule = sample.timeCapsule.copy(isSealed = sealed),
+                            ),
                         )
                     }
                     val exporter = rememberImageExporter()

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +46,7 @@ import com.hilingual.core.designsystem.theme.wrapUpNightBase
 import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.component.WrapUpWindow
-import com.hilingual.presentation.wrapup.component.wrapUpSpeechTail
+import com.hilingual.presentation.wrapup.component.wrapUpSpeechBubble
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
@@ -83,7 +81,7 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
         ) {
             val houseHeight = 342.dp
             val hintHeight = 38.dp
-            val hintToHouse = 24.dp
+            val hintToHouse = 18.dp
             val sceneScale = minOf(
                 (maxWidth + 32.dp) / 360.dp,
                 ((maxHeight - hintHeight - hintToHouse) / houseHeight).coerceAtLeast(0f),
@@ -96,6 +94,7 @@ internal fun WrapUpCoverPage(modifier: Modifier = Modifier) {
             )
             WrapUpCoverHint(
                 modifier = Modifier.align(Alignment.BottomCenter)
+                    .offset(x = (-2).dp)
                     .padding(bottom = houseHeight * sceneScale + hintToHouse),
             )
         }
@@ -127,8 +126,7 @@ private fun WrapUpCoverHint(modifier: Modifier = Modifier) {
                 easing = { WrapUpEasings.EaseOut },
             ).dp.toPx() - 5.dp.toPx() * bob.value
         }
-            .wrapUpSpeechTail(HilingualTheme.colors.white)
-            .background(HilingualTheme.colors.white, RoundedCornerShape(24.dp))
+            .wrapUpSpeechBubble(HilingualTheme.colors.white)
             .height(38.dp).padding(horizontal = 16.dp),
     ) {
         Image(

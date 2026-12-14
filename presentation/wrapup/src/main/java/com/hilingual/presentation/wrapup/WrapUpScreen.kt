@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -175,9 +176,15 @@ private fun WrapUpStoryLayout(
         !state.isWritingCapsule &&
         !state.isSealingAnimationPlaying &&
         selectedDiary == null
+    val systemBars = WindowInsets.systemBars
+    val storyInsets = if (state.page == WrapUpPage.COVER) {
+        systemBars.union(WindowInsets(bottom = 42.dp))
+    } else {
+        systemBars
+    }
     Column(
         modifier = Modifier.fillMaxSize().statusBarColor(HilingualTheme.colors.wrapUpNightBase)
-            .windowInsetsPadding(WindowInsets.systemBars)
+            .windowInsetsPadding(storyInsets)
             .then(if (state.isWritingCapsule) Modifier.imePadding() else Modifier)
             .wrapUpStoryGestures(
                 page = state.page,

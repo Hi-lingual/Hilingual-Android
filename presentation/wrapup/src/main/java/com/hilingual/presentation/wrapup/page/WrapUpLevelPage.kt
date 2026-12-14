@@ -280,10 +280,12 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                     scaleX = line.value
                 },
             ) {
+                val centerY = size.height / 2f
                 drawLine(
                     color = colors.white.copy(alpha = 0.4f),
-                    start = Offset.Zero,
-                    end = Offset(size.width, 0f),
+                    start = Offset(0f, centerY),
+                    end = Offset(size.width, centerY),
+                    strokeWidth = 1.dp.toPx(),
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx())),
                 )
             }

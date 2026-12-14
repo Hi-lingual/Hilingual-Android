@@ -3,7 +3,6 @@ package com.hilingual.presentation.wrapup.page
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +33,7 @@ import com.hilingual.core.designsystem.theme.wrapUpBody15
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryCard
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryDetail
-import com.hilingual.presentation.wrapup.component.wrapUpSpeechTail
+import com.hilingual.presentation.wrapup.component.wrapUpSpeechBubble
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
@@ -86,18 +85,20 @@ internal fun WrapUpDiaryPage(
     BoxWithConstraints(modifier = modifier) {
         val widthPx = with(density) { (maxWidth - 32.dp).roundToPx() }.coerceAtLeast(1)
         val availableHeight = maxHeight
+        val diaries = listOfNotNull(data.firstDiary, data.longestDiary).distinctBy { it.id }
+        val previewHeight = 169.dp
+        val centeredCardTop = ((availableHeight - previewHeight) / 2).coerceAtLeast(0.dp)
+        val tipTop = if (diaries.size == 1) (centeredCardTop - 62.dp).coerceAtLeast(0.dp) else 32.dp
         Text(
             text = "카드를 클릭하면 그날의 일기를 읽을 수 있어요!",
             style = HilingualTheme.typography.wrapUpBody15,
             color = HilingualTheme.colors.wrapUpNightBase,
-            modifier = Modifier.align(Alignment.TopCenter).offset(y = 32.dp).graphicsLayer {
+            modifier = Modifier.align(Alignment.TopCenter).offset(y = tipTop).graphicsLayer {
                 alpha = tip.value
                 translationY = -6.dp.toPx() * (1f - tip.value)
-            }.wrapUpSpeechTail(HilingualTheme.colors.white)
-                .background(HilingualTheme.colors.white, RoundedCornerShape(20.dp))
+            }.wrapUpSpeechBubble(HilingualTheme.colors.white)
                 .height(38.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 16.dp),
         )
-        val diaries = listOfNotNull(data.firstDiary, data.longestDiary).distinctBy { it.id }
         diaries.forEachIndexed { index, diary ->
             val isSelected = selectedDiaryId == diary.id
             val isActive = activeId == diary.id
@@ -115,12 +116,12 @@ internal fun WrapUpDiaryPage(
                 ).size.height.toDp()
             }
             val fullHeight = (textHeight + 104.dp + if (diary.imageUrl.isNullOrBlank()) 0.dp else 180.dp).coerceAtLeast(
-                169.dp,
+                previewHeight,
             )
             val isLong = fullHeight > availableHeight
             val expandedHeight = if (isLong) minOf(526.dp, availableHeight) else fullHeight
             val idleY = when {
-                diaries.size == 1 -> (availableHeight - 169.dp) / 2
+                diaries.size == 1 -> centeredCardTop
                 index == 0 -> 100.dp
                 else -> 296.dp
             }
@@ -214,6 +215,7 @@ internal fun WrapUpDiaryPage(
                 }
             }
             val isLongestDiary = diary.id == data.longestDiary?.id
+            val idleRotation = if (isLongestDiary) 2f else -2f
             val title = if (isLongestDiary) "Your Longest Diary was.." else "Your First Diary was..."
             val titleColor = if (isLongestDiary) {
                 HilingualTheme.colors.hilingualOrange
@@ -222,11 +224,11 @@ internal fun WrapUpDiaryPage(
             }
             Box(
                 modifier = Modifier.fillMaxWidth().offset(y = idleY + (targetY - idleY) * position.value)
-                    .height(169.dp + (expandedHeight - 169.dp) * expansion.value)
+                    .height(previewHeight + (expandedHeight - previewHeight) * expansion.value)
                     .zIndex(if (isActive) 2f else 1f)
                     .graphicsLayer {
                         val remaining = 1f - position.value
-                        rotationZ = (if (index == 0) -2f else 2f) * remaining
+                        rotationZ = idleRotation * remaining
                         alpha = if (isActive) 1f else other.value
                         translationY = (if (index == 0) -24f else 24f) * (1f - otherPosition.value) * density.density
                         scaleX = 0.96f + 0.04f * otherPosition.value
