@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
@@ -27,6 +28,9 @@ import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.WrapUpPage
+import com.hilingual.presentation.wrapup.WrapUpPagePreview
+import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
@@ -98,3 +102,11 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
         )
     }
 }
+
+@Preview(name = "ENDING", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpEndingPreview() = WrapUpPagePreview(WrapUpPage.ENDING)
+
+@Preview(name = "EmptyEnding", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpEmptyEndingPreview() = WrapUpPagePreview(WrapUpPage.ENDING, WrapUpUiModel.FakeEmpty)

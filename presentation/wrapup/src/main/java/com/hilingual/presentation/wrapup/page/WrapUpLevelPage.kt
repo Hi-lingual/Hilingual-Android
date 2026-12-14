@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
@@ -47,6 +48,8 @@ import com.hilingual.core.designsystem.theme.wrapUpLabel13
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpTagCard
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.WrapUpPage
+import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.model.WrapUpLevel
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
@@ -324,3 +327,11 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
         }
     }
 }
+
+@Preview(name = "LEVEL", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpLevelPreview() = WrapUpPagePreview(WrapUpPage.LEVEL)
+
+@Preview(name = "EmptyLevel", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpEmptyLevelPreview() = WrapUpPagePreview(WrapUpPage.LEVEL, WrapUpUiModel.FakeEmpty)

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpCaption12
@@ -26,6 +27,8 @@ import com.hilingual.core.designsystem.theme.wrapUpDusk
 import com.hilingual.core.designsystem.theme.wrapUpLamp
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpNightCard
+import com.hilingual.presentation.wrapup.WrapUpPage
+import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
 import com.hilingual.presentation.wrapup.component.WrapUpRollingNumber
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
@@ -124,3 +127,7 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
 
 private fun formatLetters(letters: Long): String =
     if (letters >= 1000) String.format(Locale.US, "%.1fK", letters / 1000f) else letters.toString()
+
+@Preview(name = "P3 Numbers", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpNumbersPreview() = WrapUpPagePreview(WrapUpPage.NUMBERS)

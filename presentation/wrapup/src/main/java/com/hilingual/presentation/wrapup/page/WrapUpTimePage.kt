@@ -21,10 +21,13 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpCaption12
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.WrapUpPage
+import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryCard
 import com.hilingual.presentation.wrapup.component.WrapUpFlipClockNumber
 import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
@@ -140,3 +143,7 @@ internal fun WrapUpTimePage(
         }
     }
 }
+
+@Preview(name = "TIME", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpTimePreview() = WrapUpPagePreview(WrapUpPage.TIME)

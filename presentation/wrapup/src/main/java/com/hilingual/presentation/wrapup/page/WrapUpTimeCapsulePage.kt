@@ -22,6 +22,7 @@ import androidx.compose.ui.text.Bullet
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hilingual.core.designsystem.R
@@ -31,8 +32,11 @@ import com.hilingual.core.designsystem.theme.wrapUpCaption12
 import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
 import com.hilingual.core.designsystem.theme.wrapUpNightCard
+import com.hilingual.presentation.wrapup.WrapUpPage
+import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.component.WrapUpTimeCapsuleArtwork
+import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 
 @Composable
 internal fun WrapUpTimeCapsulePage(year: Int, isSealed: Boolean, modifier: Modifier = Modifier) {
@@ -107,3 +111,11 @@ private fun WrapUpCapsuleNotice(modifier: Modifier = Modifier) {
         )
     }
 }
+
+@Preview(name = "TIME_CAPSULE", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpTimeCapsulePreview() = WrapUpPagePreview(WrapUpPage.TIME_CAPSULE)
+
+@Preview(name = "SealedCapsule", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpSealedCapsulePreview() = WrapUpPagePreview(WrapUpPage.TIME_CAPSULE, WrapUpUiModel.FakeSealed)

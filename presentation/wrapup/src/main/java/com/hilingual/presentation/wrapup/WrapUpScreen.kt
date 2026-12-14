@@ -488,3 +488,24 @@ internal fun wrapUpBackground(data: WrapUpUiModel, page: WrapUpPage): Brush {
         null -> HilingualTheme.colors.wrapUpSky
     }
 }
+
+@Composable
+internal fun WrapUpPagePreview(page: WrapUpPage, data: WrapUpUiModel = WrapUpUiModel.Fake) {
+    HilingualTheme {
+        CompositionLocalProvider(LocalWrapUpMotionEnabled provides false) {
+            WrapUpScreen(
+                data = data,
+                capsule = TimeCapsuleUiState(),
+                state = WrapUpState(page = page),
+                onClose = {},
+                onTextChanged = {},
+                onDiscardCapsule = {},
+                onSealCapsule = {},
+                onSaveImage = {},
+                onShareImage = {},
+                onWriteDiary = {},
+                onOpenSurvey = {},
+            )
+        }
+    }
+}

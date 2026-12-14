@@ -25,12 +25,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
+import com.hilingual.presentation.wrapup.WrapUpPage
+import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryCard
 import com.hilingual.presentation.wrapup.component.WrapUpDiaryDetail
 import com.hilingual.presentation.wrapup.component.wrapUpSpeechBubble
@@ -260,3 +263,14 @@ internal fun WrapUpDiaryPage(
         }
     }
 }
+
+@Preview(name = "DIARY", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpDiaryPreview() = WrapUpPagePreview(WrapUpPage.DIARY)
+
+@Preview(name = "SingleDiary", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpSingleDiaryPreview() = WrapUpPagePreview(
+    page = WrapUpPage.DIARY,
+    data = WrapUpUiModel.Fake.copy(firstDiary = WrapUpUiModel.Fake.longestDiary),
+)

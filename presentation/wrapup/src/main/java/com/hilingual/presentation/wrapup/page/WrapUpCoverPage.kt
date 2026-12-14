@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpBody15
@@ -44,6 +45,8 @@ import com.hilingual.core.designsystem.theme.wrapUpLabel13
 import com.hilingual.core.designsystem.theme.wrapUpMist
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
 import com.hilingual.presentation.wrapup.R
+import com.hilingual.presentation.wrapup.WrapUpPage
+import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
 import com.hilingual.presentation.wrapup.component.WrapUpWindow
 import com.hilingual.presentation.wrapup.component.wrapUpSpeechBubble
@@ -412,3 +415,7 @@ internal fun WrapUpCoverBackdrop(modifier: Modifier = Modifier) {
         }
     }
 }
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpCoverPreview() = WrapUpPagePreview(WrapUpPage.COVER)
