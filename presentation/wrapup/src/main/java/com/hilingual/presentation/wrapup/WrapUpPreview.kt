@@ -27,6 +27,13 @@ private fun WrapUpTimePreview() = WrapUpPagePreview(WrapUpPage.TIME)
 @Composable
 private fun WrapUpDiaryPreview() = WrapUpPagePreview(WrapUpPage.DIARY)
 
+@Preview(name = "SingleDiary", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpSingleDiaryPreview() = WrapUpPagePreview(
+    page = WrapUpPage.DIARY,
+    data = WrapUpUiModel.Fake.copy(firstDiary = WrapUpUiModel.Fake.longestDiary),
+)
+
 @Preview(name = "TIME_CAPSULE", widthDp = 360, heightDp = 780)
 @Composable
 private fun WrapUpTimeCapsulePreview() = WrapUpPagePreview(WrapUpPage.TIME_CAPSULE)
