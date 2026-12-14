@@ -19,7 +19,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hilingual.core.common.app.DeviceInfoProvider
-import com.hilingual.core.common.app.SessionCleaner
+import com.hilingual.core.common.app.SessionManager
 import com.hilingual.core.common.extension.onLogFailure
 import com.hilingual.core.common.model.LoadErrorHandleAction
 import com.hilingual.core.common.util.UiState
@@ -47,13 +47,16 @@ internal class MyPageViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val authRepository: AuthRepository,
     private val deviceInfoProvider: DeviceInfoProvider,
-    private val sessionCleaner: SessionCleaner,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<UiState<MyPageUiState>>(UiState.Loading)
     val uiState: StateFlow<UiState<MyPageUiState>> = _uiState.asStateFlow()
 
     private val _nicknameEditState = MutableStateFlow(NicknameEditState())
     val nicknameEditState: StateFlow<NicknameEditState> = _nicknameEditState.asStateFlow()
+
+    private val _isSessionEnding = MutableStateFlow(false)
+    val isSessionEnding: StateFlow<Boolean> = _isSessionEnding.asStateFlow()
 
     private val _sideEffect = MutableSharedFlow<MyPageSideEffect>()
     val sideEffect: SharedFlow<MyPageSideEffect> = _sideEffect.asSharedFlow()
@@ -102,26 +105,24 @@ internal class MyPageViewModel @Inject constructor(
     }
 
     fun logout() {
+        if (!_isSessionEnding.compareAndSet(expect = false, update = true)) return
+
         viewModelScope.launch {
-            authRepository.logout()
-                .onSuccess {
-                    sessionCleaner.clear()
-                    _sideEffect.emit(MyPageSideEffect.RestartApp)
-                }
-                .onLogFailure {
-                    _sideEffect.emit(MyPageSideEffect.ShowToast("로그아웃에 실패했어요."))
-                }
+            authRepository.logout().onLogFailure { }
+            sessionManager.endSession()
         }
     }
 
     fun withdraw() {
+        if (!_isSessionEnding.compareAndSet(expect = false, update = true)) return
+
         viewModelScope.launch {
             authRepository.withdraw()
                 .onSuccess {
-                    sessionCleaner.clear()
-                    _sideEffect.emit(MyPageSideEffect.RestartApp)
+                    sessionManager.endSession()
                 }
                 .onLogFailure {
+                    _isSessionEnding.value = false
                     _sideEffect.emit(MyPageSideEffect.ShowToast("회원 탈퇴에 실패했어요."))
                 }
         }
@@ -244,6 +245,5 @@ internal class MyPageViewModel @Inject constructor(
 sealed interface MyPageSideEffect {
     data class ShowErrorDialog(val onRetry: () -> Unit) : MyPageSideEffect
     data class ShowToast(val message: String) : MyPageSideEffect
-    data object RestartApp : MyPageSideEffect
     data object NavigateToProfileEdit : MyPageSideEffect
 }

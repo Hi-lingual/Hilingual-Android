@@ -409,7 +409,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    @Deprecated("수정 기능이 도입되기 까지 지원 중단입니다.")
     fun deleteDiary(diaryId: Long) {
         val currentState = uiState.value
         if (currentState !is UiState.Success) return
@@ -418,13 +417,21 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             diaryRepository.deleteDiary(diaryId)
                 .onSuccess {
+                    val refreshedProfile = userRepository.getUserInfo().getOrNull()?.toState()
+
                     _uiState.updateSuccess { state ->
                         val newDates = state.calendar.dates
                             .filter { it.date != selectedDate }
                             .toImmutableList()
                         state.copy(
+                            header = refreshedProfile
+                                ?.let { state.header.copy(userProfile = it) }
+                                ?: state.header,
                             calendar = state.calendar.copy(dates = newDates),
                         )
+                    }
+                    (uiState.value as? UiState.Success)?.data?.calendar?.let { calendar ->
+                        calendarCache[YearMonth.from(selectedDate)] = calendar.dates
                     }
                     updateContentForDate(selectedDate)
                     emitToastSideEffect("삭제가 완료되었어요.")

@@ -28,4 +28,5 @@ interface AuthRepository {
     suspend fun saveUserId(userId: Long)
     suspend fun logout(): Result<Unit>
     suspend fun withdraw(): Result<Unit>
+    suspend fun clearSession()
 }

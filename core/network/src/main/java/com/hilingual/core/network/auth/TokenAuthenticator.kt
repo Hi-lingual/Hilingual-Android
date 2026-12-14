@@ -15,11 +15,11 @@
  */
 package com.hilingual.core.network.auth
 
-import com.hilingual.core.common.app.AppRestarter
-import com.hilingual.core.common.app.SessionCleaner
+import com.hilingual.core.common.app.SessionManager
 import com.hilingual.core.network.constant.AUTHORIZATION
 import com.hilingual.core.network.constant.BEARER
 import dagger.Lazy
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.runBlocking
@@ -35,54 +35,67 @@ import timber.log.Timber
 class TokenAuthenticator @Inject constructor(
     private val tokenProvider: TokenProvider,
     private val tokenRefreshService: TokenRefreshService,
-    private val appRestarter: AppRestarter,
-    private val sessionCleaner: Lazy<SessionCleaner>,
+    private val sessionManager: Lazy<SessionManager>,
 ) : Authenticator {
 
     private val mutex = Mutex()
 
-    override fun authenticate(route: Route?, response: Response): Request? = runBlocking {
-        handleAuthentication(response)
+    override fun authenticate(route: Route?, response: Response): Request? {
+        val requestToken = response.request.header(AUTHORIZATION) ?: return null
+        if (response.responseCount() > MAX_AUTH_ATTEMPTS) return null
+
+        return runBlocking {
+            mutex.withLock { reauthenticate(response.request, requestToken) }
+        }
     }
 
-    private suspend fun handleAuthentication(response: Response): Request? = mutex.withLock {
-        val requestToken = response.request.header(AUTHORIZATION)
+    private suspend fun reauthenticate(request: Request, requestToken: String): Request? {
         Timber.d("인증 필요. 요청 토큰: $requestToken")
 
-        // 현재 저장된 토큰과 방금 실패한 요청의 토큰을 비교합니다.
-        val currentToken = tokenProvider.getAccessToken()
+        val currentToken = tokenProvider.getAccessToken() ?: return null
         if (requestToken != "$BEARER $currentToken") {
-            // 다른 스레드에서 이미 토큰이 갱신되어, 현재 요청은 새 토큰으로 재시도하면 될 경우
-            Timber.d("토큰 이미 갱신됨. 새 토큰으로 재시도: $BEARER $currentToken")
-            return response.request.newBuilder()
-                .header(AUTHORIZATION, "$BEARER $currentToken")
-                .build()
+            Timber.d("토큰 이미 갱신됨. 새 토큰으로 재시도")
+            return request.withAccessToken(currentToken)
         }
 
-        // 토큰 재발급 로직 실행
         val refreshToken = tokenProvider.getRefreshToken() ?: run {
-            Timber.d("리프레시 토큰 없음. 토큰 삭제 및 앱 재시작.")
-            tokenProvider.clearTokens()
-            sessionCleaner.get().clear()
-            appRestarter.restartApp()
-            return@withLock null
+            Timber.d("리프레시 토큰 없음. 세션 종료.")
+            return expireSession()
         }
 
         Timber.d("토큰 재발급 시도.")
-        val result = tokenRefreshService.refreshToken(refreshToken)
+        return tokenRefreshService.refreshToken(refreshToken).fold(
+            onSuccess = { (newAccessToken, _) ->
+                Timber.d("토큰 재발급 성공. 요청 재시도.")
+                request.withAccessToken(newAccessToken)
+            },
+            onFailure = { throwable ->
+                if (throwable is IOException) {
+                    Timber.d(throwable, "토큰 재발급 네트워크 실패. 세션 유지.")
+                    null
+                } else {
+                    Timber.d(throwable, "토큰 재발급 실패. 세션 종료.")
+                    expireSession()
+                }
+            },
+        )
+    }
 
-        return if (result.isSuccess) {
-            val (newAccessToken, _) = result.getOrThrow()
-            Timber.d("토큰 재발급 성공. 요청 재시도.")
-            response.request.newBuilder()
-                .header(AUTHORIZATION, "$BEARER $newAccessToken")
-                .build()
-        } else {
-            Timber.d(result.exceptionOrNull(), "토큰 재발급 실패. 토큰 삭제 및 앱 재시작.")
-            tokenProvider.clearTokens()
-            sessionCleaner.get().clear()
-            appRestarter.restartApp()
-            null
-        }
+    private suspend fun expireSession(): Request? {
+        tokenProvider.clearTokens()
+        sessionManager.get().endSession()
+        return null
+    }
+
+    private fun Request.withAccessToken(accessToken: String): Request =
+        newBuilder()
+            .header(AUTHORIZATION, "$BEARER $accessToken")
+            .build()
+
+    private fun Response.responseCount(): Int =
+        generateSequence(this) { it.priorResponse }.count()
+
+    private companion object {
+        const val MAX_AUTH_ATTEMPTS = 2
     }
 }

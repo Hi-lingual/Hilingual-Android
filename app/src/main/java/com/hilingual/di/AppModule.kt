@@ -16,9 +16,9 @@
 package com.hilingual.di
 
 import com.hilingual.app.AppRestarterImpl
-import com.hilingual.app.SessionCleanerImpl
+import com.hilingual.app.SessionManagerImpl
 import com.hilingual.core.common.app.AppRestarter
-import com.hilingual.core.common.app.SessionCleaner
+import com.hilingual.core.common.app.SessionManager
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -35,5 +35,5 @@ abstract class AppModule {
 
     @Binds
     @Singleton
-    abstract fun bindSessionCleaner(impl: SessionCleanerImpl): SessionCleaner
+    abstract fun bindSessionManager(impl: SessionManagerImpl): SessionManager
 }

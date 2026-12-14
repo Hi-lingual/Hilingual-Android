@@ -314,6 +314,7 @@ internal fun HomeRoute(
                     )
                     navigateToDiaryFeedback(diaryId)
                 },
+                onDeleteClick = viewModel::deleteDiary,
                 onPublishClick = viewModel::publishDiary,
                 onUnpublishClick = viewModel::unpublishDiary,
                 tracker = tracker,
@@ -373,6 +374,7 @@ private fun HomeScreen(
     onRecoveryClick: (LocalDate) -> Unit,
     onWriteDiaryClick: (selectedDate: LocalDate, mode: DiaryWriteMode) -> Unit,
     onDiaryPreviewClick: (diaryId: Long) -> Unit,
+    onDeleteClick: (diaryId: Long) -> Unit,
     onPublishClick: (diaryId: Long) -> Unit,
     onUnpublishClick: (diaryId: Long) -> Unit,
     tracker: Tracker,
@@ -453,6 +455,7 @@ private fun HomeScreen(
             onRecoveryClick = onRecoveryClick,
             onWriteDiaryClick = onWriteDiaryClick,
             onDiaryPreviewClick = onDiaryPreviewClick,
+            onDeleteClick = onDeleteClick,
             onPublishClick = onPublishClick,
             onUnpublishClick = onUnpublishClick,
         )
@@ -468,6 +471,7 @@ private fun HomeDiaryFooter(
     onRecoveryClick: (LocalDate) -> Unit,
     onWriteDiaryClick: (selectedDate: LocalDate, mode: DiaryWriteMode) -> Unit,
     onDiaryPreviewClick: (diaryId: Long) -> Unit,
+    onDeleteClick: (diaryId: Long) -> Unit,
     onPublishClick: (diaryId: Long) -> Unit,
     onUnpublishClick: (diaryId: Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -509,7 +513,21 @@ private fun HomeDiaryFooter(
                                     homeState.hideMoreMenu()
                                 }
                             },
-                            onDeleteClick = { /* onDeleteClick(diary.diaryId) 수정기능 도입까지 삭제 기능 지원중단 */ },
+                            onDeleteMenuClick = {
+                                tracker.logPageAction(
+                                    trigger = TriggerType.CLICK,
+                                    page = HOME,
+                                    action = "delete_modal",
+                                )
+                            },
+                            onDeleteClick = {
+                                tracker.logPageAction(
+                                    trigger = TriggerType.CLICK,
+                                    page = HOME,
+                                    action = "delete_btn",
+                                )
+                                onDeleteClick(diary.diaryId)
+                            },
                             onPublishClick = { onPublishClick(diary.diaryId) },
                             onUnpublishClick = { onUnpublishClick(diary.diaryId) },
                         )
@@ -608,10 +626,6 @@ private fun HomeDiaryFooter(
 
                 DiaryCardState.RECOVERY_EXHAUSTED ->
                     DiaryEmptyCard(type = DiaryEmptyCardType.RECOVERY_EXHAUSTED)
-
-                DiaryCardState.REWRITE_DISABLED,
-                DiaryCardState.PAST,
-                -> DiaryEmptyCard(type = DiaryEmptyCardType.PAST)
             }
         }
     }
@@ -669,6 +683,7 @@ private fun HomeScreenPreview() {
             onRecoveryClick = {},
             onWriteDiaryClick = { _, _ -> },
             onDiaryPreviewClick = {},
+            onDeleteClick = {},
             onPublishClick = {},
             onUnpublishClick = {},
             tracker = FakeTracker(),

@@ -64,7 +64,7 @@ data class HomeUiState(
                     topicEn = "What is your favorite season?",
                     remainingTime = -1,
                 ),
-                cardState = DiaryCardState.PAST,
+                cardState = DiaryCardState.WRITABLE,
             ),
         )
     }
@@ -88,7 +88,7 @@ data class HomeDiaryUiState(
     val isDiaryTempExist: Boolean = false,
     val diaryThumbnail: DiaryThumbnailUiModel? = null,
     val todayTopic: TodayTopicUiModel? = null,
-    val cardState: DiaryCardState = DiaryCardState.PAST,
+    val cardState: DiaryCardState = DiaryCardState.WRITABLE,
 ) {
     fun update(
         selectedDate: LocalDate,
@@ -130,28 +130,22 @@ data class HomeDiaryUiState(
             )
         }
 
-        if (selectedDateModel.isWritable(today)) {
-            val topicState = if (fetchedTopic?.remainingTime == -1) {
-                DiaryCardState.REWRITE_DISABLED
-            } else {
-                DiaryCardState.WRITABLE
-            }
-
+        val isDeletedDate = fetchedTopic?.remainingTime == -1
+        if (selectedDateModel.isWritable(today) && !isDeletedDate) {
             return copy(
-                cardState = topicState,
+                cardState = DiaryCardState.WRITABLE,
                 diaryThumbnail = null,
                 todayTopic = fetchedTopic,
                 isDiaryTempExist = isTempExist,
             )
         }
 
-        val pastState = when {
-            recoveryTickets > 0 -> DiaryCardState.RECOVERABLE
-            else -> DiaryCardState.RECOVERY_EXHAUSTED
-        }
-
         return copy(
-            cardState = pastState,
+            cardState = if (recoveryTickets > 0) {
+                DiaryCardState.RECOVERABLE
+            } else {
+                DiaryCardState.RECOVERY_EXHAUSTED
+            },
             diaryThumbnail = null,
             todayTopic = null,
             isDiaryTempExist = isTempExist,
