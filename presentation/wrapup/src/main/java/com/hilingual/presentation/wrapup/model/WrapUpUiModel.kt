@@ -3,9 +3,9 @@ package com.hilingual.presentation.wrapup.model
 import androidx.compose.runtime.Immutable
 import com.hilingual.data.wrapup.model.WrapUpDiaryType
 import com.hilingual.data.wrapup.model.WrapUpModel
-import com.hilingual.data.wrapup.model.WrapUpTimeType as DataWrapUpTimeType
 import java.time.LocalDateTime
 import java.time.LocalTime
+import com.hilingual.data.wrapup.model.WrapUpTimeType as DataWrapUpTimeType
 
 @Immutable
 internal data class WrapUpUiModel(

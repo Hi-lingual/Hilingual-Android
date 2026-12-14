@@ -5,5 +5,4 @@ internal enum class WrapUpTimeType(val title: String, val description: String) {
     DAYDREAMER("Daydreamer", "바쁜 하루 틈틈이 기록을 남겼어요."),
     GOLDEN_HOUR("Golden Hour", "하루를 마무리하며 오늘을 돌아봤어요."),
     NIGHT_OWL("Night Owl", "깊은 밤, 가장 솔직한 이야기를 썼어요."),
-    ;
 }

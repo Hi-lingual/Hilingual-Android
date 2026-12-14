@@ -6,5 +6,4 @@ internal enum class WrapUpLevel(val title: String, val subtitle: String, val des
     ON_A_ROLL("On a Roll", "흐름을 탄 기록러", "영어 일기가 일상에 자리 잡기 시작했어요"),
     LOCKED_IN("Locked In", "몰입한 기록러", "한번 시작하면 멈추지 않는 꾸준함을 가졌어요"),
     BUILT_DIFFERENT("Built Different", "차원이 다른 기록러", "올해 하이링구얼을 가장 꽉 채워 쓴 사람 중 하나예요"),
-    ;
 }

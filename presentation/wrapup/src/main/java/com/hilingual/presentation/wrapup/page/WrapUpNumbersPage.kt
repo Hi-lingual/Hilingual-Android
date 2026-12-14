@@ -57,8 +57,20 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                NumberCard("You wrote", data.numbers.entries.toString(), "Entries", colors.wrapUpLamp, Modifier.weight(1f))
-                NumberCard("You wrote", formatLetters(data.numbers.letters), "Letters", colors.wrapUpMist, Modifier.weight(1f))
+                NumberCard(
+                    "You wrote",
+                    data.numbers.entries.toString(),
+                    "Entries",
+                    colors.wrapUpLamp,
+                    Modifier.weight(1f),
+                )
+                NumberCard(
+                    "You wrote",
+                    formatLetters(data.numbers.letters),
+                    "Letters",
+                    colors.wrapUpMist,
+                    Modifier.weight(1f),
+                )
             }
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 NumberCard(

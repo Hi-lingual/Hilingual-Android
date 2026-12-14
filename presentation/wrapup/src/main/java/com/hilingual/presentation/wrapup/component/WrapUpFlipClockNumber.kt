@@ -45,7 +45,9 @@ internal fun WrapUpFlipClockNumber(number: Int, delayMillis: Int, modifier: Modi
         }
         if (lower.value < 1f) {
             Box(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(CLOCK_HALF_HEIGHT).clipToBounds()
+                modifier = Modifier.align(
+                    Alignment.BottomCenter,
+                ).fillMaxWidth().height(CLOCK_HALF_HEIGHT).clipToBounds()
                     .background(white),
             ) {
                 ClockNumberFace("00", Modifier.offset(y = -CLOCK_HALF_HEIGHT))
