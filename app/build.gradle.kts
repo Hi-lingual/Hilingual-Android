@@ -32,6 +32,12 @@ val properties = Properties().apply {
     }
 }
 
+aboutLibraries {
+    collect {
+        configPath.set(layout.projectDirectory.dir("aboutlibraries"))
+    }
+}
+
 android {
     namespace = "com.hilingual"
 

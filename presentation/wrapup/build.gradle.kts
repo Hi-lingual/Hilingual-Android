@@ -6,10 +6,6 @@ plugins {
 
 android {
     setNamespace("presentation.wrapup")
-
-    defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
 }
 
 dependencies {
@@ -18,8 +14,4 @@ dependencies {
 
     implementation(platform(libs.coil.bom))
     implementation(libs.bundles.coil)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.coroutines.test)
-    androidTestImplementation(libs.androidx.junit)
 }
