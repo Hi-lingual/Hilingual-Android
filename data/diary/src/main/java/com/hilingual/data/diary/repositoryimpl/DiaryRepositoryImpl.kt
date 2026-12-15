@@ -33,7 +33,7 @@ import com.hilingual.data.diary.dto.response.DiaryFeedbackCreateResponseDto
 import com.hilingual.data.diary.model.BookmarkResult
 import com.hilingual.data.diary.model.DiaryContentModel
 import com.hilingual.data.diary.model.DiaryFeedbackCreateResult
-import com.hilingual.data.diary.model.DiaryFeedbackCreateStatus
+import com.hilingual.data.diary.model.DiaryFeedbackFailureReason
 import com.hilingual.data.diary.model.DiaryFeedbackModel
 import com.hilingual.data.diary.model.DiaryRecommendExpressionModel
 import com.hilingual.data.diary.model.PhraseBookmarkModel
@@ -47,6 +47,8 @@ import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import timber.log.Timber
+
+private const val FEEDBACK_SUCCESS_CODE = 20000
 
 internal class DiaryRepositoryImpl @Inject constructor(
     private val diaryRemoteDataSource: DiaryRemoteDataSource,
@@ -133,29 +135,18 @@ internal class DiaryRepositoryImpl @Inject constructor(
     ): DiaryFeedbackCreateResult = httpErrorResponseParser.recoverServerError(
         request = { request().toFeedbackCreateResult() },
         recover = { response ->
-            when (val status = DiaryFeedbackCreateStatus.getOrError(response.code)) {
-                DiaryFeedbackCreateStatus.TEXT_TOO_LONG,
-                DiaryFeedbackCreateStatus.SPECIAL_CHARACTER,
-                -> DiaryFeedbackCreateResult.Failure(status)
-
-                else -> null
-            }
+            DiaryFeedbackFailureReason.fromCode(response.code)?.let { DiaryFeedbackCreateResult.Failure(it) }
         },
     )
 
-    private fun BaseResponse<DiaryFeedbackCreateResponseDto>.toFeedbackCreateResult(): DiaryFeedbackCreateResult =
-        when (val status = DiaryFeedbackCreateStatus.getOrError(code)) {
-            DiaryFeedbackCreateStatus.SUCCESS -> {
-                val feedback = checkNotNull(data) { "Diary feedback response is missing data" }
-                DiaryFeedbackCreateResult.Success(feedback.toModel())
-            }
+    private fun BaseResponse<DiaryFeedbackCreateResponseDto>.toFeedbackCreateResult(): DiaryFeedbackCreateResult {
+        val failure = DiaryFeedbackFailureReason.fromCode(code)
+        if (failure != null) return DiaryFeedbackCreateResult.Failure(failure)
 
-            DiaryFeedbackCreateStatus.TEXT_TOO_LONG,
-            DiaryFeedbackCreateStatus.SPECIAL_CHARACTER,
-            -> DiaryFeedbackCreateResult.Failure(status)
-
-            DiaryFeedbackCreateStatus.UNKNOWN -> error("Unexpected diary feedback response code: $code")
-        }
+        check(code == FEEDBACK_SUCCESS_CODE) { "Unexpected diary feedback response code: $code" }
+        val feedback = checkNotNull(data) { "Diary feedback response is missing data" }
+        return DiaryFeedbackCreateResult.Success(feedback.toModel())
+    }
 
     override suspend fun patchDiaryPublish(diaryId: Long): Result<Unit> =
         suspendRunCatching {

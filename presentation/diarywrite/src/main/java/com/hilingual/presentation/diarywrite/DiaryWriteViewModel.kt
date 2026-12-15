@@ -30,7 +30,7 @@ import com.hilingual.core.common.widget.WidgetUpdater
 import com.hilingual.core.navigation.DiaryWriteMode
 import com.hilingual.data.calendar.repository.CalendarRepository
 import com.hilingual.data.diary.model.DiaryFeedbackCreateResult
-import com.hilingual.data.diary.model.DiaryFeedbackCreateStatus
+import com.hilingual.data.diary.model.DiaryFeedbackFailureReason
 import com.hilingual.data.diary.repository.DiaryLocalRepository
 import com.hilingual.data.diary.repository.DiaryRepository
 import com.hilingual.data.diary.repository.MilestoneRepository
@@ -145,17 +145,7 @@ internal class DiaryWriteViewModel @Inject constructor(
                                 .onLogFailure { }
                         }
 
-                        is DiaryFeedbackCreateResult.Failure -> {
-                            val failureType = when (result.status) {
-                                DiaryFeedbackCreateStatus.TEXT_TOO_LONG -> DiaryFeedbackFailureType.TEXT_TOO_LONG
-
-                                DiaryFeedbackCreateStatus.SPECIAL_CHARACTER ->
-                                    DiaryFeedbackFailureType.SPECIAL_CHARACTER
-
-                                else -> DiaryFeedbackFailureType.UNKNOWN
-                            }
-                            showFeedbackFailure(failureType)
-                        }
+                        is DiaryFeedbackCreateResult.Failure -> showFeedbackFailure(result.reason.toFailureType())
                     }
                 }
                 .onLogFailure {
@@ -242,6 +232,11 @@ internal class DiaryWriteViewModel @Inject constructor(
                 .onLogFailure { }
         }
     }
+}
+
+private fun DiaryFeedbackFailureReason.toFailureType(): DiaryFeedbackFailureType = when (this) {
+    DiaryFeedbackFailureReason.TEXT_TOO_LONG -> DiaryFeedbackFailureType.TEXT_TOO_LONG
+    DiaryFeedbackFailureReason.SPECIAL_CHARACTER -> DiaryFeedbackFailureType.SPECIAL_CHARACTER
 }
 
 internal sealed interface DiaryWriteSideEffect {
