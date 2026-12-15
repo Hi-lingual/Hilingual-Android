@@ -34,10 +34,12 @@ internal fun WrapUpDiaryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     titleColor: Color = HilingualTheme.colors.hilingualBlue,
+    isClickable: Boolean = true,
 ) {
     Column(
         modifier = modifier.fillMaxWidth().height(169.dp).clip(RoundedCornerShape(8.dp))
-            .background(HilingualTheme.colors.white).clickable(onClick = onClick),
+            .background(HilingualTheme.colors.white)
+            .then(if (isClickable) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         WrapUpSingleLineText(
             text = title,

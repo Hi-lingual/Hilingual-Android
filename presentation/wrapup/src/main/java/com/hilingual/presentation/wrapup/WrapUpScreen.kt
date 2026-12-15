@@ -178,6 +178,11 @@ private fun WrapUpStoryLayout(
         !state.isWritingCapsule &&
         !state.isSealingAnimationPlaying &&
         selectedDiary == null
+    val diaryBackgroundModifier = if (state.page == WrapUpPage.DIARY && selectedDiary != null) {
+        Modifier.noRippleClickable { state.selectedDiaryId = null }
+    } else {
+        Modifier
+    }
     val systemBars = WindowInsets.systemBars
     val storyInsets = if (state.page == WrapUpPage.COVER) {
         systemBars.union(WindowInsets(bottom = 42.dp))
@@ -188,6 +193,7 @@ private fun WrapUpStoryLayout(
         modifier = Modifier.fillMaxSize().statusBarColor(HilingualTheme.colors.wrapUpNightBase)
             .windowInsetsPadding(storyInsets)
             .then(if (state.isWritingCapsule) Modifier.imePadding() else Modifier)
+            .then(diaryBackgroundModifier)
             .wrapUpStoryGestures(
                 page = state.page,
                 pages = pages,

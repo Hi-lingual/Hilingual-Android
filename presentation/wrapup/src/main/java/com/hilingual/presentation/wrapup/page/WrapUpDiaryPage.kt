@@ -255,8 +255,9 @@ internal fun WrapUpDiaryPage(
                         diary = diary,
                         title = title,
                         titleColor = titleColor,
-                        onClick = { if (activeId == null) onDiaryClick(diary) },
+                        onClick = { onDiaryClick(diary) },
                         modifier = Modifier.fillMaxSize(),
+                        isClickable = activeId == null && selectedDiaryId == null,
                     )
                 }
             }
