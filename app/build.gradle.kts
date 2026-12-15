@@ -110,6 +110,10 @@ dependencies {
     // other dependencies
     implementation(libs.timber)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.hilt.work)
+    ksp(libs.hilt.compiler.androidx)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(platform(libs.coil.bom))
     implementation(libs.bundles.coil)

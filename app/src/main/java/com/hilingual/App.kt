@@ -28,12 +28,10 @@ import com.hilingual.core.common.util.HilingualReleaseTree
 import com.hilingual.core.common.widget.WidgetUpdater
 import com.hilingual.core.notification.HilingualNotificationManager
 import com.hilingual.core.work.scheduler.HilingualWorkManagerConfigurator
-import com.hilingual.data.config.repository.ConfigRepository
 import com.hilingual.data.notification.repository.ReminderRepository
-import com.hilingual.launcher.LauncherIconManager
+import com.hilingual.launcher.WrapUpLauncherIconSync
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
-import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,10 +65,7 @@ class App : Application(), SingletonImageLoader.Factory {
     lateinit var reminderRepository: ReminderRepository
 
     @Inject
-    lateinit var configRepository: ConfigRepository
-
-    @Inject
-    internal lateinit var launcherIconManager: LauncherIconManager
+    internal lateinit var wrapUpLauncherIconSync: WrapUpLauncherIconSync
 
     override fun onCreate() {
         super.onCreate()
@@ -85,7 +80,7 @@ class App : Application(), SingletonImageLoader.Factory {
         updateWidgets()
         Wisp.initialize()
         restoreReminderAlarm()
-        updateWrapUpIconOnStartup()
+        wrapUpLauncherIconSync.start(applicationScope)
     }
 
     override fun newImageLoader(context: Context): ImageLoader = imageLoader.get()
@@ -136,16 +131,6 @@ class App : Application(), SingletonImageLoader.Factory {
     private fun restoreReminderAlarm() {
         applicationScope.launch {
             reminderRepository.rescheduleIfEnabled().onFailure(Timber::e)
-        }
-    }
-
-    private fun updateWrapUpIconOnStartup() {
-        applicationScope.launch {
-            configRepository.getActivatedWrapUpConfig()
-                .onSuccess { config ->
-                    launcherIconManager.updateIcon(config.isVisibleAt(Instant.now())).onFailure(Timber::e)
-                }
-                .onFailure(Timber::e)
         }
     }
 }

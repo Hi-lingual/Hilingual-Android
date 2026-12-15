@@ -12,7 +12,7 @@ data class WrapUpConfigModel(
         now >= startAt &&
         now <= endAt
 
-    internal fun nextVisibilityChangeAfter(now: Instant): Instant? {
+    fun nextVisibilityChangeAfter(now: Instant): Instant? {
         if (startAt == null || endAt == null || startAt > endAt) return null
         return when {
             now < startAt -> startAt
