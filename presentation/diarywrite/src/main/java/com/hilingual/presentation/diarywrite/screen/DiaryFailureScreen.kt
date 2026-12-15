@@ -71,7 +71,6 @@ internal fun DiaryFailureScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             BackTopAppBar(
-                modifier = Modifier.height(51.dp),
                 onBackClicked = onBackClick,
                 title = null,
             )
