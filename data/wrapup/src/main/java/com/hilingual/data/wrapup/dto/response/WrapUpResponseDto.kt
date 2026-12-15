@@ -10,6 +10,7 @@ import com.hilingual.data.wrapup.model.WrapUpWritingTimeModel
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.format.DateTimeParseException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -36,7 +37,7 @@ data class WrapUpNumbersDto(
 data class WrapUpWritingTimeDto(
     @SerialName("timeType") val timeType: String,
     @SerialName("averageTime") val averageTime: String,
-    @SerialName("latestDiary") val latestDiary: WrapUpDiaryDto,
+    @SerialName("latestDiary") val latestDiary: WrapUpDiaryDto? = null,
 )
 
 @Serializable
@@ -51,13 +52,13 @@ data class WrapUpDiaryDto(
 @Serializable
 data class WrapUpTimeCapsuleDto(
     @SerialName("isSealed") val isSealed: Boolean,
-    @SerialName("sealedAt") val sealedAt: String?,
+    @SerialName("sealedAt") val sealedAt: String? = null,
 )
 
 fun WrapUpResponseDto.toModel(year: Int) = WrapUpModel(
     year = year,
     nickname = nickname,
-    diaryType = WrapUpDiaryType.valueOf(diaryType),
+    diaryType = WrapUpDiaryType.entries.firstOrNull { it.name == diaryType } ?: WrapUpDiaryType.UNKNOWN,
     numbers = WrapUpNumbersModel(
         entries = numbers.entries,
         letters = numbers.letters,
@@ -69,21 +70,24 @@ fun WrapUpResponseDto.toModel(year: Int) = WrapUpModel(
     longestDiary = longestDiary?.toModel(),
     timeCapsule = WrapUpTimeCapsuleModel(
         isSealed = timeCapsule.isSealed,
-        sealedAt = timeCapsule.sealedAt?.let(LocalDateTime::parse),
+        sealedAt = timeCapsule.sealedAt?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() },
     ),
 )
 
 private fun WrapUpWritingTimeDto.toModel(): WrapUpWritingTimeModel? {
     val type = WrapUpTimeType.entries.firstOrNull { it.name == timeType } ?: return null
     val average = runCatching { LocalTime.parse(averageTime) }.getOrNull() ?: return null
-    val savedTime = latestDiary.savedTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return null
-    val diary = runCatching { latestDiary.toModel() }.getOrNull() ?: return null
+    val latest = latestDiary ?: return null
+    val savedTime = latest.savedTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return null
+    val diary = latest.toModel() ?: return null
     return WrapUpWritingTimeModel(timeType = type, averageTime = average, latestDiary = diary, savedTime = savedTime)
 }
 
-private fun WrapUpDiaryDto.toModel() = WrapUpDiaryModel(
-    id = diaryId,
-    date = LocalDate.parse(writtenDate),
-    originalText = originalText,
-    imageUrl = imageUrl,
-)
+private fun WrapUpDiaryDto.toModel(): WrapUpDiaryModel? {
+    val date = try {
+        LocalDate.parse(writtenDate)
+    } catch (_: DateTimeParseException) {
+        return null
+    }
+    return WrapUpDiaryModel(id = diaryId, date = date, originalText = originalText, imageUrl = imageUrl)
+}

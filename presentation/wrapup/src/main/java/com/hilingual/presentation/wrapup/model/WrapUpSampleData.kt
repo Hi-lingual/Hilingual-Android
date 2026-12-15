@@ -23,7 +23,7 @@ internal fun createWrapUpSampleData(): WrapUpUiModel {
     return WrapUpUiModel(
         year = 2026,
         nickname = "하링이",
-        diaryType = WrapUpLevel.ON_A_ROLL,
+        diaryType = WrapUpDiaryType.ON_A_ROLL,
         numbers = WrapUpNumbersUiModel(entries = 36, letters = 3600, longestStreak = 12, vocab = 36),
         writingTime = WrapUpWritingTimeUiModel(
             timeType = WrapUpTimeType.EARLY_BIRD,

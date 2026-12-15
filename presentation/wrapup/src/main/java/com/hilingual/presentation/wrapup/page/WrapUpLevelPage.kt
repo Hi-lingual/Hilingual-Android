@@ -51,7 +51,7 @@ import com.hilingual.presentation.wrapup.R
 import com.hilingual.presentation.wrapup.WrapUpPage
 import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
-import com.hilingual.presentation.wrapup.model.WrapUpLevel
+import com.hilingual.presentation.wrapup.model.WrapUpDiaryType
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 import com.hilingual.presentation.wrapup.motion.WrapUpEasings
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpOscillation
@@ -78,7 +78,7 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
     val description = rememberWrapUpProgress(400, 2300, WrapUpEasings.Ease)
     val tag = rememberWrapUpProgress(350, 2450, WrapUpEasings.Ease)
     val brush = if (data.diaryType ==
-        WrapUpLevel.BUILT_DIFFERENT
+        WrapUpDiaryType.BUILT_DIFFERENT
     ) {
         colors.wrapUpCardGradient
     } else {
@@ -145,10 +145,16 @@ internal fun WrapUpLevelPage(data: WrapUpUiModel, modifier: Modifier = Modifier)
                 },
             )
             val image = when (data.diaryType) {
-                WrapUpLevel.FRESH_START, WrapUpLevel.JUST_VIBING -> R.drawable.img_wrapup_card_1
-                WrapUpLevel.ON_A_ROLL -> R.drawable.img_wrapup_card_2
-                WrapUpLevel.LOCKED_IN -> R.drawable.img_wrapup_card_3
-                WrapUpLevel.BUILT_DIFFERENT -> R.drawable.img_wrapup_card_4
+                WrapUpDiaryType.UNKNOWN,
+                WrapUpDiaryType.FRESH_START,
+                WrapUpDiaryType.JUST_VIBING,
+                -> R.drawable.img_wrapup_card_1
+
+                WrapUpDiaryType.ON_A_ROLL -> R.drawable.img_wrapup_card_2
+
+                WrapUpDiaryType.LOCKED_IN -> R.drawable.img_wrapup_card_3
+
+                WrapUpDiaryType.BUILT_DIFFERENT -> R.drawable.img_wrapup_card_4
             }
             Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Canvas(modifier = Modifier.fillMaxSize()) {

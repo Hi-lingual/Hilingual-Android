@@ -3,6 +3,8 @@ package com.hilingual.data.wrapup.model
 import java.time.LocalDateTime
 import java.time.LocalTime
 
+internal const val WRAP_UP_YEAR = 2026
+
 data class WrapUpModel(
     val year: Int,
     val nickname: String,
@@ -15,6 +17,7 @@ data class WrapUpModel(
 )
 
 enum class WrapUpDiaryType {
+    UNKNOWN,
     FRESH_START,
     JUST_VIBING,
     ON_A_ROLL,

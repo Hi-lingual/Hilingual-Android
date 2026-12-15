@@ -1,17 +1,17 @@
 package com.hilingual.presentation.wrapup.model
 
 import androidx.compose.runtime.Immutable
-import com.hilingual.data.wrapup.model.WrapUpDiaryType
 import com.hilingual.data.wrapup.model.WrapUpModel
 import java.time.LocalDateTime
 import java.time.LocalTime
+import com.hilingual.data.wrapup.model.WrapUpDiaryType as DataWrapUpDiaryType
 import com.hilingual.data.wrapup.model.WrapUpTimeType as DataWrapUpTimeType
 
 @Immutable
 internal data class WrapUpUiModel(
     val year: Int,
     val nickname: String,
-    val diaryType: WrapUpLevel,
+    val diaryType: WrapUpDiaryType,
     val numbers: WrapUpNumbersUiModel,
     val writingTime: WrapUpWritingTimeUiModel?,
     val firstDiary: WrapUpDiaryUiModel?,
@@ -21,7 +21,7 @@ internal data class WrapUpUiModel(
     companion object {
         val Fake: WrapUpUiModel = createWrapUpSampleData()
         val FakeEmpty: WrapUpUiModel = Fake.copy(
-            diaryType = WrapUpLevel.FRESH_START,
+            diaryType = WrapUpDiaryType.FRESH_START,
             numbers = WrapUpNumbersUiModel(entries = 0, letters = 0, longestStreak = 0, vocab = 0),
             writingTime = null,
             firstDiary = null,
@@ -81,6 +81,18 @@ internal fun WrapUpModel.toUiModel() = WrapUpUiModel(
     ),
 )
 
-private fun WrapUpDiaryType.toUiModel() = WrapUpLevel.valueOf(name)
+private fun DataWrapUpDiaryType.toUiModel(): WrapUpDiaryType = when (this) {
+    DataWrapUpDiaryType.UNKNOWN -> WrapUpDiaryType.UNKNOWN
+    DataWrapUpDiaryType.FRESH_START -> WrapUpDiaryType.FRESH_START
+    DataWrapUpDiaryType.JUST_VIBING -> WrapUpDiaryType.JUST_VIBING
+    DataWrapUpDiaryType.ON_A_ROLL -> WrapUpDiaryType.ON_A_ROLL
+    DataWrapUpDiaryType.LOCKED_IN -> WrapUpDiaryType.LOCKED_IN
+    DataWrapUpDiaryType.BUILT_DIFFERENT -> WrapUpDiaryType.BUILT_DIFFERENT
+}
 
-private fun DataWrapUpTimeType.toUiModel() = WrapUpTimeType.valueOf(name)
+private fun DataWrapUpTimeType.toUiModel(): WrapUpTimeType = when (this) {
+    DataWrapUpTimeType.EARLY_BIRD -> WrapUpTimeType.EARLY_BIRD
+    DataWrapUpTimeType.DAYDREAMER -> WrapUpTimeType.DAYDREAMER
+    DataWrapUpTimeType.GOLDEN_HOUR -> WrapUpTimeType.GOLDEN_HOUR
+    DataWrapUpTimeType.NIGHT_OWL -> WrapUpTimeType.NIGHT_OWL
+}

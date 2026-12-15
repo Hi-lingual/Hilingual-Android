@@ -51,10 +51,10 @@ internal class WrapUpViewModel @Inject constructor(
     fun retryLoad() {
         viewModelScope.launch {
             _uiState.value = UiState.Loading
-            repository.getWrapUp(2026)
+            repository.getWrapUp()
                 .onSuccess { _uiState.value = UiState.Success(it.toUiModel()) }
                 .onLogFailure { throwable ->
-                    logApiFailure(operation = "GET /api/v1/wrap-up/2026", throwable = throwable)
+                    logApiFailure(operation = "getWrapUp", throwable = throwable)
                     _uiState.value = UiState.Failure(LoadErrorHandleAction.Retry)
                 }
         }
@@ -79,7 +79,7 @@ internal class WrapUpViewModel @Inject constructor(
         if (!capsule.canSeal || data.timeCapsule.isSealed) return
         _capsuleState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            repository.sealTimeCapsule(data.year, capsule.text)
+            repository.sealTimeCapsule(capsule.text)
                 .onSuccess {
                     _uiState.updateSuccess {
                         it.copy(timeCapsule = it.timeCapsule.copy(isSealed = true))
@@ -89,7 +89,7 @@ internal class WrapUpViewModel @Inject constructor(
                     _sideEffect.emit(WrapUpSideEffect.CapsuleSealed)
                 }
                 .onLogFailure { throwable ->
-                    logApiFailure(operation = "POST /api/v1/wrap-up/2026/time-capsule", throwable = throwable)
+                    logApiFailure(operation = "sealTimeCapsule", throwable = throwable)
                     _capsuleState.update { it.copy(isSaving = false) }
                     _sideEffect.emit(WrapUpSideEffect.ShowSealFailure)
                 }
