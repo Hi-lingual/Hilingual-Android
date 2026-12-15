@@ -22,5 +22,7 @@ import kotlinx.coroutines.flow.Flow
 interface ConfigRemoteDataSource {
     suspend fun getAppVersionInfo(): AppVersionInfo
 
+    suspend fun getActivatedWrapUpConfig(): WrapUpConfigModel
+
     fun observeWrapUpConfig(): Flow<WrapUpConfigModel>
 }

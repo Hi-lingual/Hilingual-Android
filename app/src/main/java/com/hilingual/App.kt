@@ -33,11 +33,11 @@ import com.hilingual.data.notification.repository.ReminderRepository
 import com.hilingual.launcher.LauncherIconManager
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -85,7 +85,7 @@ class App : Application(), SingletonImageLoader.Factory {
         updateWidgets()
         Wisp.initialize()
         restoreReminderAlarm()
-        observeWrapUpIcon()
+        updateWrapUpIconOnStartup()
     }
 
     override fun newImageLoader(context: Context): ImageLoader = imageLoader.get()
@@ -139,11 +139,13 @@ class App : Application(), SingletonImageLoader.Factory {
         }
     }
 
-    private fun observeWrapUpIcon() {
+    private fun updateWrapUpIconOnStartup() {
         applicationScope.launch {
-            configRepository.observeWrapUpConfig()
-                .catch { Timber.e(it) }
-                .collect { config -> launcherIconManager.updateIcon(config.isEnabled).onFailure(Timber::e) }
+            configRepository.getActivatedWrapUpConfig()
+                .onSuccess { config ->
+                    launcherIconManager.updateIcon(config.isVisibleAt(Instant.now())).onFailure(Timber::e)
+                }
+                .onFailure(Timber::e)
         }
     }
 }

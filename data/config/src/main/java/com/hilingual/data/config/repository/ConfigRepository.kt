@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
 interface ConfigRepository {
     suspend fun getAppVersionInfo(): Result<AppVersionInfo>
 
-    fun observeWrapUpConfig(): Flow<WrapUpConfigModel>
+    suspend fun getActivatedWrapUpConfig(): Result<WrapUpConfigModel>
 
     fun observeWrapUpVisibility(): Flow<Boolean>
 }

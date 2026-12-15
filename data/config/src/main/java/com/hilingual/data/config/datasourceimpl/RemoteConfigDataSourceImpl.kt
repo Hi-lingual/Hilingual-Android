@@ -63,6 +63,11 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
         )
     }
 
+    override suspend fun getActivatedWrapUpConfig(): WrapUpConfigModel {
+        remoteConfig.ensureInitialized().await()
+        return readWrapUpConfig()
+    }
+
     override fun observeWrapUpConfig(): Flow<WrapUpConfigModel> = callbackFlow {
         trySend(readWrapUpConfig())
         val registration = remoteConfig.addOnConfigUpdateListener(object : ConfigUpdateListener {

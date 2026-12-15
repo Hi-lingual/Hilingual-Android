@@ -37,11 +37,12 @@ internal class ConfigRepositoryImpl @Inject constructor(
             configRemoteDataSource.getAppVersionInfo()
         }
 
-    override fun observeWrapUpConfig(): Flow<WrapUpConfigModel> =
-        configRemoteDataSource.observeWrapUpConfig().distinctUntilChanged()
+    override suspend fun getActivatedWrapUpConfig(): Result<WrapUpConfigModel> =
+        suspendRunCatching { configRemoteDataSource.getActivatedWrapUpConfig() }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeWrapUpVisibility(): Flow<Boolean> = observeWrapUpConfig()
+    override fun observeWrapUpVisibility(): Flow<Boolean> = configRemoteDataSource.observeWrapUpConfig()
+        .distinctUntilChanged()
         .transformLatest { config ->
             var now = Instant.now()
             emit(config.isVisibleAt(now))
