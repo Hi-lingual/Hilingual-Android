@@ -50,12 +50,11 @@ internal fun WrapUpRoute(
         shouldRetry = uiState is UiState.Failure,
         onRetry = viewModel::retryLoad,
     )
-    val config by viewModel.config.collectAsStateWithLifecycle()
+    val isWrapUpVisible by viewModel.isWrapUpVisible.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val surveyUri = WRAP_UP_SURVEY_URL.toUri()
-    val isWrapUpVisible = config?.isVisibleAt()
     LaunchedEffect(isWrapUpVisible) {
         if (isWrapUpVisible == false) close()
     }

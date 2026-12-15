@@ -8,7 +8,6 @@ import com.hilingual.core.common.extension.stateInWhileSubscribed
 import com.hilingual.core.common.extension.updateSuccess
 import com.hilingual.core.common.model.LoadErrorHandleAction
 import com.hilingual.core.common.util.UiState
-import com.hilingual.data.config.model.WrapUpConfigModel
 import com.hilingual.data.config.repository.ConfigRepository
 import com.hilingual.data.wrapup.repository.WrapUpRepository
 import com.hilingual.presentation.wrapup.model.WrapUpUiModel
@@ -29,8 +28,8 @@ internal class WrapUpViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     configRepository: ConfigRepository,
 ) : ViewModel() {
-    val config = configRepository.observeWrapUpConfig()
-        .map<WrapUpConfigModel, WrapUpConfigModel?> { it }
+    val isWrapUpVisible = configRepository.observeWrapUpVisibility()
+        .map<Boolean, Boolean?> { it }
         .stateInWhileSubscribed(scope = viewModelScope, initialValue = null)
 
     private val _uiState = MutableStateFlow<UiState<WrapUpUiModel>>(UiState.Loading)

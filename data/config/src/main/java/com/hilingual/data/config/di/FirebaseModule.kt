@@ -52,8 +52,8 @@ object FirebaseModule {
                 KEY_MIN_FORCE_VERSION to STABLE_VERSION,
                 KEY_LATEST_VERSION to STABLE_VERSION,
                 KEY_WRAPUP_ENABLED to wrapUpDefaults.isEnabled,
-                KEY_WRAPUP_START_AT to wrapUpDefaults.startAt,
-                KEY_WRAPUP_END_AT to wrapUpDefaults.endAt,
+                KEY_WRAPUP_START_AT to "",
+                KEY_WRAPUP_END_AT to "",
             ),
         )
 

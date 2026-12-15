@@ -32,6 +32,7 @@ import com.hilingual.data.config.datasource.ConfigRemoteDataSource
 import com.hilingual.data.config.model.AppVersion
 import com.hilingual.data.config.model.AppVersionInfo
 import com.hilingual.data.config.model.WrapUpConfigModel
+import com.hilingual.data.config.model.toWrapUpInstantOrNull
 import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -95,8 +96,8 @@ internal class RemoteConfigDataSourceImpl @Inject constructor(
 
     private fun readWrapUpConfig() = WrapUpConfigModel(
         isEnabled = readWrapUpEnabled(),
-        startAt = remoteConfig.getString(KEY_WRAPUP_START_AT),
-        endAt = remoteConfig.getString(KEY_WRAPUP_END_AT),
+        startAt = remoteConfig.getString(KEY_WRAPUP_START_AT).toWrapUpInstantOrNull(),
+        endAt = remoteConfig.getString(KEY_WRAPUP_END_AT).toWrapUpInstantOrNull(),
     )
 
     private fun readWrapUpEnabled(): Boolean {

@@ -25,7 +25,6 @@ import com.hilingual.core.common.model.Milestone
 import com.hilingual.core.common.util.UiState
 import com.hilingual.data.calendar.model.CalendarStatus
 import com.hilingual.data.calendar.repository.CalendarRepository
-import com.hilingual.data.config.model.WrapUpConfigModel
 import com.hilingual.data.config.repository.ConfigRepository
 import com.hilingual.data.diary.repository.DiaryLocalRepository
 import com.hilingual.data.diary.repository.DiaryRepository
@@ -68,8 +67,8 @@ class HomeViewModel @Inject constructor(
     private val notificationRepository: NotificationRepository,
 ) : ViewModel() {
 
-    val wrapUpConfig = configRepository.observeWrapUpConfig()
-        .stateInWhileSubscribed(scope = viewModelScope, initialValue = WrapUpConfigModel())
+    val isWrapUpVisible = configRepository.observeWrapUpVisibility()
+        .stateInWhileSubscribed(scope = viewModelScope, initialValue = false)
 
     private val _uiState = MutableStateFlow<UiState<HomeUiState>>(UiState.Loading)
     val uiState: StateFlow<UiState<HomeUiState>> = _uiState.asStateFlow()

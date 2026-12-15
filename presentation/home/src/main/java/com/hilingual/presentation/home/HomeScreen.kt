@@ -114,7 +114,7 @@ internal fun HomeRoute(
     homeState: HomeState = rememberHomeState(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val wrapUpConfig by viewModel.wrapUpConfig.collectAsStateWithLifecycle()
+    val isWrapUpVisible by viewModel.isWrapUpVisible.collectAsStateWithLifecycle()
     val milestone by viewModel.milestone.collectAsStateWithLifecycle()
     val dialogTrigger = LocalDialogTrigger.current
     val messageController = LocalMessageController.current
@@ -280,7 +280,7 @@ internal fun HomeRoute(
             HomeScreen(
                 paddingValues = paddingValues,
                 uiState = state.data,
-                isWrapUpVisible = wrapUpConfig.isVisibleAt(),
+                isWrapUpVisible = isWrapUpVisible,
                 onWrapUpClick = {
                     tracker.logPageAction(trigger = TriggerType.CLICK, page = HOME, action = "yearend")
                     navigateToWrapUp()

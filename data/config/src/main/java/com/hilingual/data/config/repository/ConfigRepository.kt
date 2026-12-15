@@ -23,4 +23,6 @@ interface ConfigRepository {
     suspend fun getAppVersionInfo(): Result<AppVersionInfo>
 
     fun observeWrapUpConfig(): Flow<WrapUpConfigModel>
+
+    fun observeWrapUpVisibility(): Flow<Boolean>
 }
