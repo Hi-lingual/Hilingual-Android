@@ -135,6 +135,12 @@ internal fun WrapUpRoute(
                 onWriteDiary = {
                     if (!isClosing) {
                         isClosing = true
+                        tracker.logPageAction(
+                            trigger = TriggerType.CLICK,
+                            page = Page.WRAPUP,
+                            action = "diary_write",
+                            properties = properties + ("open_time" to System.currentTimeMillis()),
+                        )
                         onWriteDiary()
                     }
                 },
