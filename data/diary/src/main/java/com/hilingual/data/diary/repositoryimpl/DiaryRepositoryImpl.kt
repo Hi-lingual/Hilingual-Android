@@ -27,7 +27,7 @@ import androidx.work.workDataOf
 import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.core.common.util.toIsoDate
 import com.hilingual.core.network.model.BaseResponse
-import com.hilingual.core.network.util.HttpErrorResponseParser
+import com.hilingual.core.network.util.toBaseResponseOrNull
 import com.hilingual.data.diary.datasource.DiaryRemoteDataSource
 import com.hilingual.data.diary.dto.response.DiaryFeedbackCreateResponseDto
 import com.hilingual.data.diary.model.BookmarkResult
@@ -46,6 +46,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import retrofit2.HttpException
 import timber.log.Timber
 
 private const val FEEDBACK_SUCCESS_CODE = 20000
@@ -53,7 +54,6 @@ private const val FEEDBACK_SUCCESS_CODE = 20000
 internal class DiaryRepositoryImpl @Inject constructor(
     private val diaryRemoteDataSource: DiaryRemoteDataSource,
     private val fileUploaderRepository: FileUploaderRepository,
-    private val httpErrorResponseParser: HttpErrorResponseParser,
     @ApplicationContext private val context: Context,
 ) : DiaryRepository {
     override suspend fun getDiaryContent(diaryId: Long): Result<DiaryContentModel> =
@@ -132,12 +132,15 @@ internal class DiaryRepositoryImpl @Inject constructor(
 
     private suspend fun requestFeedback(
         request: suspend () -> BaseResponse<DiaryFeedbackCreateResponseDto>,
-    ): DiaryFeedbackCreateResult = httpErrorResponseParser.recoverServerError(
-        request = { request().toFeedbackCreateResult() },
-        recover = { response ->
-            DiaryFeedbackFailureReason.fromCode(response.code)?.let { DiaryFeedbackCreateResult.Failure(it) }
-        },
-    )
+    ): DiaryFeedbackCreateResult = try {
+        request().toFeedbackCreateResult()
+    } catch (exception: HttpException) {
+        if (exception.code() !in 500..599) throw exception
+
+        val response = exception.toBaseResponseOrNull() ?: throw exception
+        val reason = DiaryFeedbackFailureReason.fromCode(response.code) ?: throw exception
+        DiaryFeedbackCreateResult.Failure(reason)
+    }
 
     private fun BaseResponse<DiaryFeedbackCreateResponseDto>.toFeedbackCreateResult(): DiaryFeedbackCreateResult {
         val failure = DiaryFeedbackFailureReason.fromCode(code)
