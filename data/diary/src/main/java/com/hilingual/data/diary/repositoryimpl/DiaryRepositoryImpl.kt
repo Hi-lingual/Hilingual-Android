@@ -143,26 +143,28 @@ internal class DiaryRepositoryImpl @Inject constructor(
             }
         }.getOrNull()
 
-        DiaryFeedbackCreateResult.Failure(
-            when (status) {
-                DiaryFeedbackCreateStatus.TEXT_TOO_LONG,
-                DiaryFeedbackCreateStatus.SPECIAL_CHARACTER,
-                -> status
+        when (status) {
+            DiaryFeedbackCreateStatus.TEXT_TOO_LONG,
+            DiaryFeedbackCreateStatus.SPECIAL_CHARACTER,
+            -> DiaryFeedbackCreateResult.Failure(status)
 
-                else -> DiaryFeedbackCreateStatus.UNKNOWN
-            },
-        )
-    }
-
-    private fun BaseResponse<DiaryFeedbackCreateResponseDto>.toFeedbackCreateResult(): DiaryFeedbackCreateResult {
-        val result = DiaryFeedbackCreateStatus.getOrError(code)
-        return if (result == DiaryFeedbackCreateStatus.SUCCESS) {
-            data?.let { DiaryFeedbackCreateResult.Success(it.toModel()) }
-                ?: DiaryFeedbackCreateResult.Failure(DiaryFeedbackCreateStatus.UNKNOWN)
-        } else {
-            DiaryFeedbackCreateResult.Failure(result)
+            else -> throw exception
         }
     }
+
+    private fun BaseResponse<DiaryFeedbackCreateResponseDto>.toFeedbackCreateResult(): DiaryFeedbackCreateResult =
+        when (val status = DiaryFeedbackCreateStatus.getOrError(code)) {
+            DiaryFeedbackCreateStatus.SUCCESS -> {
+                val feedback = checkNotNull(data) { "Diary feedback response is missing data" }
+                DiaryFeedbackCreateResult.Success(feedback.toModel())
+            }
+
+            DiaryFeedbackCreateStatus.TEXT_TOO_LONG,
+            DiaryFeedbackCreateStatus.SPECIAL_CHARACTER,
+            -> DiaryFeedbackCreateResult.Failure(status)
+
+            DiaryFeedbackCreateStatus.UNKNOWN -> error("Unexpected diary feedback response code: $code")
+        }
 
     override suspend fun patchDiaryPublish(diaryId: Long): Result<Unit> =
         suspendRunCatching {
