@@ -227,14 +227,15 @@ internal fun WrapUpSealedCapsuleScene(
     modifier: Modifier = Modifier,
     messageAlpha: () -> Float = { 1f },
 ) {
-    Box(modifier = modifier.clipToBounds()) {
+    Box(modifier = modifier) {
         Image(
             painter = painterResource(R.drawable.img_wrapup_capsule_sealed_body),
             contentDescription = null,
             modifier = Modifier.align(
                 Alignment.TopCenter,
-            ).offset(x = 8.dp, y = 78.dp).wrapContentSize(Alignment.TopCenter, unbounded = true)
-                .requiredSize(514.dp, 733.dp),
+            ).offset(x = WrapUpSealedCapsuleArtworkOffsetX, y = WrapUpSealedCapsuleArtworkOffsetY)
+                .wrapContentSize(Alignment.TopCenter, unbounded = true)
+                .requiredSize(WrapUpSealedCapsuleArtworkWidth, 733.dp),
         )
         Icon(
             painter = painterResource(DesignR.drawable.img_logo_small_gray),
@@ -250,3 +251,7 @@ internal fun WrapUpSealedCapsuleScene(
         )
     }
 }
+
+internal val WrapUpSealedCapsuleArtworkOffsetX = 8.dp
+internal val WrapUpSealedCapsuleArtworkOffsetY = 78.dp
+internal val WrapUpSealedCapsuleArtworkWidth = 514.dp

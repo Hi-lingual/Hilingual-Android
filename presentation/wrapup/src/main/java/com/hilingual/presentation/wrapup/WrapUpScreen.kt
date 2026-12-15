@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -73,6 +72,7 @@ import com.hilingual.presentation.wrapup.page.WrapUpSealingScene
 import com.hilingual.presentation.wrapup.page.WrapUpTimeCapsulePage
 import com.hilingual.presentation.wrapup.page.WrapUpTimeCapsuleWritePage
 import com.hilingual.presentation.wrapup.page.WrapUpTimePage
+import com.hilingual.presentation.wrapup.page.wrapUpCoverInsets
 import kotlin.math.abs
 
 @Composable
@@ -183,11 +183,10 @@ private fun WrapUpStoryLayout(
     } else {
         Modifier
     }
-    val systemBars = WindowInsets.systemBars
     val storyInsets = if (state.page == WrapUpPage.COVER) {
-        systemBars.union(WindowInsets(bottom = 42.dp))
+        wrapUpCoverInsets()
     } else {
-        systemBars
+        WindowInsets.systemBars
     }
     Column(
         modifier = Modifier.fillMaxSize().statusBarColor(HilingualTheme.colors.wrapUpNightBase)

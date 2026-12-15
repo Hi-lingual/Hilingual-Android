@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +18,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
@@ -148,15 +151,13 @@ internal fun WrapUpCoverScene(
     interactive: Boolean = true,
     mailboxGlow: () -> Float = { 0f },
     showMailbox: Boolean = true,
-    introOffset: (() -> Float)? = null,
     sceneScale: Float? = null,
 ) {
     val world = rememberCoverIntroOffset(playIntro)
     val openedWindows = remember { mutableStateMapOf<Int, Boolean>() }
     BoxWithConstraints(
         modifier = modifier.graphicsLayer {
-            translationY =
-                (introOffset?.invoke() ?: world.value) * density
+            translationY = world.value * density
         },
     ) {
         val viewportScale = maxWidth.value / 360f
@@ -286,8 +287,8 @@ internal fun WrapUpCoverScene(
             Image(
                 painter = painterResource(R.drawable.img_wrapup_mailbox),
                 contentDescription = null,
-                modifier = Modifier.align(Alignment.BottomEnd).offset(x = (-8 * scale).dp)
-                    .size((52 * scale).dp, (74 * scale).dp)
+                modifier = Modifier.align(Alignment.BottomEnd).offset(x = -WrapUpMailboxEndPadding * viewportScale)
+                    .size(WrapUpMailboxWidth * viewportScale, WrapUpMailboxHeight * viewportScale)
                     .drawBehind {
                         val glow = mailboxGlow()
                         if (glow > 0f) {
@@ -388,6 +389,14 @@ internal fun WrapUpCoverBackdrop(modifier: Modifier = Modifier) {
         },
     )
 }
+
+@Composable
+internal fun wrapUpCoverInsets(): WindowInsets = WindowInsets.systemBars.union(WindowInsets(bottom = 42.dp))
+
+internal val WrapUpCoverFooterHeight = 86.dp
+internal val WrapUpMailboxWidth = 52.dp
+internal val WrapUpMailboxHeight = 74.dp
+internal val WrapUpMailboxEndPadding = 8.dp
 
 @Preview(widthDp = 360, heightDp = 780)
 @Composable

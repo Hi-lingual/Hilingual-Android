@@ -4,12 +4,11 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -18,14 +17,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.core.designsystem.theme.wrapUpNightBase
+import com.hilingual.presentation.wrapup.page.WrapUpCoverFooterHeight
 import com.hilingual.presentation.wrapup.page.WrapUpCoverScene
+import com.hilingual.presentation.wrapup.page.WrapUpMailboxEndPadding
+import com.hilingual.presentation.wrapup.page.WrapUpMailboxHeight
+import com.hilingual.presentation.wrapup.page.WrapUpMailboxWidth
+import com.hilingual.presentation.wrapup.page.WrapUpSealedCapsuleArtworkOffsetX
+import com.hilingual.presentation.wrapup.page.WrapUpSealedCapsuleArtworkOffsetY
+import com.hilingual.presentation.wrapup.page.WrapUpSealedCapsuleArtworkWidth
 import com.hilingual.presentation.wrapup.page.WrapUpSealedCapsuleScene
+import com.hilingual.presentation.wrapup.page.wrapUpCoverInsets
 
 @Composable
 internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifier = Modifier) {
@@ -44,7 +53,7 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
                 1f to 0.09887f,
             )
             val cameraFraction get() = (1f - scale) / (1f - 0.09887f)
-            val world get() = CubicBezierEasing(
+            val sceneryExit get() = CubicBezierEasing(
                 0.45f,
                 0f,
                 0.2f,
@@ -56,52 +65,73 @@ internal fun WrapUpEndingBackdrop(year: Int, isSealed: Boolean, modifier: Modifi
     }
     val showCapsule by remember { derivedStateOf { motion.time < 2410f } }
     val showMailbox by remember { derivedStateOf { motion.time >= 2400f } }
-    val bottomInset = with(LocalDensity.current) { WindowInsets.systemBars.getBottom(this).toFloat() }
-    val topInset = with(LocalDensity.current) { WindowInsets.systemBars.getTop(this).toFloat() }
-    Box(modifier = modifier) {
-        Box(
-            modifier = Modifier.fillMaxSize().graphicsLayer {
-                val zoom = motion.scale / 0.09887f
-                transformOrigin = TransformOrigin(0f, 0f)
-                scaleX = zoom
-                scaleY = zoom
-                translationX = -(zoom - 1f) * (size.width - 26.dp.toPx())
-                translationY = -(zoom - 1f) * (size.height - bottomInset - 123.dp.toPx()) + 788.dp.toPx() * motion.world
-            }.windowInsetsPadding(WindowInsets.systemBars).padding(bottom = 86.dp),
-        ) {
-            CompositionLocalProvider(LocalWrapUpMotionEnabled provides false) {
-                WrapUpCoverScene(
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp),
-                    playIntro = false,
-                    interactive = false,
-                    mailboxGlow = { motion.mailboxGlow },
-                    showMailbox = showMailbox,
-                )
+    val showScenery by remember { derivedStateOf { motion.time < 5000f } }
+    val coverInsets = wrapUpCoverInsets()
+    val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    Box(modifier = modifier.clipToBounds()) {
+        if (showScenery) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = 1f - motion.sceneryExit }
+                    .windowInsetsPadding(coverInsets)
+                    .graphicsLayer {
+                        val zoom = motion.scale / 0.09887f
+                        val viewportScale = size.width / 360.dp.toPx()
+                        val fromEnd = (WrapUpMailboxEndPadding + WrapUpMailboxWidth / 2).toPx() * viewportScale
+                        val fromBottom =
+                            WrapUpCoverFooterHeight.toPx() + (WrapUpMailboxHeight / 2).toPx() * viewportScale
+                        transformOrigin = TransformOrigin(
+                            pivotFractionX = if (isLtr) 1f - fromEnd / size.width else fromEnd / size.width,
+                            pivotFractionY = 1f - fromBottom / size.height,
+                        )
+                        scaleX = zoom
+                        scaleY = zoom
+                    }
+                    .padding(bottom = WrapUpCoverFooterHeight),
+            ) {
+                CompositionLocalProvider(LocalWrapUpMotionEnabled provides false) {
+                    WrapUpCoverScene(
+                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(380.dp),
+                        playIntro = false,
+                        interactive = false,
+                        mailboxGlow = { motion.mailboxGlow },
+                        showMailbox = showMailbox,
+                    )
+                }
             }
         }
-        Box(
-            modifier = Modifier.fillMaxSize().graphicsLayer {
-                alpha = motion.navy
-            }.background(HilingualTheme.colors.wrapUpNightBase),
-        )
         if (showCapsule) {
             Box(
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = motion.navy }
+                    .background(HilingualTheme.colors.wrapUpNightBase),
+            )
+            BoxWithConstraints(
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     alpha = 1f - ((motion.time - 2400f) / 10f).coerceIn(0f, 1f)
-                    transformOrigin = TransformOrigin(0f, 0f)
-                    scaleX = motion.scale
-                    scaleY = motion.scale
-                    val finalScale = 0.09887f
-                    val sourceLeft = size.width / 2 - 249.dp.toPx()
-                    val sourceTop = topInset + 162.dp.toPx()
-                    translationX = (size.width - 52.dp.toPx() - sourceLeft * finalScale) * motion.cameraFraction
-                    translationY =
-                        (size.height - bottomInset - 160.dp.toPx() - sourceTop * finalScale) * motion.cameraFraction
-                }.windowInsetsPadding(WindowInsets.systemBars).padding(top = 84.dp),
+                }.windowInsetsPadding(coverInsets),
             ) {
+                val viewportScale = maxWidth / 360.dp
+                val mailboxWidth = WrapUpMailboxWidth * viewportScale
+                val mailboxHeight = WrapUpMailboxHeight * viewportScale
+                val endPadding = WrapUpMailboxEndPadding * viewportScale
+                val targetLeft = if (isLtr) maxWidth - endPadding - mailboxWidth else endPadding
+                val targetTop = maxHeight - WrapUpCoverFooterHeight - mailboxHeight
+                val artworkOffsetX =
+                    if (isLtr) WrapUpSealedCapsuleArtworkOffsetX else -WrapUpSealedCapsuleArtworkOffsetX
+                val sourceLeft = (maxWidth - WrapUpSealedCapsuleArtworkWidth) / 2 + artworkOffsetX
+                val sourceTop = 84.dp + WrapUpSealedCapsuleArtworkOffsetY
+                val finalScale = mailboxWidth / WrapUpSealedCapsuleArtworkWidth
                 WrapUpSealedCapsuleScene(
                     year = year,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        val progress = motion.cameraFraction
+                        transformOrigin = TransformOrigin(0f, 0f)
+                        scaleX = 1f + (finalScale - 1f) * progress
+                        scaleY = scaleX
+                        translationX = (targetLeft - sourceLeft * finalScale).toPx() * progress
+                        translationY = (targetTop - sourceTop * finalScale).toPx() * progress
+                    }.padding(top = 84.dp),
                     messageAlpha = {
                         if (isSealed) {
                             1f -

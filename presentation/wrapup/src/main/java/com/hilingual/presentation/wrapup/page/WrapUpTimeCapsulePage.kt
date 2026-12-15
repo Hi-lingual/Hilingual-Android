@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.Bullet
 import androidx.compose.ui.text.buildAnnotatedString
@@ -42,7 +43,7 @@ import com.hilingual.presentation.wrapup.model.WrapUpUiModel
 @Composable
 internal fun WrapUpTimeCapsulePage(year: Int, isSealed: Boolean, modifier: Modifier = Modifier) {
     if (isSealed) {
-        WrapUpSealedCapsuleScene(year = year, modifier = modifier)
+        WrapUpSealedCapsuleScene(year = year, modifier = modifier.clipToBounds())
         return
     }
     BoxWithConstraints(modifier = modifier) {
