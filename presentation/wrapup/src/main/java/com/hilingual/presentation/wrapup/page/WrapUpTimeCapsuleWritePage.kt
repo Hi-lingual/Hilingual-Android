@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.hilingual.core.designsystem.component.textfield.HilingualBasicTextField
 import com.hilingual.core.designsystem.theme.HilingualTheme
+import com.hilingual.presentation.wrapup.TIME_CAPSULE_MAX_LENGTH
 
 @Composable
 internal fun WrapUpTimeCapsuleWritePage(
@@ -92,7 +93,7 @@ internal fun WrapUpTimeCapsuleWritePage(
                         modifier = Modifier.fillMaxWidth().weight(1f),
                     )
                     Text(
-                        text = "$count/300",
+                        text = "$count/$TIME_CAPSULE_MAX_LENGTH",
                         style = HilingualTheme.typography.captionR12,
                         color = HilingualTheme.colors.gray400,
                         modifier = Modifier.align(Alignment.End),

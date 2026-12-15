@@ -3,7 +3,6 @@ package com.hilingual.presentation.wrapup
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hilingual.core.common.extension.httpErrorDetailOrNull
 import com.hilingual.core.common.extension.onLogFailure
 import com.hilingual.core.common.extension.stateInWhileSubscribed
 import com.hilingual.core.common.extension.updateSuccess
@@ -23,7 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 @HiltViewModel
 internal class WrapUpViewModel @Inject constructor(
@@ -38,7 +36,7 @@ internal class WrapUpViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<UiState<WrapUpUiModel>>(UiState.Loading)
     val uiState = _uiState.asStateFlow()
 
-    private val _capsuleState = MutableStateFlow(TimeCapsuleUiState(text = savedStateHandle["capsule_text"] ?: ""))
+    private val _capsuleState = MutableStateFlow(TimeCapsuleUiState(text = savedStateHandle[CAPSULE_TEXT_KEY] ?: ""))
     val capsuleState = _capsuleState.asStateFlow()
 
     private val _sideEffect = MutableSharedFlow<WrapUpSideEffect>()
@@ -53,23 +51,24 @@ internal class WrapUpViewModel @Inject constructor(
             _uiState.value = UiState.Loading
             repository.getWrapUp()
                 .onSuccess { _uiState.value = UiState.Success(it.toUiModel()) }
-                .onLogFailure { throwable ->
-                    logApiFailure(operation = "getWrapUp", throwable = throwable)
+                .onLogFailure {
                     _uiState.value = UiState.Failure(LoadErrorHandleAction.Retry)
                 }
         }
     }
 
-    fun updateCapsuleText(text: String): Boolean {
-        if (_capsuleState.value.isSaving || text.length > 300) return false
-        savedStateHandle["capsule_text"] = text
+    fun updateCapsuleText(text: String) {
+        if (_capsuleState.value.isSaving || text.length > TIME_CAPSULE_MAX_LENGTH) {
+            viewModelScope.launch { _sideEffect.emit(WrapUpSideEffect.CapsuleInputRejected) }
+            return
+        }
+        savedStateHandle[CAPSULE_TEXT_KEY] = text
         _capsuleState.update { it.copy(text = text) }
-        return true
     }
 
     fun discardCapsule() {
         if (_capsuleState.value.isSaving) return
-        savedStateHandle["capsule_text"] = ""
+        savedStateHandle[CAPSULE_TEXT_KEY] = ""
         _capsuleState.value = TimeCapsuleUiState()
     }
 
@@ -84,29 +83,16 @@ internal class WrapUpViewModel @Inject constructor(
                     _uiState.updateSuccess {
                         it.copy(timeCapsule = it.timeCapsule.copy(isSealed = true))
                     }
-                    savedStateHandle["capsule_text"] = ""
+                    savedStateHandle[CAPSULE_TEXT_KEY] = ""
                     _capsuleState.value = TimeCapsuleUiState()
                     _sideEffect.emit(WrapUpSideEffect.CapsuleSealed)
                 }
-                .onLogFailure { throwable ->
-                    logApiFailure(operation = "sealTimeCapsule", throwable = throwable)
+                .onLogFailure {
                     _capsuleState.update { it.copy(isSaving = false) }
                     _sideEffect.emit(WrapUpSideEffect.ShowSealFailure)
                 }
         }
     }
-
-    private fun logApiFailure(operation: String, throwable: Throwable) {
-        Timber.tag(WRAP_UP_LOG_TAG).e(
-            throwable,
-            "%s failed: type=%s, message=%s, cause=%s, apiError=%s",
-            operation,
-            throwable::class.java.simpleName,
-            throwable.message,
-            throwable.cause?.message,
-            throwable.httpErrorDetailOrNull(),
-        )
-    }
 }
 
-private const val WRAP_UP_LOG_TAG = "WrapUp"
+private const val CAPSULE_TEXT_KEY = "capsule_text"

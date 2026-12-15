@@ -32,6 +32,7 @@ import com.hilingual.core.designsystem.theme.wrapUpCaption12
 import com.hilingual.core.designsystem.theme.wrapUpDisplayEn40
 import com.hilingual.core.designsystem.theme.wrapUpDisplayKo28
 import com.hilingual.core.designsystem.theme.wrapUpNightCard
+import com.hilingual.presentation.wrapup.TIME_CAPSULE_MAX_LENGTH
 import com.hilingual.presentation.wrapup.WrapUpPage
 import com.hilingual.presentation.wrapup.WrapUpPagePreview
 import com.hilingual.presentation.wrapup.component.WrapUpSingleLineText
@@ -96,7 +97,7 @@ private fun WrapUpCapsuleNotice(modifier: Modifier = Modifier) {
             text = buildAnnotatedString {
                 val bullet = Bullet.Default.copy(width = 2.sp, height = 2.sp, padding = 8.sp)
                 listOf(
-                    "최대 300자까지 작성 가능해요",
+                    "최대 ${TIME_CAPSULE_MAX_LENGTH}자까지 작성 가능해요",
                     "한 번만 작성 가능해요",
                     "저장 후에는 수정하거나 삭제할 수 없어요",
                 ).forEach { text ->

@@ -74,6 +74,8 @@ internal fun WrapUpRoute(
             WrapUpSideEffect.ShowSealFailure -> messageController(
                 HilingualMessage.Toast("보관하지 못했어요. 다시 시도해주세요."),
             )
+
+            WrapUpSideEffect.CapsuleInputRejected -> haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
     when (val result = uiState) {
@@ -104,9 +106,7 @@ internal fun WrapUpRoute(
                 state = state,
                 pages = pages,
                 onClose = close,
-                onTextChanged = {
-                    if (!viewModel.updateCapsuleText(it)) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                },
+                onTextChanged = viewModel::updateCapsuleText,
                 onDiscardCapsule = {
                     focusManager.clearFocus()
                     keyboard?.hide()
