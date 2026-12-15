@@ -54,6 +54,12 @@ internal fun DiaryFailureScreen(
     onRequestAgainButtonClick: () -> Unit,
     onCustomerCenterClick: () -> Unit,
 ) {
+    val (buttonText, onButtonClick) = if (failureType == DiaryFeedbackFailureType.RETRY_REQUEST) {
+        "피드백 다시 요청하기" to onRequestAgainButtonClick
+    } else {
+        "일기 수정하러 가기" to onEditDiaryClick
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -122,16 +128,8 @@ internal fun DiaryFailureScreen(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 14.dp),
-                text = if (failureType == DiaryFeedbackFailureType.RETRY_REQUEST) {
-                    "피드백 다시 요청하기"
-                } else {
-                    "일기 수정하러 가기"
-                },
-                onClick = if (failureType == DiaryFeedbackFailureType.RETRY_REQUEST) {
-                    onRequestAgainButtonClick
-                } else {
-                    onEditDiaryClick
-                },
+                text = buttonText,
+                onClick = onButtonClick,
             )
         }
     }
