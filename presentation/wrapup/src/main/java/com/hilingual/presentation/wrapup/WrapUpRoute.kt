@@ -78,6 +78,16 @@ internal fun WrapUpRoute(
     }
     when (val result = uiState) {
         is UiState.Success -> {
+            val pages = WrapUpPage.storyPages(result.data)
+            val page = state.page
+            if (page != WrapUpPage.COVER && page !in pages) {
+                LaunchedEffect(page, pages) {
+                    state.selectedDiaryId = null
+                    state.page = pages.firstOrNull { it.ordinal > page.ordinal } ?: pages.last()
+                }
+                HilingualLoadingIndicator(backgroundColor = HilingualTheme.colors.wrapUpNightBase)
+                return
+            }
             val properties = mapOf(
                 "page" to state.page.eventPage,
                 "flow" to if (result.data.numbers.entries == 0L) "empty" else "default",
@@ -92,6 +102,7 @@ internal fun WrapUpRoute(
                 data = result.data,
                 capsule = capsule,
                 state = state,
+                pages = pages,
                 onClose = close,
                 onTextChanged = {
                     if (!viewModel.updateCapsuleText(it)) haptic.performHapticFeedback(HapticFeedbackType.LongPress)

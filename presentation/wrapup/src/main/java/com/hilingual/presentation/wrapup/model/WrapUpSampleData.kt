@@ -11,7 +11,6 @@ internal fun createWrapUpSampleData(): WrapUpUiModel {
             "I was a little nervous, but I wanted to remember this day. " +
             "Small steps count, and I am proud of taking my first step.",
         imageUrl = null,
-        savedTime = null,
     )
     val longestDiary = firstDiary.copy(
         id = 2L,
@@ -29,7 +28,8 @@ internal fun createWrapUpSampleData(): WrapUpUiModel {
         writingTime = WrapUpWritingTimeUiModel(
             timeType = WrapUpTimeType.EARLY_BIRD,
             averageTime = LocalTime.of(8, 24),
-            latestDiary = longestDiary.copy(savedTime = LocalTime.of(2, 17)),
+            latestDiary = longestDiary,
+            savedTime = LocalTime.of(2, 17),
         ),
         firstDiary = firstDiary,
         longestDiary = longestDiary,

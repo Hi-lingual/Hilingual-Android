@@ -46,6 +46,7 @@ internal data class WrapUpWritingTimeUiModel(
     val timeType: WrapUpTimeType,
     val averageTime: LocalTime,
     val latestDiary: WrapUpDiaryUiModel,
+    val savedTime: LocalTime,
 )
 
 @Immutable
@@ -69,6 +70,7 @@ internal fun WrapUpModel.toUiModel() = WrapUpUiModel(
             timeType = it.timeType.toUiModel(),
             averageTime = it.averageTime,
             latestDiary = it.latestDiary.toUiModel(),
+            savedTime = it.savedTime,
         )
     },
     firstDiary = firstDiary?.toUiModel(),

@@ -1,5 +1,7 @@
 package com.hilingual.presentation.wrapup
 
+import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+
 internal enum class WrapUpPage(val eventPage: String) {
     COVER("P0"),
     LEVEL("P1"),
@@ -11,10 +13,13 @@ internal enum class WrapUpPage(val eventPage: String) {
     ;
 
     companion object {
-        fun storyPages(entries: Long): List<WrapUpPage> = if (entries == 0L) {
-            listOf(LEVEL, TIME_CAPSULE, ENDING)
-        } else {
-            listOf(LEVEL, NUMBERS, TIME, DIARY, TIME_CAPSULE, ENDING)
+        fun storyPages(data: WrapUpUiModel): List<WrapUpPage> = buildList {
+            add(LEVEL)
+            if (data.numbers.entries > 0) add(NUMBERS)
+            if (data.writingTime != null) add(TIME)
+            if (data.firstDiary != null || data.longestDiary != null) add(DIARY)
+            add(TIME_CAPSULE)
+            add(ENDING)
         }
     }
 }

@@ -89,6 +89,7 @@ internal fun WrapUpScreen(
     onWriteDiary: () -> Unit,
     onOpenSurvey: () -> Unit,
     modifier: Modifier = Modifier,
+    pages: List<WrapUpPage> = WrapUpPage.storyPages(data),
     exportContent: @Composable () -> Unit = {},
 ) {
     val selectedDiary = listOfNotNull(data.firstDiary, data.longestDiary, data.writingTime?.latestDiary)
@@ -125,6 +126,7 @@ internal fun WrapUpScreen(
                 data = data,
                 capsule = capsule,
                 state = state,
+                pages = pages,
                 selectedDiary = selectedDiary,
                 onBack = onBack,
                 onClose = onClose,
@@ -162,6 +164,7 @@ private fun WrapUpStoryLayout(
     data: WrapUpUiModel,
     capsule: TimeCapsuleUiState,
     state: WrapUpState,
+    pages: List<WrapUpPage>,
     selectedDiary: WrapUpDiaryUiModel?,
     onBack: () -> Unit,
     onClose: () -> Unit,
@@ -171,7 +174,6 @@ private fun WrapUpStoryLayout(
     onWriteDiary: () -> Unit,
     onOpenSurvey: () -> Unit,
 ) {
-    val pages = WrapUpPage.storyPages(data.numbers.entries)
     val isStoryInteractive = state.page != WrapUpPage.COVER &&
         !state.isWritingCapsule &&
         !state.isSealingAnimationPlaying &&
@@ -188,9 +190,10 @@ private fun WrapUpStoryLayout(
             .then(if (state.isWritingCapsule) Modifier.imePadding() else Modifier)
             .wrapUpStoryGestures(
                 page = state.page,
+                pages = pages,
                 enabled = isStoryInteractive,
-                onPrevious = { state.movePrevious(data.numbers.entries) },
-                onNext = { state.moveNext(data.numbers.entries, onClose) },
+                onPrevious = { state.movePrevious(pages) },
+                onNext = { state.moveNext(pages, onClose) },
             ),
     ) {
         WrapUpHeader(
@@ -227,16 +230,17 @@ private fun WrapUpStoryLayout(
 
 private fun Modifier.wrapUpStoryGestures(
     page: WrapUpPage,
+    pages: List<WrapUpPage>,
     enabled: Boolean,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
 ): Modifier {
     if (!enabled) return this
-    return pointerInput(page) {
+    return pointerInput(page, pages) {
         detectTapGestures { position ->
             if (position.x < size.width / 2f) onPrevious() else onNext()
         }
-    }.pointerInput(page) {
+    }.pointerInput(page, pages) {
         var distance = 0f
         detectHorizontalDragGestures(
             onDragStart = { distance = 0f },
@@ -376,12 +380,14 @@ internal fun WrapUpPageContent(data: WrapUpUiModel, state: WrapUpState, modifier
 
         WrapUpPage.NUMBERS -> WrapUpNumbersPage(data, modifier)
 
-        WrapUpPage.TIME -> WrapUpTimePage(
-            data = data,
-            onDiaryClick = { state.selectedDiaryId = it.id },
-            modifier = modifier,
-            isDiaryExpanded = state.selectedDiaryId != null,
-        )
+        WrapUpPage.TIME -> data.writingTime?.let { writingTime ->
+            WrapUpTimePage(
+                writingTime = writingTime,
+                onDiaryClick = { state.selectedDiaryId = it.id },
+                modifier = modifier,
+                isDiaryExpanded = state.selectedDiaryId != null,
+            )
+        }
 
         WrapUpPage.DIARY -> WrapUpDiaryPage(data, { state.selectedDiaryId = it.id }, modifier)
 

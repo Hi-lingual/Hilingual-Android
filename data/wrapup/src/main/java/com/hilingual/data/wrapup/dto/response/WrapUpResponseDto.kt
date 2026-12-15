@@ -18,9 +18,9 @@ data class WrapUpResponseDto(
     @SerialName("nickname") val nickname: String,
     @SerialName("diaryType") val diaryType: String,
     @SerialName("numbers") val numbers: WrapUpNumbersDto,
-    @SerialName("writingTime") val writingTime: WrapUpWritingTimeDto?,
-    @SerialName("firstDiary") val firstDiary: WrapUpDiaryDto?,
-    @SerialName("longestDiary") val longestDiary: WrapUpDiaryDto?,
+    @SerialName("writingTime") val writingTime: WrapUpWritingTimeDto? = null,
+    @SerialName("firstDiary") val firstDiary: WrapUpDiaryDto? = null,
+    @SerialName("longestDiary") val longestDiary: WrapUpDiaryDto? = null,
     @SerialName("timeCapsule") val timeCapsule: WrapUpTimeCapsuleDto,
 )
 
@@ -64,13 +64,7 @@ fun WrapUpResponseDto.toModel(year: Int) = WrapUpModel(
         longestStreak = numbers.longestStreak,
         vocab = numbers.vocab,
     ),
-    writingTime = writingTime?.let {
-        WrapUpWritingTimeModel(
-            timeType = WrapUpTimeType.valueOf(it.timeType),
-            averageTime = LocalTime.parse(it.averageTime),
-            latestDiary = it.latestDiary.toModel(requireSavedTime = true),
-        )
-    },
+    writingTime = writingTime?.toModel(),
     firstDiary = firstDiary?.toModel(),
     longestDiary = longestDiary?.toModel(),
     timeCapsule = WrapUpTimeCapsuleModel(
@@ -79,10 +73,17 @@ fun WrapUpResponseDto.toModel(year: Int) = WrapUpModel(
     ),
 )
 
-private fun WrapUpDiaryDto.toModel(requireSavedTime: Boolean = false) = WrapUpDiaryModel(
+private fun WrapUpWritingTimeDto.toModel(): WrapUpWritingTimeModel? {
+    val type = WrapUpTimeType.entries.firstOrNull { it.name == timeType } ?: return null
+    val average = runCatching { LocalTime.parse(averageTime) }.getOrNull() ?: return null
+    val savedTime = latestDiary.savedTime?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return null
+    val diary = runCatching { latestDiary.toModel() }.getOrNull() ?: return null
+    return WrapUpWritingTimeModel(timeType = type, averageTime = average, latestDiary = diary, savedTime = savedTime)
+}
+
+private fun WrapUpDiaryDto.toModel() = WrapUpDiaryModel(
     id = diaryId,
     date = LocalDate.parse(writtenDate),
     originalText = originalText,
     imageUrl = imageUrl,
-    savedTime = if (requireSavedTime) LocalTime.parse(requireNotNull(savedTime)) else savedTime?.let(LocalTime::parse),
 )

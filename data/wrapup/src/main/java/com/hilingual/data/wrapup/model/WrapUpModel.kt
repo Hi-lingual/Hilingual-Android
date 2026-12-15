@@ -33,6 +33,7 @@ data class WrapUpWritingTimeModel(
     val timeType: WrapUpTimeType,
     val averageTime: LocalTime,
     val latestDiary: WrapUpDiaryModel,
+    val savedTime: LocalTime,
 )
 
 enum class WrapUpTimeType {

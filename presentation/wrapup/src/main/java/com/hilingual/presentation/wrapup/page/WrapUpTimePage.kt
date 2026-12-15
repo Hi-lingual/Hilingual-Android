@@ -33,7 +33,7 @@ import com.hilingual.presentation.wrapup.component.WrapUpFlipClockNumber
 import com.hilingual.presentation.wrapup.component.WrapUpPageTitle
 import com.hilingual.presentation.wrapup.model.WrapUpDiaryUiModel
 import com.hilingual.presentation.wrapup.model.WrapUpTimeType
-import com.hilingual.presentation.wrapup.model.WrapUpUiModel
+import com.hilingual.presentation.wrapup.model.WrapUpWritingTimeUiModel
 import com.hilingual.presentation.wrapup.motion.LocalWrapUpMotionEnabled
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpElapsedSeconds
 import com.hilingual.presentation.wrapup.motion.rememberWrapUpProgress
@@ -43,12 +43,11 @@ import java.util.Locale
 
 @Composable
 internal fun WrapUpTimePage(
-    data: WrapUpUiModel,
+    writingTime: WrapUpWritingTimeUiModel,
     onDiaryClick: (WrapUpDiaryUiModel) -> Unit,
     modifier: Modifier = Modifier,
     isDiaryExpanded: Boolean = false,
 ) {
-    val writingTime = requireNotNull(data.writingTime)
     val card = rememberWrapUpProgress(600, 2650)
     val elapsed = rememberWrapUpElapsedSeconds()
     val enabled = LocalWrapUpMotionEnabled.current
@@ -129,7 +128,7 @@ internal fun WrapUpTimePage(
         writingTime.latestDiary.let { diary ->
             WrapUpDiaryCard(
                 diary = diary,
-                title = "Up Late Writing... at ${requireNotNull(diary.savedTime).format(
+                title = "Up Late Writing... at ${writingTime.savedTime.format(
                     DateTimeFormatter.ofPattern("h:mm a", Locale.US),
                 )}",
                 onClick = { if (!isDiaryExpanded) onDiaryClick(diary) },

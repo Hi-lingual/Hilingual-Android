@@ -21,14 +21,12 @@ internal class WrapUpState(
     var isExitDialogVisible by mutableStateOf(false)
     var isSealDialogVisible by mutableStateOf(false)
 
-    fun movePrevious(entries: Long) {
-        val pages = WrapUpPage.storyPages(entries)
+    fun movePrevious(pages: List<WrapUpPage>) {
         val index = pages.indexOf(page)
         if (index > 0) page = pages[index - 1]
     }
 
-    fun moveNext(entries: Long, onClose: () -> Unit) {
-        val pages = WrapUpPage.storyPages(entries)
+    fun moveNext(pages: List<WrapUpPage>, onClose: () -> Unit) {
         val index = pages.indexOf(page)
         if (index in 0 until pages.lastIndex) {
             page = pages[index + 1]
