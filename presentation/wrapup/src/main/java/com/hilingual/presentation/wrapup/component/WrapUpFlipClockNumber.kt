@@ -32,7 +32,9 @@ internal fun WrapUpFlipClockNumber(number: Int, delayMillis: Int, modifier: Modi
     val value = String.format(Locale.US, "%02d", number)
     val white = HilingualTheme.colors.white
     Box(modifier = modifier.size(CLOCK_WIDTH, CLOCK_HEIGHT).clip(RoundedCornerShape(8.dp)).background(white)) {
-        ClockNumberFace(value)
+        Box(modifier = Modifier.fillMaxWidth().height(CLOCK_HALF_HEIGHT).clipToBounds()) {
+            ClockNumberFace(value)
+        }
         Box(
             modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(CLOCK_HALF_HEIGHT).clipToBounds()
                 .graphicsLayer {
@@ -40,19 +42,7 @@ internal fun WrapUpFlipClockNumber(number: Int, delayMillis: Int, modifier: Modi
                     transformOrigin = TransformOrigin(0.5f, 1f)
                 }
                 .background(white),
-        ) {
-            ClockNumberFace("00")
-        }
-        if (lower.value < 1f) {
-            Box(
-                modifier = Modifier.align(
-                    Alignment.BottomCenter,
-                ).fillMaxWidth().height(CLOCK_HALF_HEIGHT).clipToBounds()
-                    .background(white),
-            ) {
-                ClockNumberFace("00", Modifier.offset(y = -CLOCK_HALF_HEIGHT))
-            }
-        }
+        )
         Box(
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(CLOCK_HALF_HEIGHT).clipToBounds()
                 .graphicsLayer {
