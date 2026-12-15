@@ -181,10 +181,10 @@ internal fun DiaryWriteRoute(
                 failureType = feedbackState.reason,
                 onCustomerCenterClick = { context.launchCustomTabs(UrlConstant.KAKAOTALK_CHANNEL) },
                 onEditDiaryClick = {
-                    tracker.logGlobalAction(
+                    tracker.logPageAction(
                         trigger = TriggerType.CLICK,
-                        action = "ai_feedback.feedback_reason.retry",
-                        currentPage = FEEDBACK_LOADING,
+                        page = FEEDBACK_LOADING,
+                        action = "edit_diary",
                     )
                     viewModel.returnToWriting()
                 },
