@@ -258,7 +258,7 @@ internal fun MainScreen(
                         onClose = appState::navigateUp,
                         onWriteDiary = {
                             appState.navigateUp()
-                            appState.navigateToDiaryWrite(LocalDate.now(), DiaryWriteMode.NEW)
+                            appState.navigateToDiaryWrite(LocalDate.now(), DiaryWriteMode.DEFAULT)
                         },
                     )
 
