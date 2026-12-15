@@ -23,6 +23,7 @@ import com.hilingual.core.network.di.qualifier.LongTimeoutClient
 import com.hilingual.core.network.di.qualifier.NoAuthClient
 import com.hilingual.core.network.di.qualifier.RefreshClient
 import com.hilingual.core.network.timezone.TimezoneInterceptor
+import com.hilingual.core.network.util.networkJson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -44,11 +45,7 @@ import timber.log.Timber
 object NetworkModule {
     @Provides
     @Singleton
-    fun provideJson(): Json =
-        Json {
-            ignoreUnknownKeys = true
-            prettyPrint = true
-        }
+    fun provideJson(): Json = networkJson
 
     @Provides
     @Singleton

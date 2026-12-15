@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -57,9 +58,11 @@ import com.hilingual.core.common.analytics.Page.FEEDBACK_LOADING
 import com.hilingual.core.common.analytics.Page.WRITE_DIARY
 import com.hilingual.core.common.analytics.Tracker
 import com.hilingual.core.common.analytics.TriggerType
+import com.hilingual.core.common.constant.UrlConstant
 import com.hilingual.core.common.extension.addFocusCleaner
 import com.hilingual.core.common.extension.advancedImePadding
 import com.hilingual.core.common.extension.collectSideEffect
+import com.hilingual.core.common.extension.launchCustomTabs
 import com.hilingual.core.common.extension.noRippleClickable
 import com.hilingual.core.common.extension.statusBarColor
 import com.hilingual.core.common.extension.subScreenPadding
@@ -67,7 +70,6 @@ import com.hilingual.core.common.model.HilingualMessage
 import com.hilingual.core.common.provider.LocalTracker
 import com.hilingual.core.common.trigger.LocalDialogTrigger
 import com.hilingual.core.common.trigger.LocalMessageController
-import com.hilingual.core.common.util.UiState
 import com.hilingual.core.common.util.toKoreanFullDate
 import com.hilingual.core.designsystem.component.button.HilingualButton
 import com.hilingual.core.designsystem.component.textfield.HilingualLongTextField
@@ -105,6 +107,7 @@ internal fun DiaryWriteRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val feedbackUiState by viewModel.feedbackUiState.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
     val dialogTrigger = LocalDialogTrigger.current
     val messageController = LocalMessageController.current
     val tracker = LocalTracker.current
@@ -125,7 +128,7 @@ internal fun DiaryWriteRoute(
     }
 
     when (val feedbackState = feedbackUiState) {
-        is UiState.Empty -> {
+        is DiaryFeedbackUiState.Empty -> {
             DiaryWriteScreen(
                 paddingValues = paddingValues,
                 uiState = uiState,
@@ -154,27 +157,37 @@ internal fun DiaryWriteRoute(
             )
         }
 
-        is UiState.Loading -> {
+        is DiaryFeedbackUiState.Loading -> {
             DiaryFeedbackLoadingScreen(
                 lottieCompositions = lottieCompositions,
                 paddingValues = paddingValues,
             )
         }
 
-        is UiState.Success -> {
+        is DiaryFeedbackUiState.Success -> {
             DiaryCompleteScreen(
                 paddingValues = paddingValues,
-                diaryId = feedbackState.data,
+                diaryId = feedbackState.diaryId,
                 onCloseButtonClick = navigateToHome,
                 onShowFeedbackButtonClick = navigateToDiaryFeedback,
             )
         }
 
-        is UiState.Failure -> {
+        is DiaryFeedbackUiState.Failure -> {
             BackHandler(onBack = viewModel::returnToWriting)
 
             DiaryFailureScreen(
                 paddingValues = paddingValues,
+                failureType = feedbackState.reason,
+                onCustomerCenterClick = { context.launchCustomTabs(UrlConstant.KAKAOTALK_CHANNEL) },
+                onEditDiaryClick = {
+                    tracker.logPageAction(
+                        trigger = TriggerType.CLICK,
+                        page = FEEDBACK_LOADING,
+                        action = "edit_diary",
+                    )
+                    viewModel.returnToWriting()
+                },
                 onBackClick = viewModel::returnToWriting,
                 onRequestAgainButtonClick = {
                     if (viewModel.requestDiaryFeedback()) {
