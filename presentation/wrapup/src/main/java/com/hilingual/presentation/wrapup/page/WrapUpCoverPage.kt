@@ -4,14 +4,12 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.keyframes
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,9 +17,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -373,7 +369,6 @@ private fun rememberCoverIntroOffset(
 @Composable
 internal fun WrapUpCoverBackdrop(modifier: Modifier = Modifier) {
     val world = rememberCoverIntroOffset(playIntro = true)
-    val moonlight = Color(0xFFFFF3C4)
     Box(
         modifier = modifier.drawBehind {
             val top = (world.value - 1200f) * density
@@ -391,29 +386,7 @@ internal fun WrapUpCoverBackdrop(modifier: Modifier = Modifier) {
                 ),
             )
         },
-    ) {
-        Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(bottom = 86.dp)) {
-            Box(modifier = Modifier.fillMaxSize().graphicsLayer { translationY = (world.value - 1200f) * density }) {
-                Canvas(
-                    modifier = Modifier.align(Alignment.TopEnd).offset(x = 30.dp, y = 60.dp).size(180.dp),
-                ) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            0f to moonlight.copy(alpha = 0.16f),
-                            0.65f to Color.Transparent,
-                            center = center,
-                            radius = size.minDimension / 2f,
-                        ),
-                    )
-                }
-                Image(
-                    painter = painterResource(R.drawable.ic_wrapup_moon),
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.TopEnd).offset(x = (-46).dp, y = 120.dp).size(44.dp),
-                )
-            }
-        }
-    }
+    )
 }
 
 @Preview(widthDp = 360, heightDp = 780)
