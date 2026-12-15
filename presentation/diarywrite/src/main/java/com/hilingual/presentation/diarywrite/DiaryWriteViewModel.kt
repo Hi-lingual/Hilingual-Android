@@ -21,9 +21,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.hilingual.core.common.extension.onLogFailure
-import com.hilingual.core.common.model.LoadErrorHandleAction
 import com.hilingual.core.common.model.Milestone
-import com.hilingual.core.common.util.UiState
 import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.core.common.util.toLocalDateOrNull
 import com.hilingual.core.common.widget.WidgetUpdater
@@ -72,8 +70,8 @@ internal class DiaryWriteViewModel @Inject constructor(
     )
     val uiState: StateFlow<DiaryWriteUiState> = _uiState.asStateFlow()
 
-    private val _feedbackUiState = MutableStateFlow<UiState<Long>>(UiState.Empty)
-    val feedbackUiState: StateFlow<UiState<Long>> = _feedbackUiState.asStateFlow()
+    private val _feedbackUiState = MutableStateFlow<DiaryFeedbackUiState>(DiaryFeedbackUiState.Empty)
+    val feedbackUiState: StateFlow<DiaryFeedbackUiState> = _feedbackUiState.asStateFlow()
 
     private val _sideEffect = MutableSharedFlow<DiaryWriteSideEffect>()
     val sideEffect: SharedFlow<DiaryWriteSideEffect> = _sideEffect.asSharedFlow()
@@ -112,8 +110,8 @@ internal class DiaryWriteViewModel @Inject constructor(
     }
 
     fun requestDiaryFeedback(): Boolean {
-        if (_feedbackUiState.value is UiState.Loading) return false
-        _feedbackUiState.value = UiState.Loading
+        if (_feedbackUiState.value is DiaryFeedbackUiState.Loading) return false
+        _feedbackUiState.value = DiaryFeedbackUiState.Loading
 
         viewModelScope.launch {
             val state = uiState.value
@@ -140,7 +138,7 @@ internal class DiaryWriteViewModel @Inject constructor(
                             diaryLocalRepository.clearDiaryTemp(state.selectedDate)
                             Milestone.fromOrNull(response.totalDiaries)
                                 ?.let(milestoneRepository::registerPendingMilestone)
-                            _feedbackUiState.update { UiState.Success(response.diaryId) }
+                            _feedbackUiState.update { DiaryFeedbackUiState.Success(response.diaryId) }
                             suspendRunCatching { widgetUpdater.updateAll() }
                                 .onLogFailure { }
                         }
@@ -149,7 +147,7 @@ internal class DiaryWriteViewModel @Inject constructor(
                     }
                 }
                 .onLogFailure {
-                    showFeedbackFailure(DiaryFeedbackFailureType.UNKNOWN)
+                    showFeedbackFailure(DiaryFeedbackFailureType.RETRY_REQUEST)
                 }
         }
 
@@ -157,12 +155,11 @@ internal class DiaryWriteViewModel @Inject constructor(
     }
 
     private fun showFeedbackFailure(failureType: DiaryFeedbackFailureType) {
-        _uiState.update { it.copy(feedbackFailureType = failureType) }
-        _feedbackUiState.update { UiState.Failure(LoadErrorHandleAction.Retry) }
+        _feedbackUiState.update { DiaryFeedbackUiState.Failure(failureType) }
     }
 
     fun returnToWriting() {
-        _feedbackUiState.update { UiState.Empty }
+        _feedbackUiState.update { DiaryFeedbackUiState.Empty }
     }
 
     fun extractTextFromImage(imageUri: Uri, tempImageFile: File? = null) {

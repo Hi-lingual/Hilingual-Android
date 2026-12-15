@@ -122,12 +122,12 @@ internal fun DiaryFailureScreen(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 14.dp),
-                text = if (failureType == DiaryFeedbackFailureType.UNKNOWN) {
+                text = if (failureType == DiaryFeedbackFailureType.RETRY_REQUEST) {
                     "피드백 다시 요청하기"
                 } else {
                     "일기 수정하러 가기"
                 },
-                onClick = if (failureType == DiaryFeedbackFailureType.UNKNOWN) {
+                onClick = if (failureType == DiaryFeedbackFailureType.RETRY_REQUEST) {
                     onRequestAgainButtonClick
                 } else {
                     onEditDiaryClick

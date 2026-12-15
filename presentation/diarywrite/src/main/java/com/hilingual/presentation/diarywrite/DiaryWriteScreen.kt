@@ -70,7 +70,6 @@ import com.hilingual.core.common.model.HilingualMessage
 import com.hilingual.core.common.provider.LocalTracker
 import com.hilingual.core.common.trigger.LocalDialogTrigger
 import com.hilingual.core.common.trigger.LocalMessageController
-import com.hilingual.core.common.util.UiState
 import com.hilingual.core.common.util.toKoreanFullDate
 import com.hilingual.core.designsystem.component.button.HilingualButton
 import com.hilingual.core.designsystem.component.textfield.HilingualLongTextField
@@ -129,7 +128,7 @@ internal fun DiaryWriteRoute(
     }
 
     when (val feedbackState = feedbackUiState) {
-        is UiState.Empty -> {
+        is DiaryFeedbackUiState.Empty -> {
             DiaryWriteScreen(
                 paddingValues = paddingValues,
                 uiState = uiState,
@@ -158,28 +157,28 @@ internal fun DiaryWriteRoute(
             )
         }
 
-        is UiState.Loading -> {
+        is DiaryFeedbackUiState.Loading -> {
             DiaryFeedbackLoadingScreen(
                 lottieCompositions = lottieCompositions,
                 paddingValues = paddingValues,
             )
         }
 
-        is UiState.Success -> {
+        is DiaryFeedbackUiState.Success -> {
             DiaryCompleteScreen(
                 paddingValues = paddingValues,
-                diaryId = feedbackState.data,
+                diaryId = feedbackState.diaryId,
                 onCloseButtonClick = navigateToHome,
                 onShowFeedbackButtonClick = navigateToDiaryFeedback,
             )
         }
 
-        is UiState.Failure -> {
+        is DiaryFeedbackUiState.Failure -> {
             BackHandler(onBack = viewModel::returnToWriting)
 
             DiaryFailureScreen(
                 paddingValues = paddingValues,
-                failureType = uiState.feedbackFailureType,
+                failureType = feedbackState.reason,
                 onCustomerCenterClick = { context.launchCustomTabs(UrlConstant.KAKAOTALK_CHANNEL) },
                 onEditDiaryClick = {
                     tracker.logGlobalAction(
