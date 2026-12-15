@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
@@ -40,7 +41,6 @@ import com.hilingual.presentation.wrapup.motion.wrapUpKeyframe
 internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, modifier: Modifier = Modifier) {
     val fly = rememberWrapUpProgress(1800, 3600, LinearEasing)
     val copy = rememberWrapUpProgress(500, 5100, WrapUpEasings.EaseOut)
-    val trail = rememberWrapUpProgress(800, 5000, WrapUpEasings.EaseOut)
     val float = rememberWrapUpOscillation(2100)
     Column(
         modifier = modifier,
@@ -48,28 +48,30 @@ internal fun WrapUpEndingPage(year: Int, nickname: String, hasDiary: Boolean, mo
         verticalArrangement = Arrangement.Center,
     ) {
         Box(modifier = Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
-            Image(
-                painter = painterResource(R.drawable.img_wrapup_pencil_trail),
-                contentDescription = null,
-                modifier = Modifier.align(
-                    Alignment.BottomStart,
-                ).offset(
-                    y = 80.dp,
-                ).wrapContentSize(Alignment.BottomStart, unbounded = true).requiredSize(120.dp, 340.dp)
-                    .graphicsLayer { alpha = trail.value },
-            )
-            Image(
-                painter = painterResource(R.drawable.img_wrapup_linggu_penpen),
-                contentDescription = null,
+            Box(
                 modifier = Modifier.size(196.dp, 126.dp).graphicsLayer {
                     val easing = CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)
                     val movement = easing.transform(fly.value)
                     alpha = wrapUpKeyframe(fly.value, 0f to 0f, 0.2f to 1f, 1f to 1f, easing = { easing })
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                     translationX = (-250f * (1f - movement) + 6f * float.value) * density
                     translationY = (380f * (1f - movement) - 12f * float.value) * density
                     rotationZ = -14f * (1f - movement) - 3f + 5f * float.value
                 },
-            )
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.img_wrapup_pencil_trail),
+                    contentDescription = null,
+                    modifier = Modifier.offset(x = (-106).dp, y = (-106).dp)
+                        .wrapContentSize(Alignment.TopStart, unbounded = true)
+                        .requiredSize(120.dp, 340.dp),
+                )
+                Image(
+                    painter = painterResource(R.drawable.img_wrapup_linggu_penpen),
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
         }
         Text(
             text = if (hasDiary) "See You in ${year + 1}" else "아직 ${nickname}의\n이야기가 비어있어요!",
