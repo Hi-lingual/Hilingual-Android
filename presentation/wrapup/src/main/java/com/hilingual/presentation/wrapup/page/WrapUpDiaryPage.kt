@@ -217,7 +217,7 @@ internal fun WrapUpDiaryPage(
                     }
                 }
             }
-            val isLongestDiary = diary.id == data.longestDiary?.id
+            val isLongestDiary = diary.id != data.firstDiary?.id && diary.id == data.longestDiary?.id
             val idleRotation = if (isLongestDiary) 2f else -2f
             val title = if (isLongestDiary) "Your Longest Diary was.." else "Your First Diary was..."
             val titleColor = if (isLongestDiary) {
@@ -273,4 +273,11 @@ private fun WrapUpDiaryPreview() = WrapUpPagePreview(WrapUpPage.DIARY)
 private fun WrapUpSingleDiaryPreview() = WrapUpPagePreview(
     page = WrapUpPage.DIARY,
     data = WrapUpUiModel.Fake.copy(firstDiary = WrapUpUiModel.Fake.longestDiary),
+)
+
+@Preview(name = "FirstDiaryOnly", widthDp = 360, heightDp = 780)
+@Composable
+private fun WrapUpFirstDiaryOnlyPreview() = WrapUpPagePreview(
+    page = WrapUpPage.DIARY,
+    data = WrapUpUiModel.Fake.copy(longestDiary = null),
 )
