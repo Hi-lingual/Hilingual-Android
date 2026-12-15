@@ -6,10 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -62,7 +60,6 @@ internal fun WrapUpRoute(
     val state = rememberWrapUpState()
     val imageExporter = rememberImageExporter()
     val messageController = LocalMessageController.current
-    val haptic = LocalHapticFeedback.current
     viewModel.sideEffect.collectSideEffect { effect ->
         when (effect) {
             WrapUpSideEffect.CapsuleSealed -> {
@@ -73,8 +70,6 @@ internal fun WrapUpRoute(
             WrapUpSideEffect.ShowSealFailure -> messageController(
                 HilingualMessage.Toast("보관하지 못했어요. 다시 시도해주세요."),
             )
-
-            WrapUpSideEffect.CapsuleInputRejected -> haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         }
     }
     when (val result = uiState) {

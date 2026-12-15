@@ -281,7 +281,7 @@ private fun WrapUpStoryBody(
             year = data.year,
             nickname = data.nickname,
             text = capsule.text,
-            count = capsule.text.length,
+            isSaving = capsule.isSaving,
             onTextChanged = onTextChanged,
             modifier = Modifier.fillMaxSize(),
         )

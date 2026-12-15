@@ -2,32 +2,25 @@ package com.hilingual.presentation.wrapup.page
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
+import com.hilingual.core.designsystem.component.textfield.HilingualBasicTextField
 import com.hilingual.core.designsystem.theme.HilingualTheme
 import com.hilingual.presentation.wrapup.TIME_CAPSULE_MAX_LENGTH
 
@@ -36,12 +29,13 @@ internal fun WrapUpTimeCapsuleWritePage(
     year: Int,
     nickname: String,
     text: String,
-    count: Int,
+    isSaving: Boolean,
     onTextChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val haptic = LocalHapticFeedback.current
     BoxWithConstraints(modifier = modifier) {
         val isCompact = maxHeight < 400.dp
         Column(
@@ -85,18 +79,28 @@ internal fun WrapUpTimeCapsuleWritePage(
                         style = HilingualTheme.typography.bodySB14,
                         color = HilingualTheme.colors.black,
                     )
-                    WrapUpCapsuleTextField(
-                        text = text,
-                        onTextChanged = onTextChanged,
+                    HilingualBasicTextField(
+                        value = text,
+                        onValueChanged = onTextChanged,
                         placeholder = "Write about your $year...",
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp),
+                        placeholderTextStyle = HilingualTheme.typography.bodyR15,
+                        inputTextStyle = HilingualTheme.typography.bodyR15,
+                        singleLine = false,
+                        maxLength = TIME_CAPSULE_MAX_LENGTH,
                         onDoneAction = {
                             focusManager.clearFocus()
                             keyboard?.hide()
                         },
-                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        backgroundColor = Color.Transparent,
+                        paddingValues = PaddingValues(0.dp),
+                        contentVerticalAlignment = Alignment.Top,
+                        truncateOverflow = true,
+                        onLengthExceeded = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
+                        readOnly = isSaving,
                     )
                     Text(
-                        text = "$count/$TIME_CAPSULE_MAX_LENGTH",
+                        text = "${text.length}/$TIME_CAPSULE_MAX_LENGTH",
                         style = HilingualTheme.typography.captionR12,
                         color = HilingualTheme.colors.gray400,
                         modifier = Modifier.align(Alignment.End),
@@ -105,36 +109,4 @@ internal fun WrapUpTimeCapsuleWritePage(
             }
         }
     }
-}
-
-@Composable
-private fun WrapUpCapsuleTextField(
-    text: String,
-    placeholder: String,
-    onTextChanged: (String) -> Unit,
-    onDoneAction: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var fieldValue by remember { mutableStateOf(TextFieldValue(text)) }
-    val value = if (fieldValue.text == text) fieldValue else fieldValue.copy(text = text, composition = null)
-    val style = HilingualTheme.typography.bodyR15
-    BasicTextField(
-        value = value,
-        onValueChange = { proposed ->
-            fieldValue = proposed
-            if (proposed.text != value.text) onTextChanged(proposed.text)
-        },
-        modifier = modifier.padding(top = 8.dp),
-        textStyle = style.copy(color = HilingualTheme.colors.black),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, hintLocales = LocaleList(Locale.current)),
-        keyboardActions = KeyboardActions(onDone = { onDoneAction() }),
-        decorationBox = { innerTextField ->
-            Box {
-                if (text.isEmpty()) {
-                    Text(text = placeholder, style = style, color = HilingualTheme.colors.gray400)
-                }
-                innerTextField()
-            }
-        },
-    )
 }
