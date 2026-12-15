@@ -66,7 +66,7 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
                 )
                 NumberCard(
                     "You wrote",
-                    formatLetters(data.numbers.letters),
+                    formatThousands(data.numbers.letters),
                     "Letters",
                     colors.wrapUpMist,
                     Modifier.weight(1f),
@@ -80,7 +80,13 @@ internal fun WrapUpNumbersPage(data: WrapUpUiModel, modifier: Modifier = Modifie
                     colors.hilingualOrange,
                     Modifier.weight(1f),
                 )
-                NumberCard("You've learned", data.numbers.vocab.toString(), "Vocab", colors.white, Modifier.weight(1f))
+                NumberCard(
+                    "You've learned",
+                    formatThousands(data.numbers.vocab),
+                    "Vocab",
+                    colors.white,
+                    Modifier.weight(1f),
+                )
             }
         }
     }
@@ -137,8 +143,11 @@ private fun NumberCard(label: String, value: String, unit: String, color: Color,
     }
 }
 
-private fun formatLetters(letters: Long): String =
-    if (letters >= 1000) String.format(Locale.US, "%.1fK", letters / 1000f) else letters.toString()
+private fun formatThousands(value: Long): String {
+    if (value < 1_000) return value.toString()
+    val thousands = String.format(Locale.US, "%.1f", value / 1_000.0).removeSuffix(".0")
+    return "${thousands}K"
+}
 
 @Preview(name = "P3 Numbers", widthDp = 360, heightDp = 780)
 @Composable
