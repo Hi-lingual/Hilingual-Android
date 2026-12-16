@@ -32,6 +32,12 @@ val properties = Properties().apply {
     }
 }
 
+aboutLibraries {
+    collect {
+        configPath.set(layout.projectDirectory.dir("aboutlibraries"))
+    }
+}
+
 android {
     namespace = "com.hilingual"
 
@@ -92,6 +98,7 @@ dependencies {
     implementation(projects.presentation.widget)
 
     // data
+    implementation(projects.data.config)
     implementation(projects.data.auth)
     implementation(projects.data.calendar)
     implementation(projects.data.diary)
@@ -103,6 +110,10 @@ dependencies {
     // other dependencies
     implementation(libs.timber)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.hilt.work)
+    ksp(libs.hilt.compiler.androidx)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(platform(libs.coil.bom))
     implementation(libs.bundles.coil)

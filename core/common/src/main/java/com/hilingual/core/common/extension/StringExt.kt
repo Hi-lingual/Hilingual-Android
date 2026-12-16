@@ -18,3 +18,6 @@ package com.hilingual.core.common.extension
 private val EMOJI_REGEX = Regex("[\\p{So}\\p{Cn}]+")
 
 fun String.removeEmoji(): String = this.replace(EMOJI_REGEX, "")
+
+fun String.takeCodePoints(maxCodePoints: Int): String =
+    if (codePointCount(0, length) <= maxCodePoints) this else substring(0, offsetByCodePoints(0, maxCodePoints))

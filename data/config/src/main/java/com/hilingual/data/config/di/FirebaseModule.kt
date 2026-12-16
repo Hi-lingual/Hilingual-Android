@@ -22,6 +22,8 @@ import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.hilingual.core.common.constant.STABLE_VERSION
 import com.hilingual.data.config.constant.KEY_LATEST_VERSION
 import com.hilingual.data.config.constant.KEY_MIN_FORCE_VERSION
+import com.hilingual.data.config.constant.KEY_WRAPUP_END_AT
+import com.hilingual.data.config.constant.KEY_WRAPUP_START_AT
 import com.hilingual.data.config.constant.MIN_FETCH_INTERVAL_SECONDS
 import dagger.Module
 import dagger.Provides
@@ -46,6 +48,8 @@ object FirebaseModule {
             mapOf(
                 KEY_MIN_FORCE_VERSION to STABLE_VERSION,
                 KEY_LATEST_VERSION to STABLE_VERSION,
+                KEY_WRAPUP_START_AT to "",
+                KEY_WRAPUP_END_AT to "",
             ),
         )
 

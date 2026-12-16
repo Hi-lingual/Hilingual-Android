@@ -19,3 +19,6 @@ const val MIN_FETCH_INTERVAL_SECONDS = 3600L
 
 const val KEY_MIN_FORCE_VERSION = "min_force_version"
 const val KEY_LATEST_VERSION = "latest_version"
+
+const val KEY_WRAPUP_START_AT = "wrapup_2026_start_at"
+const val KEY_WRAPUP_END_AT = "wrapup_2026_end_at"

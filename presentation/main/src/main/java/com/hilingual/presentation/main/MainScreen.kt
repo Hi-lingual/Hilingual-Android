@@ -72,6 +72,7 @@ import com.hilingual.core.common.trigger.rememberDialogTrigger
 import com.hilingual.core.common.widget.WidgetType
 import com.hilingual.core.designsystem.component.dialog.HilingualErrorDialog
 import com.hilingual.core.designsystem.component.view.HilingualNetworkErrorView
+import com.hilingual.core.navigation.DiaryWriteMode
 import com.hilingual.core.ui.component.message.HilingualMessageHost
 import com.hilingual.core.ui.component.message.rememberMessageController
 import com.hilingual.presentation.auth.navigation.Auth
@@ -101,6 +102,9 @@ import com.hilingual.presentation.splash.navigation.Splash
 import com.hilingual.presentation.splash.navigation.splashNavGraph
 import com.hilingual.presentation.voca.navigation.Voca
 import com.hilingual.presentation.voca.navigation.vocaNavGraph
+import com.hilingual.presentation.wrapup.navigation.WrapUp
+import com.hilingual.presentation.wrapup.navigation.wrapUpNavGraph
+import java.time.LocalDate
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.drop
@@ -247,6 +251,15 @@ internal fun MainScreen(
                         navigateToNotification = appState::navigateToNotification,
                         navigateToFeedProfile = appState::navigateToFeedProfile,
                         navigateToFeed = appState::navigateToFeed,
+                        navigateToWrapUp = appState::navigateToWrapUp,
+                    )
+
+                    wrapUpNavGraph(
+                        onClose = appState::navigateUp,
+                        onWriteDiary = {
+                            appState.navigateUp()
+                            appState.navigateToDiaryWrite(LocalDate.now(), DiaryWriteMode.DEFAULT)
+                        },
                     )
 
                     notificationNavGraph(
@@ -433,6 +446,8 @@ private fun NavController.currentPage(backStackEntry: NavBackStackEntry): Page? 
 
     return when {
         destination.hasRoute(Home::class) -> Page.HOME
+
+        destination.hasRoute(WrapUp::class) -> Page.WRAPUP
 
         destination.hasRoute(Voca::class) -> Page.VOCABULARY
 

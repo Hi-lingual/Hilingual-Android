@@ -80,6 +80,7 @@ fun HilingualBasicTextField(
     borderColor: Color = Color.Unspecified,
     paddingValues: PaddingValues = PaddingValues(12.dp),
     decorationBoxHeight: Dp = Dp.Unspecified,
+    contentVerticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     leadingIcon: @Composable () -> Unit = {},
     trailingIcon: @Composable () -> Unit = {},
 ) {
@@ -117,7 +118,7 @@ fun HilingualBasicTextField(
         ),
         decorationBox = { innerTextField ->
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = contentVerticalAlignment,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(paddingValues),
             ) {
@@ -129,16 +130,12 @@ fun HilingualBasicTextField(
                     Column(
                         modifier = Modifier.height(decorationBoxHeight),
                     ) {
-                        Box {
-                            if (value.isEmpty()) {
-                                Text(
-                                    text = placeholder,
-                                    color = HilingualTheme.colors.gray400,
-                                    style = placeholderTextStyle,
-                                )
-                            }
-                            innerTextField()
-                        }
+                        HilingualTextFieldPlaceholder(
+                            isEmpty = value.isEmpty(),
+                            placeholder = placeholder,
+                            textStyle = placeholderTextStyle,
+                            innerTextField = innerTextField,
+                        )
                     }
 
                     if (isShowLength) {
@@ -155,6 +152,25 @@ fun HilingualBasicTextField(
             }
         },
     )
+}
+
+@Composable
+internal fun HilingualTextFieldPlaceholder(
+    isEmpty: Boolean,
+    placeholder: String,
+    textStyle: TextStyle,
+    innerTextField: @Composable () -> Unit,
+) {
+    Box {
+        if (isEmpty) {
+            Text(
+                text = placeholder,
+                color = HilingualTheme.colors.gray400,
+                style = textStyle,
+            )
+        }
+        innerTextField()
+    }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF212121)

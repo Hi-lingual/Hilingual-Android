@@ -29,6 +29,7 @@ import com.hilingual.core.common.widget.WidgetUpdater
 import com.hilingual.core.notification.HilingualNotificationManager
 import com.hilingual.core.work.scheduler.HilingualWorkManagerConfigurator
 import com.hilingual.data.notification.repository.ReminderRepository
+import com.hilingual.launcher.WrapUpLauncherIconSync
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -63,6 +64,9 @@ class App : Application(), SingletonImageLoader.Factory {
     @Inject
     lateinit var reminderRepository: ReminderRepository
 
+    @Inject
+    internal lateinit var wrapUpLauncherIconSync: WrapUpLauncherIconSync
+
     override fun onCreate() {
         super.onCreate()
         SingletonImageLoader.setSafe { imageLoader.get() }
@@ -76,6 +80,7 @@ class App : Application(), SingletonImageLoader.Factory {
         updateWidgets()
         Wisp.initialize()
         restoreReminderAlarm()
+        wrapUpLauncherIconSync.start(applicationScope)
     }
 
     override fun newImageLoader(context: Context): ImageLoader = imageLoader.get()

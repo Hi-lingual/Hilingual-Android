@@ -18,8 +18,16 @@ package com.hilingual.data.config.repositoryimpl
 import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.data.config.datasource.ConfigRemoteDataSource
 import com.hilingual.data.config.model.AppVersionInfo
+import com.hilingual.data.config.model.WrapUpConfigModel
 import com.hilingual.data.config.repository.ConfigRepository
+import java.time.Duration
+import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.transformLatest
 
 internal class ConfigRepositoryImpl @Inject constructor(
     private val configRemoteDataSource: ConfigRemoteDataSource,
@@ -28,4 +36,24 @@ internal class ConfigRepositoryImpl @Inject constructor(
         suspendRunCatching {
             configRemoteDataSource.getAppVersionInfo()
         }
+
+    override suspend fun getActivatedWrapUpConfig(): Result<WrapUpConfigModel> =
+        suspendRunCatching { configRemoteDataSource.getActivatedWrapUpConfig() }
+
+    override suspend fun refreshWrapUpConfig(): Result<WrapUpConfigModel> =
+        suspendRunCatching { configRemoteDataSource.refreshWrapUpConfig() }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeWrapUpVisibility(): Flow<Boolean> = configRemoteDataSource.observeWrapUpConfig()
+        .distinctUntilChanged()
+        .transformLatest { config ->
+            var now = Instant.now()
+            emit(config.isVisibleAt(now))
+            while (true) {
+                val nextChange = config.nextVisibilityChangeAfter(now) ?: break
+                delay(Duration.between(now, nextChange).toMillis() + 1)
+                now = Instant.now()
+                emit(config.isVisibleAt(now))
+            }
+        }.distinctUntilChanged()
 }

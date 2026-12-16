@@ -50,4 +50,6 @@ enum class Page(val pageName: String) {
 
     // 마일스톤 카드
     MILESTONE("milestone"),
+
+    WRAPUP("yearend"),
 }
