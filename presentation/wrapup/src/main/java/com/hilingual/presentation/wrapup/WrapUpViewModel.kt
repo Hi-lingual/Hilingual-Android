@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hilingual.core.common.extension.onLogFailure
 import com.hilingual.core.common.extension.stateInWhileSubscribed
+import com.hilingual.core.common.extension.takeCodePoints
 import com.hilingual.core.common.extension.updateSuccess
 import com.hilingual.core.common.model.LoadErrorHandleAction
 import com.hilingual.core.common.util.UiState
@@ -35,7 +36,7 @@ internal class WrapUpViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<UiState<WrapUpUiModel>>(UiState.Loading)
     val uiState = _uiState.asStateFlow()
 
-    private val _capsuleState = MutableStateFlow(TimeCapsuleUiState(text = savedStateHandle[CAPSULE_TEXT_KEY] ?: ""))
+    private val _capsuleState = MutableStateFlow(TimeCapsuleUiState(text = restoreCapsuleDraft()))
     val capsuleState = _capsuleState.asStateFlow()
 
     private val _sideEffect = MutableSharedFlow<WrapUpSideEffect>()
@@ -43,6 +44,13 @@ internal class WrapUpViewModel @Inject constructor(
 
     init {
         retryLoad()
+    }
+
+    private fun restoreCapsuleDraft(): String {
+        val saved = savedStateHandle.get<String>(CAPSULE_TEXT_KEY) ?: return ""
+        val bounded = saved.takeCodePoints(TIME_CAPSULE_MAX_LENGTH)
+        if (bounded != saved) savedStateHandle[CAPSULE_TEXT_KEY] = bounded
+        return bounded
     }
 
     fun retryLoad() {

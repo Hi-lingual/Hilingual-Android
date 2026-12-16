@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
+import com.hilingual.core.common.extension.takeCodePoints
 import com.hilingual.core.designsystem.theme.HilingualTheme
 
 @Composable
@@ -30,9 +31,10 @@ fun HilingualCodePointTextField(
     onDoneAction: () -> Unit = {},
     onLengthExceeded: () -> Unit = {},
 ) {
-    var editor by remember { mutableStateOf(TextFieldValue(value)) }
-    LaunchedEffect(value) {
-        if (editor.text != value) editor = editor.copy(text = value, composition = null)
+    val boundedValue = remember(value, maxCodePoints) { value.takeCodePoints(maxCodePoints) }
+    var editor by remember { mutableStateOf(TextFieldValue(boundedValue)) }
+    LaunchedEffect(boundedValue, maxCodePoints) {
+        if (editor.text != boundedValue) editor = editor.copy(text = boundedValue, composition = null)
     }
 
     BasicTextField(

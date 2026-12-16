@@ -89,7 +89,7 @@ internal fun WrapUpTimeCapsuleWritePage(
                             focusManager.clearFocus()
                             keyboard?.hide()
                         },
-                        onLengthExceeded = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
+                        onLengthExceeded = { haptic.performHapticFeedback(HapticFeedbackType.Reject) },
                         readOnly = isSaving,
                     )
                     Text(
