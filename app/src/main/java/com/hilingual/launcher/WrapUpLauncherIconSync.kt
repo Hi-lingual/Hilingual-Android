@@ -33,8 +33,6 @@ internal class WrapUpLauncherIconSync @Inject constructor(
 
     fun start(scope: CoroutineScope) {
         scope.launch {
-            val workManager = WorkManager.getInstance(context)
-            workManager.cancelUniqueWork(LEGACY_WRAP_UP_START_WORK)
             var refreshOnStart = true
             ProcessLifecycleOwner.get().lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 configRepository.getActivatedWrapUpConfig()
@@ -90,5 +88,4 @@ internal class WrapUpLauncherIconSync @Inject constructor(
     }
 }
 
-private const val LEGACY_WRAP_UP_START_WORK = "wrap_up_launcher_start"
 private const val WRAP_UP_END_WORK = "wrap_up_launcher_end"
