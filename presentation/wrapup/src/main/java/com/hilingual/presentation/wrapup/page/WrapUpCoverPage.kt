@@ -165,7 +165,8 @@ internal fun WrapUpCoverScene(
         Image(
             painter = painterResource(R.drawable.img_wrapup_scenery),
             contentDescription = null,
-            modifier = Modifier.align(Alignment.BottomCenter).wrapContentSize(Alignment.BottomCenter, unbounded = true)
+            modifier = Modifier.align(Alignment.BottomCenter).offset(y = (54 * viewportScale).dp)
+                .wrapContentSize(Alignment.BottomCenter, unbounded = true)
                 .requiredSize((499 * viewportScale).dp, (392 * viewportScale).dp),
         )
         Box(
