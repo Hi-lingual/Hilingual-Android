@@ -24,5 +24,7 @@ interface ConfigRemoteDataSource {
 
     suspend fun getActivatedWrapUpConfig(): WrapUpConfigModel
 
+    suspend fun refreshWrapUpConfig(): WrapUpConfigModel
+
     fun observeWrapUpConfig(): Flow<WrapUpConfigModel>
 }

@@ -1,12 +1,14 @@
 package com.hilingual.launcher
 
 import android.content.Context
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.await
+import com.hilingual.core.common.util.suspendRunCatching
 import com.hilingual.data.config.model.WrapUpConfigModel
 import com.hilingual.data.config.repository.ConfigRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -16,11 +18,9 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @Singleton
@@ -29,59 +29,66 @@ internal class WrapUpLauncherIconSync @Inject constructor(
     private val configRepository: ConfigRepository,
     private val launcherIconManager: LauncherIconManager,
 ) {
-    private val syncMutex = Mutex()
+    private val dispatcher = Dispatchers.IO.limitedParallelism(1)
 
     fun start(scope: CoroutineScope) {
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) {
-                scope.launch { sync().onFailure(Timber::e) }
-            }
-        })
-
         scope.launch {
-            sync().onFailure(Timber::e)
-            configRepository.observeWrapUpConfig().collectLatest { config ->
-                sync().onFailure(Timber::e)
-                var now = Instant.now()
-                runCatching { scheduleBoundaries(config, now) }.onFailure(Timber::e)
-                while (true) {
-                    val boundary = config.nextVisibilityChangeAfter(now) ?: break
-                    delay(delayUntil(now, boundary))
-                    sync().onFailure(Timber::e)
-                    now = Instant.now()
+            val workManager = WorkManager.getInstance(context)
+            workManager.cancelUniqueWork(LEGACY_WRAP_UP_START_WORK)
+            var refreshOnStart = true
+            ProcessLifecycleOwner.get().lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                configRepository.getActivatedWrapUpConfig()
+                    .onSuccess { config -> applyOnForeground(config).onFailure(Timber::e) }
+                    .onFailure(Timber::e)
+                if (refreshOnStart) {
+                    configRepository.refreshWrapUpConfig()
+                        .onSuccess { config -> applyOnForeground(config).onFailure(Timber::e) }
+                        .onFailure(Timber::e)
+                    refreshOnStart = false
                 }
             }
         }
     }
 
-    suspend fun sync(): Result<Unit> = syncMutex.withLock {
-        configRepository.getActivatedWrapUpConfig().fold(
-            onSuccess = { config -> launcherIconManager.updateIcon(config.isVisibleAt(Instant.now())) },
-            onFailure = { Result.failure(it) },
-        )
-    }
-
-    private fun scheduleBoundaries(config: WrapUpConfigModel, now: Instant) {
-        val next = config.nextVisibilityChangeAfter(now) ?: return
-        if (config.isVisibleAt(now)) {
-            scheduleSync(WRAP_UP_END_WORK, delayUntil(now, next))
+    private suspend fun applyOnForeground(config: WrapUpConfigModel): Result<Unit> = withContext(dispatcher) {
+        val now = Instant.now()
+        val active = config.isVisibleAt(now)
+        val update = launcherIconManager.updateIcon(active)
+        if (update.isFailure) return@withContext update
+        if (active) {
+            scheduleEnd(config, now, ExistingWorkPolicy.REPLACE)
         } else {
-            scheduleSync(WRAP_UP_START_WORK, delayUntil(now, next))
-            config.nextVisibilityChangeAfter(next)?.let { end ->
-                scheduleSync(WRAP_UP_END_WORK, delayUntil(now, end))
-            }
+            suspendRunCatching<Unit> { WorkManager.getInstance(context).cancelUniqueWork(WRAP_UP_END_WORK).await() }
         }
     }
 
-    private fun scheduleSync(workName: String, delayMillis: Long) {
-        val request = OneTimeWorkRequestBuilder<WrapUpLauncherIconWorker>()
-            .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
-            .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(workName, ExistingWorkPolicy.REPLACE, request)
-    }
+    suspend fun restoreAfterEnd(): Result<Unit> = configRepository.getActivatedWrapUpConfig().fold(
+        onSuccess = { config ->
+            withContext(dispatcher) {
+                val now = Instant.now()
+                if (config.isVisibleAt(now)) {
+                    // The activated end may have moved since this work was enqueued.
+                    scheduleEnd(config, now, ExistingWorkPolicy.APPEND_OR_REPLACE)
+                } else {
+                    launcherIconManager.updateIcon(useWrapUpIcon = false)
+                }
+            }
+        },
+        onFailure = { Result.failure(it) },
+    )
 
-    private fun delayUntil(now: Instant, boundary: Instant): Long = Duration.between(now, boundary).toMillis() + 1
+    private suspend fun scheduleEnd(
+        config: WrapUpConfigModel,
+        now: Instant,
+        policy: ExistingWorkPolicy,
+    ): Result<Unit> = suspendRunCatching<Unit> {
+        val end = config.nextVisibilityChangeAfter(now) ?: return@suspendRunCatching
+        val request = OneTimeWorkRequestBuilder<WrapUpLauncherIconWorker>()
+            .setInitialDelay(Duration.between(now, end).toMillis() + 1, TimeUnit.MILLISECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(WRAP_UP_END_WORK, policy, request).await()
+    }
 }
 
-private const val WRAP_UP_START_WORK = "wrap_up_launcher_start"
+private const val LEGACY_WRAP_UP_START_WORK = "wrap_up_launcher_start"
 private const val WRAP_UP_END_WORK = "wrap_up_launcher_end"

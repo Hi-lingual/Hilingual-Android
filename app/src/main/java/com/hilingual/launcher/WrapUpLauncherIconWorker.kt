@@ -14,7 +14,7 @@ internal class WrapUpLauncherIconWorker @AssistedInject constructor(
     @Assisted parameters: WorkerParameters,
     private val iconSync: WrapUpLauncherIconSync,
 ) : CoroutineWorker(context, parameters) {
-    override suspend fun doWork(): Result = iconSync.sync().fold(
+    override suspend fun doWork(): Result = iconSync.restoreAfterEnd().fold(
         onSuccess = { Result.success() },
         onFailure = {
             Timber.e(it)

@@ -24,7 +24,7 @@ interface ConfigRepository {
 
     suspend fun getActivatedWrapUpConfig(): Result<WrapUpConfigModel>
 
-    fun observeWrapUpConfig(): Flow<WrapUpConfigModel>
+    suspend fun refreshWrapUpConfig(): Result<WrapUpConfigModel>
 
     fun observeWrapUpVisibility(): Flow<Boolean>
 }
