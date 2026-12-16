@@ -58,7 +58,7 @@ internal class WrapUpViewModel @Inject constructor(
 
     fun updateCapsuleText(text: String) {
         val current = _capsuleState.value
-        if (current.isSaving || text.length > TIME_CAPSULE_MAX_LENGTH || text == current.text) return
+        if (current.isSaving || text.timeCapsuleLength > TIME_CAPSULE_MAX_LENGTH || text == current.text) return
         savedStateHandle[CAPSULE_TEXT_KEY] = text
         _capsuleState.update { it.copy(text = text) }
     }
